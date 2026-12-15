@@ -1,26 +1,22 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-const bgmPlayer = ref<HTMLAudioElement | null>(null);
-let hasInteracted = false;
+import { provide, reactive, ref } from "vue";
+import soundtrack from "./assets/audio/未白镇.mp3";
 
-const startBGM = () => {
-    if (bgmPlayer.value && !hasInteracted) {
-        bgmPlayer.value.play().catch((e) => console.log("播放失败:", e));
-        hasInteracted = true;
-    }
-};
-
-onMounted(() => {
-    // 监听页面首次交互
-    document.addEventListener("click", startBGM, { once: true });
-    document.addEventListener("keydown", startBGM, { once: true });
-    document.addEventListener("touchstart", startBGM, { once: true });
+const player = ref<HTMLAudioElement>();
+const music = reactive({
+    playing: false,
+    toggle() {
+        const audio = player.value;
+        if (!audio) return;
+        if (audio.paused) audio.play().catch(() => { music.playing = false; });
+        else audio.pause();
+    },
 });
+provide("music", music);
 </script>
 
 <template>
-    <audio ref="bgmPlayer" loop preload="auto" style="display: none">
-        <source src="./assets/audio/未白镇.mp3" type="audio/mpeg" />
-    </audio>
+    <audio ref="player" loop preload="none" :src="soundtrack"
+        @playing="music.playing = true" @pause="music.playing = false" />
     <router-view />
 </template>

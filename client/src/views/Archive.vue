@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, watch } from "vue";
+import { useRoute } from "vue-router";
 import Layout from "@/components/layout/Layout.vue";
 import PixelBadge from "@/components/ui/PixelBadge.vue";
-import PixelButton from "@/components/ui/PixelButton.vue";
+
 import { usePostStore } from "@/store";
 import type { PostCategoryResponse, PostTagResponse } from "@/types";
 
@@ -10,8 +11,9 @@ const postStore = usePostStore();
 
 const dateFrom = ref("");
 const dateTo = ref("");
-const selectedCategory = ref("all");
-const selectedTags = ref<string[]>([]);
+const { query } = useRoute();
+const selectedCategory = ref(typeof query.category === "string" ? query.category : "all");
+const selectedTags = ref<string[]>(typeof query.tag === "string" ? [query.tag] : []);
 
 const allCategories = computed(() => {
     const seen = new Set<string>();
@@ -201,49 +203,22 @@ const monthNames = [
 
 <template>
     <Layout>
-        <section class="relative py-4 overflow-hidden border-b-4">
-            <div class="max-w-6xl mx-auto px-4 relative z-10">
-                <div class="text-center">
-                    <div class="inline-block mb-4">
-                        <div
-                            class="w-20 h-20 border-4 mx-auto mb-4 flex items-center justify-center shadow-lg relative overflow-hidden"
-                        >
-                            <div
-                                class="absolute inset-0 bg-linear-to-b from-white/30 to-transparent"
-                            ></div>
-                            <span class="text-4xl relative z-10">📚</span>
-                        </div>
-                    </div>
-                    <h1
-                        class="pixel-text text-2xl md:text-3xl mb-4 drop-shadow-sm"
-                    >
-                        归档 Archive
-                    </h1>
-                    <p class="pixel-text text-2xl! max-w-xl mx-auto">
-                        按时间浏览所有文章
-                    </p>
-                </div>
-            </div>
-        </section>
+        <header class="wrap route-title">
+            <h1><i class="sprite" data-route="/archive"></i>文章归档</h1>
+            <p>按时间、分类与标签查找文章</p>
+        </header>
 
-        <section class="relative py-4 overflow-hidden border-b-4">
+        <section class="py-4">
             <div class="max-w-4xl mx-auto px-4">
-                <div class="space-y-4 p-4 pixel-card pixel-box bg-yellow-100!">
+                <div class="space-y-4 pixel-box filters">
                     <!-- 分类 -->
                     <div>
                         <div class="mb-2">分类</div>
                         <div class="flex flex-wrap gap-2">
-                            <!-- <button class="px-3 py-1 pixel-text   border-2 transition-all" :class="selectedCategory === 'all'
-                                ? '  bg-sky-dark text-white'
-                                : '  hover:bg-black/5'" @click="selectedCategory = 'all'">全部</button> -->
                             <button
                                 v-for="cat in allCategories"
                                 :key="cat.slug"
-                                :class="
-                                    selectedCategory === cat.slug
-                                        ? '  bg-sky-dark text-white text-sm'
-                                        : '  hover:bg-black/5'
-                                "
+                                :aria-pressed="selectedCategory === cat.slug"
                                 @click="
                                     selectedCategory =
                                         selectedCategory === cat.slug
@@ -254,10 +229,10 @@ const monthNames = [
                                 <PixelBadge
                                     :name="cat.name"
                                     :color="cat.color"
-                                    :icon="cat.icon"
+                                    :active="selectedCategory === cat.slug"
                                 ></PixelBadge>
                             </button>
-                            <span v-if="allCategories.length === 0" class="  "
+                            <span v-if="allCategories.length === 0"
                                 >（暂无可筛选分类）</span
                             >
                         </div>
@@ -270,11 +245,7 @@ const monthNames = [
                             <button
                                 v-for="tag in allTags"
                                 :key="tag.slug"
-                                :class="
-                                    selectedTags.includes(tag.slug)
-                                        ? 'bg-sky-light/60  border-sky-dark text-sm'
-                                        : '  border-transparent hover:bg-black/5'
-                                "
+                                :aria-pressed="selectedTags.includes(tag.slug)"
                                 @click="
                                     selectedTags = selectedTags.includes(
                                         tag.slug,
@@ -287,10 +258,10 @@ const monthNames = [
                             >
                                 <PixelBadge
                                     :name="tag.name"
-                                    :color="tag.color"
+                                    :color="tag.color" :active="selectedTags.includes(tag.slug)"
                                 ></PixelBadge>
                             </button>
-                            <span v-if="allTags.length === 0" class="  "
+                            <span v-if="allTags.length === 0"
                                 >（暂无可筛选标签）</span
                             >
                         </div>
@@ -302,7 +273,7 @@ const monthNames = [
 
                         <!-- 起始日期 -->
                         <div class="flex items-center gap-1 flex-wrap mb-2">
-                            <span class="  ">从</span>
+                            <span>从</span>
                             <!-- 年 -->
                             <select
                                 v-model="fromYear"
@@ -348,7 +319,7 @@ const monthNames = [
 
                         <!-- 截止日期 -->
                         <div class="flex items-center gap-1 flex-wrap">
-                            <span class="  ">至</span>
+                            <span>至</span>
                             <select
                                 v-model="toYear"
                                 class="pixel-input py-1 px-1 w-20"
@@ -388,7 +359,7 @@ const monthNames = [
                     </div>
                     <div class="text-right">
                         <button
-                            class="px-3 py-1 text-sm hover:underline"
+                            class="pixel-btn"
                             @click="
                                 dateFrom = '';
                                 dateTo = '';
@@ -397,7 +368,7 @@ const monthNames = [
                                 clearDates();
                             "
                         >
-                            <PixelButton> ✕清除所有筛选 </PixelButton>
+                            清除所有筛选
                         </button>
                         <div v-if="hasActiveFilters" class="text-left">
                             筛选结果：共
@@ -419,7 +390,7 @@ const monthNames = [
                         <div class="pixel-card pixel-box">
                             <span class="text-lg">{{ yearGroup.year }}</span>
                         </div>
-                        <div class="flex-1 h-1 /20"></div>
+                        <div class="flex-1 h-1 bg-sky"></div>
                     </div>
 
                     <div
@@ -430,7 +401,7 @@ const monthNames = [
                         <h3 class="text-sm mb-4 flex items-center gap-2">
                             <span class="text-sky-dark">◆</span>
                             {{ monthNames[monthGroup.month - 1] }}
-                            <span class="  "
+                            <span
                                 >({{ monthGroup.posts.length }}篇)</span
                             >
                         </h3>
@@ -443,7 +414,7 @@ const monthNames = [
                                 class="pixel-card block pixel-box hover:translate-x-2 transition-transform"
                             >
                                 <img
-                                    :src="post?.coverImage"
+                                    v-if="post.coverImage" :src="post.coverImage" loading="lazy" @error="($event.target as HTMLImageElement).hidden = true"
                                     :alt="post.title"
                                     class="border-2 w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
                                     style="image-rendering: auto"
@@ -485,5 +456,3 @@ const monthNames = [
         </section>
     </Layout>
 </template>
-
-<style scoped></style>

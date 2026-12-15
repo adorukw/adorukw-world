@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SearchResultItem } from "@/types";
 import { computed } from "vue";
-import { dexCategories, mediaTypes } from "@/constants";
+import { dexCategories } from "@/constants";
 
 const props = defineProps<{
     item: SearchResultItem;
@@ -27,20 +27,6 @@ const categoryName = computed(() => {
     return "";
 });
 
-const categoryIcon = computed(() => {
-    if (props.item.type === "post") return "📝";
-    if (props.item.type === "dex") {
-        const cat = dexCategories.find(
-            (c) => c.id === props.item.entityData?.category,
-        );
-        return cat?.icon || "📖";
-    }
-    const mt = mediaTypes.find(
-        (m) => m.id === props.item.entityData?.media_type,
-    );
-    return mt?.icon || "📁";
-});
-
 const tags = computed(() => {
     const data = props.item.entityData;
     if (props.item.type === "post") return data?.tags || [];
@@ -57,13 +43,13 @@ const typeLabel = computed(() => {
 <template>
     <div>
         <div
-            class="block pixel-card bg-white p-4 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.8)] transition-all group"
+            class="block pixel-card p-4 group"
         >
             <div class="flex gap-4">
                 <!-- 左侧封面区 -->
                 <div
                     v-if="item.coverImage"
-                    class="w-28 h-28 shrink-0 border-2 border-black overflow-hidden"
+                    class="w-16 h-16 sm:w-28 sm:h-28 shrink-0 border-2 border-black overflow-hidden"
                 >
                     <img
                         :src="item.coverImage"
@@ -75,17 +61,11 @@ const typeLabel = computed(() => {
                 <!-- 右侧信息 -->
                 <div class="flex-1 min-w-0">
                     <!-- 类型徽章 + 分类 -->
-                    <div class="flex items-center gap-2 mb-2">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
                         <span
-                            class="text-xs px-2 py-0.5 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,0.5)]"
-                            :class="{
-                                'bg-blue-500 text-white': item.type === 'post',
-                                'bg-red-500 text-white': item.type === 'dex',
-                                'bg-green-500 text-white':
-                                    item.type === 'media',
-                            }"
+                            class="tag"
                         >
-                            {{ categoryIcon }} {{ typeLabel }}
+                            {{ typeLabel }}
                         </span>
                         <span
                             v-if="categoryName"
@@ -118,7 +98,7 @@ const typeLabel = computed(() => {
                         <span
                             class="text-xs text-yellow-700 bg-yellow-100 px-1.5 py-0.5"
                         >
-                            🔍 匹配: {{ item.matchedFields.join(", ") }}
+                            匹配: {{ item.matchedFields.join(", ") }}
                         </span>
                     </div>
 
@@ -143,10 +123,3 @@ const typeLabel = computed(() => {
         </div>
     </div>
 </template>
-
-<style scoped>
-.pixel-card {
-    border: 4px solid #000;
-    box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.8);
-}
-</style>

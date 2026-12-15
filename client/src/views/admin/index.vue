@@ -18,66 +18,40 @@ type TabId =
     | "mediaTags";
 interface TabItem {
     id: TabId;
-    icon: string;
     label: string;
 }
 
 const activeTab = ref<TabId>("posts");
 const tabs: TabItem[] = [
-    { id: "posts", icon: "📝", label: "文章" },
-    { id: "postCategories", icon: "📁", label: "文章分类" },
-    { id: "postTags", icon: "🏷️", label: "文章标签" },
-    { id: "dexs", icon: "📖", label: "图鉴" },
-    { id: "dexGenres", icon: "🎭", label: "图鉴题材" },
-    { id: "medias", icon: "🖼️", label: "媒体库" },
-    { id: "mediaTags", icon: "🏷️", label: "媒体标签" },
+    { id: "posts", label: "文章" },
+    { id: "postCategories", label: "文章分类" },
+    { id: "postTags", label: "文章标签" },
+    { id: "dexs", label: "图鉴" },
+    { id: "dexGenres", label: "图鉴题材" },
+    { id: "medias", label: "媒体库" },
+    { id: "mediaTags", label: "媒体标签" },
 ];
 </script>
 
 <template>
     <Layout>
-        <section class="relative py-4 overflow-hidden border-b-4">
-            <div class="max-w-6xl mx-auto px-4 relative z-10">
-                <div class="text-center">
-                    <div class="inline-block mb-4">
-                        <div
-                            class="w-20 h-20 border-4 mx-auto mb-4 flex items-center justify-center shadow-lg relative overflow-hidden"
-                        >
-                            <div
-                                class="absolute inset-0 bg-linear-to-b from-white/30 to-transparent"
-                            ></div>
-                            <span class="text-4xl relative z-10">⚙️</span>
-                        </div>
-                    </div>
-                    <h1
-                        class="pixel-text text-2xl md:text-3xl mb-4 drop-shadow-sm"
-                    >
-                        管理 Admin
-                    </h1>
-                    <p class="pixel-text text-2xl! max-w-xl mx-auto">
-                        管理文章、分类、标签、图鉴、媒体等。
-                    </p>
-                </div>
-            </div>
-        </section>
+        <header class="wrap route-title">
+            <h1><i class="sprite" data-route="/admin"></i>管理</h1>
+            <p>文章、图鉴与媒体库</p>
+        </header>
 
-        <section class="py-4 border-b-4 overflow-hidden relative">
+        <section class="py-4">
             <div class="max-w-6xl mx-auto px-4 relative z-10">
                 <div
-                    class="flex flex-wrap gap-2 p-4 bg-white/80 border-4 border-black"
+                    class="switches flex-wrap panel"
                 >
                     <button
                         v-for="tab in tabs"
                         :key="tab.id"
                         @click="activeTab = tab.id"
-                        class="pixel-btn px-4 py-2 transition-all"
-                        :class="
-                            activeTab === tab.id
-                                ? 'bg-sky text-white'
-                                : 'bg-white hover:bg-gray-100'
-                        "
+                        :aria-pressed="activeTab === tab.id"
                     >
-                        {{ tab.icon }} {{ tab.label }}
+                        {{ tab.label }}
                     </button>
                 </div>
             </div>
@@ -110,35 +84,3 @@ const tabs: TabItem[] = [
         </section>
     </Layout>
 </template>
-
-<style scoped>
-.pixel-btn-small:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 1);
-}
-
-.pixel-btn-small:active {
-    transform: translate(1px, 1px);
-    box-shadow: none;
-}
-
-/* 表格行悬停效果 */
-tbody tr:hover {
-    background-color: rgba(135, 206, 235, 0.1);
-}
-
-/* 模态框动画 */
-.fixed {
-    animation: fadeIn 0.2s ease-out;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-</style>

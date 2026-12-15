@@ -64,7 +64,7 @@ async function handleDelete(item: any) {
 <template>
     <div class="flex justify-between items-center mb-6">
         <span class="">共 {{ items?.length }} 条记录</span>
-        <PixelButton @click="openCreateModal">➕ 新增文章</PixelButton>
+        <PixelButton @click="openCreateModal">+ 新增图鉴</PixelButton>
     </div>
 
     <div class="pixel-card">
@@ -131,7 +131,7 @@ async function handleDelete(item: any) {
                 </tbody>
             </table>
             <div v-if="items?.length === 0" class="text-center py-16">
-                <div class="text-6xl mb-4">📭</div>
+                <i class="sprite mail mb-4" style="--size: 48px"></i>
                 <h3 class="pixel-text text-lg mb-2">暂无数据</h3>
                 <p class="text-gray-600 mb-6">点击上方按钮添加新内容</p>
             </div>
@@ -141,23 +141,16 @@ async function handleDelete(item: any) {
                 class="flex justify-center mt-10 mb-4"
             >
                 <button
-                    class="px-8 py-3 ..."
+                    class="pixel-btn"
                     :disabled="loading"
                     @click="loadMore()"
                 >
-                    <template v-if="loading"
-                        >🔄 <PixelButton>加载中…</PixelButton></template
-                    >
-                    <template v-else>
-                        <PixelButton
-                            >📦 加载更多（已显示
-                            {{ items.length }} 条）</PixelButton
-                        >
-                    </template>
+                    <span v-if="loading">加载中…</span>
+                    <span v-else>加载更多（已显示 {{ items.length }} 条）</span>
                 </button>
             </div>
             <div v-else class="flex justify-center mt-10 mb-4">
-                <PixelButton>已经加载全部 {{ items.length }} 条</PixelButton>
+                <span class="text-gray-600">已加载全部 {{ items.length }} 条</span>
             </div>
         </div>
     </div>

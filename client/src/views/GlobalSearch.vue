@@ -15,10 +15,10 @@ const keyword = ref("");
 const selectedType = ref<string | undefined>(undefined);
 
 const typeOptions = [
-    { value: undefined, label: "全部", icon: "🔍" },
-    { value: "post", label: "文章", icon: "📝" },
-    { value: "dex", label: "图鉴", icon: "📖" },
-    { value: "media", label: "媒体", icon: "📁" },
+    { value: undefined, label: "全部" },
+    { value: "post", label: "文章" },
+    { value: "dex", label: "图鉴" },
+    { value: "media", label: "媒体" },
 ];
 
 const doSearch = async () => {
@@ -34,12 +34,6 @@ const doSearch = async () => {
     });
 };
 
-// const routerLink = computed(() => {
-//     const { type, slug } = props.item
-//     if (type === 'post') return `/posts/${slug}`
-//     if (type === 'dex') return `/dexes/${slug}`
-//     return '/admin/medias'
-// })
 
 const getRouterLink = (item: SearchResultItem) => {
     const { type, slug } = item;
@@ -76,9 +70,9 @@ watch(
 <template>
     <Layout>
         <!-- 搜索头部 -->
-        <section class="relative py-12 overflow-hidden">
+        <section class="wrap pixel-box">
             <div class="max-w-3xl mx-auto px-4 text-center relative z-10">
-                <h1 class="pixel-text text-2xl mb-4">🔍 全局搜索</h1>
+                <h1 class="pixel-text text-2xl mb-4">全局搜索</h1>
                 <p class="text-gray-600 mb-6">
                     输入关键词，搜文章、图鉴、媒体——什么都有
                 </p>
@@ -96,20 +90,14 @@ watch(
         <!-- 筛选栏 -->
         <section class="py-4">
             <div class="max-w-3xl mx-auto px-4">
-                <div class="flex flex-wrap gap-2 justify-center">
+                <div class="switches justify-center panel">
                     <button
                         v-for="opt in typeOptions"
                         :key="opt.value || 'all'"
                         @click="switchType(opt.value)"
-                        class="px-4 py-2 border-2 border-black text-sm transition-all"
-                        :class="{
-                            'bg-sky-500 text-white shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)]':
-                                selectedType === opt.value,
-                            'bg-white text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,0.5)]':
-                                selectedType !== opt.value,
-                        }"
+                        :aria-pressed="selectedType === opt.value"
                     >
-                        {{ opt.icon }} {{ opt.label }}
+                        {{ opt.label }}
                     </button>
                 </div>
             </div>
@@ -120,7 +108,7 @@ watch(
             <div class="max-w-3xl mx-auto px-4">
                 <!-- 加载中 -->
                 <div v-if="store.loading" class="text-center py-16">
-                    <div class="text-4xl mb-4 animate-pulse">⏳</div>
+                    <i class="sprite star mb-4" style="--size: 48px"></i>
                     <p>搜索中……</p>
                 </div>
 
@@ -138,7 +126,7 @@ watch(
 
                 <!-- 结果列表 -->
                 <div v-if="store.items.length > 0" class="space-y-4">
-                    <router-link
+                    <router-link class="block"
                         v-for="item in store.items"
                         :key="item.id"
                         :to="getRouterLink(item)"
@@ -166,7 +154,7 @@ watch(
                     v-else-if="!store.loading && keyword"
                     class="text-center py-16"
                 >
-                    <div class="text-6xl mb-4">🔍</div>
+                    <i class="sprite search mb-4" style="--size: 48px"></i>
                     <h2 class="text-lg font-bold mb-2">没有找到相关内容</h2>
                     <p class="text-gray-500 mb-6">试试其他关键词吧</p>
                 </div>
@@ -174,9 +162,9 @@ watch(
                 <!-- 初次进入未搜索 -->
                 <div
                     v-else-if="!keyword"
-                    class="text-center py-16 text-gray-400"
+                    class="text-center py-16 text-gray-600"
                 >
-                    <div class="text-6xl mb-4">🐦</div>
+                    <i class="sprite leaf mb-4" style="--size: 48px"></i>
                     <p>输入关键词开始搜索</p>
                 </div>
             </div>

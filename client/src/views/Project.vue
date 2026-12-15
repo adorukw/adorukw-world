@@ -2,7 +2,6 @@
 import { ref, computed, onMounted } from "vue";
 import Layout from "@/components/layout/Layout.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
-import SkyCloud from "@/components/ui/SkyCloud.vue";
 
 interface GitHubRepo {
     id: number;
@@ -113,15 +112,10 @@ function reloadPage() {
 <template>
     <Layout>
         <!-- ── 页头 ── -->
-        <section
-            class="relative py-16 overflow-hidden border-b-2 border-dashed"
-        >
-            <SkyCloud />
-            <div class="max-w-6xl mx-auto px-4 text-center relative z-10">
-                <h1 class="pixel-text text-2xl mb-4 drop-shadow-sm">🚀 项目</h1>
-                <p class="t">GitHub 上的足迹 &amp; 个人作品集</p>
-            </div>
-        </section>
+        <header class="wrap route-title">
+            <h1><i class="sprite" data-route="/project"></i>项目</h1>
+            <p>GitHub 上的足迹与个人作品</p>
+        </header>
 
         <!-- ════════════════════════════════════════════ -->
         <!-- GitHub 贡献热图                                  -->
@@ -130,7 +124,7 @@ function reloadPage() {
             <div class="max-w-6xl mx-auto px-4">
                 <div class="pixel-card p-6">
                     <div class="flex items-center gap-3 mb-6">
-                        <span class="text-2xl">📅</span>
+                        <i class="sprite leaf"></i>
                         <h2 class="pixel-text text-lg">GitHub 贡献热图</h2>
                     </div>
 
@@ -152,21 +146,18 @@ function reloadPage() {
                             <span class="pixel-text">{{ user.login }}</span>
                         </a>
                         <span class="flex items-center gap-1">
-                            <span class="text-base">📦</span>
                             <span
                                 ><strong>{{ user.public_repos }}</strong>
                                 公开仓库</span
                             >
                         </span>
                         <span class="flex items-center gap-1">
-                            <span class="text-base">👥</span>
                             <span
                                 ><strong>{{ user.followers }}</strong>
                                 粉丝</span
                             >
                         </span>
                         <span class="flex items-center gap-1">
-                            <span class="text-base">👣</span>
                             <span
                                 ><strong>{{ user.following }}</strong>
                                 关注</span
@@ -193,7 +184,7 @@ function reloadPage() {
                     <!-- 加载中 -->
                     <div v-if="loading" class="py-12 text-center">
                         <span class="pixel-text text-sm t"
-                            >🔄 加载贡献数据中...</span
+                            >加载贡献数据中...</span
                         >
                     </div>
 
@@ -213,7 +204,7 @@ function reloadPage() {
         <section class="pb-12">
             <div class="max-w-6xl mx-auto px-4">
                 <div class="flex items-center gap-3 mb-6">
-                    <span class="text-2xl">📂</span>
+                    <i class="sprite folder"></i>
                     <h2 class="pixel-text text-lg">公开仓库</h2>
                 </div>
 
@@ -245,7 +236,7 @@ function reloadPage() {
                     <div
                         v-for="repo in filteredRepos"
                         :key="repo.id"
-                        class="pixel-card p-5 group transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2c2c2c] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0_0_#2c2c2c]"
+                        class="pixel-card p-5 group"
                     >
                         <!-- 标题 + Star -->
                         <div
@@ -254,7 +245,7 @@ function reloadPage() {
                             <a
                                 :href="repo.html_url"
                                 target="_blank"
-                                class="pixel-text text-sm text-[#3b4cca] hover:text-[#4a5fd8] truncate underline decoration-dotted underline-offset-2"
+                                class="pixel-text text-sm text-sky-dark hover:text-red-500 truncate underline decoration-dotted underline-offset-2"
                             >
                                 {{ repo.name }}
                             </a>
@@ -265,13 +256,13 @@ function reloadPage() {
                                     class="flex items-center gap-0.5"
                                     title="Stars"
                                 >
-                                    ⭐ {{ repo.stargazers_count }}
+                                    ★ {{ repo.stargazers_count }}
                                 </span>
                                 <span
                                     class="flex items-center gap-0.5"
                                     title="Forks"
                                 >
-                                    🍴 {{ repo.forks_count }}
+                                    Fork {{ repo.forks_count }}
                                 </span>
                             </div>
                         </div>
@@ -303,12 +294,12 @@ function reloadPage() {
                                 {{ repo.language }}
                             </span>
                             <span class="t"
-                                >🕐 {{ timeAgo(repo.pushed_at) }}</span
+                                >{{ timeAgo(repo.pushed_at) }}</span
                             >
                             <span
                                 v-if="repo.archived"
                                 class="px-2 py-0.5 border border-black/30 bg-gray-100 text-xs t"
-                                >📦 已归档</span
+                                >已归档</span
                             >
                         </div>
 
@@ -320,7 +311,7 @@ function reloadPage() {
                             <span
                                 v-for="topic in repo.topics.slice(0, 4)"
                                 :key="topic"
-                                class="px-2 py-0.5 text-[10px] leading-none border border-black/30 bg-[#e8f0fe] text-[#1967d2]"
+                                class="tag"
                             >
                                 {{ topic }}
                             </span>
@@ -335,7 +326,7 @@ function reloadPage() {
 
                 <!-- 错误提示 -->
                 <div v-else class="pixel-card p-8 text-center">
-                    <p class="text-lg mb-2">😅 加载 GitHub 仓库失败了</p>
+                    <p class="text-lg mb-2">加载 GitHub 仓库失败了</p>
                     <p class="text-xs t mb-4">{{ error }}</p>
                     <PixelButton color="blue" @click="reloadPage()">
                         重试
@@ -345,11 +336,3 @@ function reloadPage() {
         </section>
     </Layout>
 </template>
-
-<style scoped>
-/* 确保像素风格的图片渲染 */
-.pixelated {
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-}
-</style>

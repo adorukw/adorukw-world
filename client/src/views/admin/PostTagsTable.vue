@@ -54,7 +54,7 @@ async function handleDelete(item: any) {
 <template>
     <div class="flex justify-between items-center mb-6">
         <span class="">共 {{ items?.length }} 条记录</span>
-        <PixelButton @click="openCreateModal">➕ 新增</PixelButton>
+        <PixelButton @click="openCreateModal">+ 新增文章标签</PixelButton>
     </div>
 
     <div class="pixel-card">
@@ -113,7 +113,7 @@ async function handleDelete(item: any) {
                 </tbody>
             </table>
             <div v-if="items?.length === 0" class="text-center py-16">
-                <div class="text-6xl mb-4">📭</div>
+                <i class="sprite mail mb-4" style="--size: 48px"></i>
                 <h3 class="pixel-text text-lg mb-2">暂无数据</h3>
                 <p class="text-gray-600 mb-6">点击上方按钮添加新内容</p>
             </div>

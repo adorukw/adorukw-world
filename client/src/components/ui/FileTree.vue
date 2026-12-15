@@ -47,23 +47,6 @@ function handleSelect(node: NoteTreeNode) {
     }
 }
 
-function getIcon(node: NoteTreeNode): string {
-    if (node.type === "dir") {
-        return expandedDirs.value.has(node.path) ? "📂" : "📁";
-    }
-    // 根据文件名推断图标
-    const name = node.name.toLowerCase();
-    if (name.startsWith("readme")) return "📖";
-    if (
-        name.includes("教程") ||
-        name.includes("指南") ||
-        name.includes("guide")
-    )
-        return "📗";
-    if (name.includes("笔记") || name.includes("note")) return "📝";
-    if (name.includes("配置") || name.includes("config")) return "⚙️";
-    return "📄";
-}
 </script>
 
 <template>
@@ -73,24 +56,24 @@ function getIcon(node: NoteTreeNode): string {
     >
         <li v-for="node in nodes" :key="node.path" class="file-tree-item">
             <!-- 目录节点 -->
-            <div
+            <button
                 v-if="node.type === 'dir'"
-                class="tree-node dir-node"
+                class="tree-node dir-node" :aria-expanded="expandedDirs.has(node.path)"
                 :class="{ 'is-expanded': expandedDirs.has(node.path) }"
                 @click="toggleDir(node.path)"
             >
                 <span class="toggle-icon">{{
                     expandedDirs.has(node.path) ? "▼" : "▶"
                 }}</span>
-                <span class="node-icon">{{ getIcon(node) }}</span>
+                <i class="sprite folder"></i>
                 <span class="node-name">{{ node.name }}</span>
                 <span class="node-count">{{
                     node.children.filter((c) => c.type === "file").length
                 }}</span>
-            </div>
+            </button>
 
             <!-- 文件节点 -->
-            <div
+            <button
                 v-else
                 class="tree-node file-node clickable"
                 :class="{
@@ -99,11 +82,11 @@ function getIcon(node: NoteTreeNode): string {
                 @click="handleSelect(node)"
             >
                 <span class="toggle-icon" style="visibility: hidden">▶</span>
-                <span class="node-icon">{{ getIcon(node) }}</span>
+                <i class="sprite book"></i>
                 <span class="node-name">{{
                     node.name.replace(/\.md$/, "")
                 }}</span>
-            </div>
+            </button>
 
             <!-- 递归渲染子目录 -->
             <FileTree
@@ -116,98 +99,3 @@ function getIcon(node: NoteTreeNode): string {
         </li>
     </ul>
 </template>
-
-<style scoped>
-.file-tree {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.file-tree-item {
-    list-style: none;
-}
-
-.tree-node {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border-radius: 6px;
-    cursor: default;
-    font-size: 14px;
-    line-height: 1.6;
-    transition: background-color 0.15s ease;
-    user-select: none;
-}
-
-.tree-node:hover {
-    background-color: #f0f0f0;
-}
-
-.dir-node {
-    font-weight: 600;
-    color: #333;
-}
-
-.dir-node.is-expanded {
-    color: #000;
-}
-
-.file-node {
-    color: #555;
-}
-
-.file-node.clickable {
-    cursor: pointer;
-}
-
-.file-node.is-active {
-    background-color: #e0f2fe;
-    color: #0369a1;
-    font-weight: 600;
-    border: 1px solid #7dd3fc;
-}
-
-.file-node.is-active:hover {
-    background-color: #dbeafe;
-}
-
-.toggle-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    font-size: 10px;
-    color: #999;
-    flex-shrink: 0;
-}
-
-.node-icon {
-    font-size: 16px;
-    flex-shrink: 0;
-}
-
-.node-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    flex: 1;
-}
-
-.node-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    font-size: 11px;
-    font-weight: 700;
-    background: #e5e7eb;
-    border-radius: 999px;
-    color: #666;
-    flex-shrink: 0;
-}
-</style>

@@ -78,7 +78,7 @@ const getRatingStars = (rating: number) => {
                                     <img
                                         :src="dex.coverImage"
                                         :alt="dex.title"
-                                        class="w-full h-full object-coverImage"
+                                        class="w-full h-full object-cover"
                                         style="image-rendering: auto"
                                     />
                                     <div
@@ -104,7 +104,7 @@ const getRatingStars = (rating: number) => {
                                         class="absolute bottom-3 left-3 right-3"
                                     >
                                         <div
-                                            class="bg-white/90 backdrop-blur-sm rounded border-3p-2"
+                                            class="bg-white/90 backdrop-blur-sm rounded border-2 p-2"
                                         >
                                             <div class="text-xs">
                                                 #{{
@@ -123,7 +123,7 @@ const getRatingStars = (rating: number) => {
                                 <h2
                                     class="text-sm mb-3 flex items-center gap-2"
                                 >
-                                    <span>📖</span> 作品简介
+                                    <i class="sprite book"></i> 作品简介
                                 </h2>
                                 <p
                                     class="text-sm leading-relaxed whitespace-pre-line"
@@ -174,7 +174,7 @@ const getRatingStars = (rating: number) => {
                                 <div class="grid grid-cols-2 gap-4 mb-6">
                                     <div
                                         v-if="dex.creator"
-                                        class="bg-[#7893e9] p-3 rounded border-2"
+                                        class="bg-gray-50 p-3 rounded border-2"
                                     >
                                         <div class="text-xs mb-1">创作者</div>
                                         <div class="text-sm">
@@ -183,7 +183,7 @@ const getRatingStars = (rating: number) => {
                                     </div>
                                     <div
                                         v-if="dex.year"
-                                        class="bg-[#d79769] p-3 rounded border-2"
+                                        class="bg-gray-50 p-3 rounded border-2"
                                     >
                                         <div class="text-xs mb-1">年份</div>
                                         <div class="text-sm">
@@ -192,7 +192,7 @@ const getRatingStars = (rating: number) => {
                                     </div>
                                     <div
                                         v-if="dex.startDate"
-                                        class="bg-[#e66a6a] p-3 rounded border-2"
+                                        class="bg-gray-50 p-3 rounded border-2"
                                     >
                                         <div class="text-xs mb-1">开始日期</div>
                                         <div class="text-sm">
@@ -251,7 +251,7 @@ const getRatingStars = (rating: number) => {
                                             <img
                                                 :src="related.coverImage"
                                                 :alt="related.title"
-                                                class="w-full h-full object-coverImage transition-transform group-hover:scale-110"
+                                                class="w-full h-full object-cover transition-transform group-hover:scale-110"
                                                 style="image-rendering: auto"
                                             />
                                         </div>
@@ -272,7 +272,7 @@ const getRatingStars = (rating: number) => {
         <template v-else>
             <div class="min-h-[60vh] flex items-center justify-center">
                 <div class="text-center">
-                    <div class="text-6xl mb-4">🔍</div>
+                    <i class="sprite search mb-4" style="--size: 48px"></i>
                     <h2 class="text-xl mb-4">记录未找到</h2>
                     <p class="mb-6">这个条目可能不存在或已被删除。</p>
                     <router-link to="/dex" class="pixel-btn bg-sky text-white">

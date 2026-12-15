@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
+import { useRouter } from "vue-router";
 import Layout from "@/components/layout/Layout.vue";
 import SearchInput from "@/components/ui/SearchInput.vue";
 import DropdownMenu from "@/components/ui/DropdownMenu.vue";
 import DexCard from "@/components/ui/DexCard.vue";
-import PixelButton from "@/components/ui/PixelButton.vue";
 import { dexCategories, dexStatuses } from "@/constants";
 import type { DexCategory, DexStatus, DexStats } from "@/types";
 import { useDexStore } from "@/store";
@@ -61,80 +61,50 @@ const statusOptions = computed(() => {
     const options = [{ label: "全部状态", value: "all" }];
     dexStatuses.forEach((s) => {
         options.push({
-            label: `${s.icon} ${s.name}`,
+            label: s.name,
             value: s.id,
         });
     });
     return options;
 });
 
-// const getRatingStars = (rating: number) => {
-//     if (rating === 0) return '☆☆☆☆☆☆☆☆☆☆'
-//     return '★'.repeat(rating) + '☆'.repeat(10 - rating)
-// }
+const router = useRouter();
+function searchDex(value: string) {
+    const q = value.trim();
+    if (q) router.push({ path: "/search", query: { q, type: "dex" } });
+}
+
+const categoryIcons = {
+    anime: "star", movie: "film", tv: "screen", game: "game",
+    book: "book", music: "music", other: "folder",
+};
 </script>
 
 <template>
     <Layout>
-        <section class="relative py-4 overflow-hidden border-b-4">
-            <div class="max-w-6xl mx-auto px-4 relative z-10">
-                <div class="text-center">
-                    <div class="inline-block mb-4">
-                        <div
-                            class="w-20 h-20 border-4 mx-auto mb-4 flex items-center justify-center shadow-lg relative overflow-hidden"
-                        >
-                            <div
-                                class="absolute inset-0 bg-linear-to-b from-white/30 to-transparent"
-                            ></div>
-                            <span class="text-4xl relative z-10">📖</span>
-                        </div>
-                    </div>
-                    <h1
-                        class="pixel-text text-2xl md:text-3xl mb-4 drop-shadow-sm"
-                    >
-                        图鉴 Dex
-                    </h1>
-                    <p class="pixel-text text-2xl! max-w-xl mx-auto">
-                        记录我的读、看、玩、听、做
-                    </p>
-                </div>
-            </div>
-        </section>
+        <header class="wrap route-title">
+            <h1><i class="sprite" data-route="/dex"></i>收藏图鉴</h1>
+            <p>记录读过的书、玩过的游戏与看过的故事</p>
+        </header>
 
-        <section class="py-4 border-b-4 overflow-hidden relative">
+        <section class="py-4">
             <div class="max-w-6xl mx-auto px-4 relative z-10">
-                <div class="grid grid-cols-3 md:grid-cols-7 gap-3">
-                    <div
-                        v-for="cat in dexCategories"
-                        :key="cat.id"
-                        class="text-center p-3 cursor-pointer transition-all border-4"
-                        :class="
-                            selectedCategory === cat.id
-                                ? ' shadow-md'
-                                : 'border-transparent hover:bg-black/5'
-                        "
-                        :style="{
-                            backgroundColor:
-                                selectedCategory === cat.id
-                                    ? cat.bgColor
-                                    : 'rgba(255,255,255,0.8)',
-                        }"
+                <div class="grid grid-cols-4 md:grid-cols-7 gap-3">
+                    <button v-for="cat in dexCategories" :key="cat.id"
+                        class="dex-type" :aria-pressed="selectedCategory === cat.id"
                         @click="
                             selectedCategory =
                                 selectedCategory === cat.id ? 'all' : cat.id
                         "
                     >
-                        <div class="text-2xl mb-1">{{ cat.icon }}</div>
-                        <div
-                            class="pixel-text text-xs"
-                            :style="{ color: cat.color }"
-                        >
+                        <i class="sprite" :class="categoryIcons[cat.id]"></i>
+                        <div class="text-xs">
                             {{ cat.name }}
                         </div>
                         <div class="text-xs mt-1">
                             {{ dexStats.byCategory[cat.slug] || 0 }}
                         </div>
-                    </div>
+                    </button>
                 </div>
             </div>
         </section>
@@ -144,10 +114,11 @@ const statusOptions = computed(() => {
                 <div
                     class="flex flex-wrap items-center justify-between gap-4 mb-6"
                 >
-                    <div class="flex items-center gap-4">
+                    <div class="dex-tools">
                         <SearchInput
                             v-model="searchQuery"
                             placeholder="搜索图鉴..."
+                            @search="searchDex"
                         />
                         <DropdownMenu
                             v-model="selectedStatus"
@@ -160,10 +131,8 @@ const statusOptions = computed(() => {
 
                     <div class="flex items-center gap-2">
                         <button
-                            class="p-2 border-4 transition-all"
-                            :class="
-                                viewMode === 'grid' ? 'bg-gold' : 'bg-white '
-                            "
+                            class="key" aria-label="网格视图"
+                            :aria-pressed="viewMode === 'grid'"
                             @click="viewMode = 'grid'"
                         >
                             <svg
@@ -181,10 +150,8 @@ const statusOptions = computed(() => {
                             </svg>
                         </button>
                         <button
-                            class="p-2 border-4 transition-all"
-                            :class="
-                                viewMode === 'list' ? 'bg-gold' : 'bg-white '
-                            "
+                            class="key" aria-label="列表视图"
+                            :aria-pressed="viewMode === 'list'"
                             @click="viewMode = 'list'"
                         >
                             <svg
@@ -204,7 +171,7 @@ const statusOptions = computed(() => {
                     </div>
                 </div>
 
-                <div class="flex items-center gap-4 mb-6 p-4 bg-white border-4">
+                <div class="flex flex-wrap items-center gap-4 mb-6 pixel-box">
                     <div class="flex items-center gap-2">
                         <span class="pixel-text text-xs">总计:</span>
                         <span class="pixel-text text-lg text-sky-dark">{{
@@ -253,31 +220,25 @@ const statusOptions = computed(() => {
                 </div>
 
                 <div
-                    v-if="!searchQuery && hasMore && dexs.length > 0"
+                    v-if="hasMore && dexs.length > 0"
                     class="flex justify-center mt-10 mb-4"
                 >
                     <button
-                        class="px-8 py-3 ..."
+                        class="pixel-btn"
                         :disabled="loading"
                         @click="loadMore()"
                     >
-                        <template v-if="loading"
-                            >🔄 <PixelButton>加载中…</PixelButton></template
-                        >
-                        <template v-else>
-                            <PixelButton
-                                >📦 加载更多（已显示
-                                {{ dexs.length }} 条）</PixelButton
-                            >
-                        </template>
+                        <span v-if="loading">加载中…</span>
+                        <span v-else>加载更多（已显示
+                                {{ dexs.length }} 条）</span>
                     </button>
                 </div>
                 <div v-else class="flex justify-center mt-10 mb-4">
-                    <PixelButton>已经加载全部 {{ dexs.length }} 条</PixelButton>
+                    <span class="text-gray-600">已加载全部 {{ dexs.length }} 条</span>
                 </div>
 
                 <div v-if="dexs.length === 0" class="text-center py-16">
-                    <div class="text-6xl mb-4">🔍</div>
+                    <i class="sprite search mb-4" style="--size: 48px"></i>
                     <h2 class="pixel-text text-lg">没有找到记录</h2>
                     <p class="">尝试更换筛选条件或搜索其他关键词</p>
                 </div>
@@ -285,5 +246,3 @@ const statusOptions = computed(() => {
         </section>
     </Layout>
 </template>
-
-<style scoped></style>

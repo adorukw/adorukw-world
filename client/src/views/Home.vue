@@ -1,105 +1,62 @@
 <script setup lang="ts">
-import Layout from "@/components/layout/Layout.vue"
-import Sidebar from "@/components/layout/Sidebar.vue"
-import PostCard from "@/components/ui/PostCard.vue"
-import PixelButton from "@/components/ui/PixelButton.vue"
-import { usePostStore } from "@/store"
-import { onMounted } from 'vue'
-import type { PostResponse } from '@/types'
-import { ref } from 'vue'
+import Layout from "@/components/layout/Layout.vue";
+import Sidebar from "@/components/layout/Sidebar.vue";
+import PostCard from "@/components/ui/PostCard.vue";
+import { postApi } from "@/api";
+import { computed, onMounted, ref } from "vue";
+import type { PostResponse } from "@/types";
 
-const postStore = usePostStore()
-const featuredPosts = ref<PostResponse[] | null>(null)
-const recentPosts = ref<PostResponse[] | null>(null)
-
-
-onMounted(async () => {
-    await postStore.getPosts({ published: true, featured: true, limit: 6 })
-    featuredPosts.value = postStore.posts
-    await postStore.getPosts({ published: true, limit: 6 })
-    recentPosts.value = postStore.posts
-})
+const featured = ref(false);
+const lists = ref<PostResponse[][]>();
+const error = ref(false);
+const posts = computed(() => lists.value?.[Number(featured.value)]);
+async function load() {
+    error.value = false;
+    try {
+        lists.value = await Promise.all([
+            postApi.list({ published: true, limit: 6 }),
+            postApi.list({ published: true, featured: true, limit: 6 }),
+        ]);
+    } catch {
+        error.value = true;
+    }
+}
+onMounted(load);
 </script>
 
 <template>
     <Layout>
-        <section class="relative py-16 md:py-24 overflow-hidden border-b-2 border-dashed shadow-[0_2px_0_0_#000]
-        min-h-[calc(100vh-4rem)]">
-            <div class="absolute inset-0 wallpaper"></div>
-            <div class="max-w-6xl mx-auto px-4 relative z-10">
-                <div class="text-center">
-                    <div class="inline-block mb-6">
-                        <div class="w-24 h-24 bg-gold rounded-full border-4 mx-auto mb-4
-                        flex items-center justify-center float-animation shadow-lg relative overflow-hidden">
-                            <div class="absolute inset-0 bg-linear-to-b from-white/40 to-transparent"></div>
-                            <span class=" font-bold text-4xl relative z-10">A</span>
-                        </div>
-                    </div>
-                    <h1 class=" text-2xl md:text-4xl  mb-4 drop-shadow-sm">
-                        AdoruWorld
-                    </h1>
-                    <p class=" text-lg md:text-xl max-w-2xl mx-auto mb-6">
-                        口袋妖怪风格的像素艺术个人博客
-                    </p>
-                    <p class="text-sm max-w-xl mx-auto">
-                        探索技术、生活、游戏与创意的像素世界
-                    </p>
+        <div class="wrap">
+            <section class="coast">
+                <h1>Adoru<span>World</span></h1>
+                <div class="dialog">
+                    欢迎来到我的像素世界！<br>
+                    在这里，记录技术、生活与游戏。<i class="caret"></i>
                 </div>
+            </section>
+            <div class="home-grid">
+                <section class="panel">
+                    <div class="ribbon">
+                        <h2><i class="sprite book"></i>冒险日志</h2>
+                        <router-link to="/archive">全部归档 ›</router-link>
+                    </div>
+                    <div class="switches">
+                        <button :aria-pressed="!featured" @click="featured = false">最新文章</button>
+                        <button :aria-pressed="featured" @click="featured = true">精选文章</button>
+                    </div>
+                    <div class="entries" aria-live="polite">
+                        <p v-if="error" class="message">文章读取失败 <button class="pixel-btn" @click="load">重试</button></p>
+                        <p v-else-if="!posts" class="message">正在读取日志…</p>
+                        <p v-else-if="!posts.length" class="message">暂无{{ featured ? '精选' : '' }}文章</p>
+                        <router-link v-for="post in posts" :key="post.id" :to="'/post/' + post.slug">
+                            <PostCard :title="post.title" :cover-image="post.coverImage" :tags="post.tags"
+                                :category="post.category" :date="post.createdAt" :reading-time="post.readingTime"
+                                :views="post.views" :description="post.description" :featured="post.featured" />
+                        </router-link>
+                    </div>
+                </section>
+                <Sidebar />
             </div>
-        </section>
-
-        <section class="py-12">
-            <div class="max-w-6xl mx-auto px-4">
-                <div class="flex items-center gap-3 mb-8">
-                    <span class="text-2xl">⭐</span>
-                    <h2 class=" text-lg ">精选文章</h2>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-                    <router-link v-for="post in featuredPosts" :key="post.id" :to="`/post/${post.slug}`" class="block">
-                        <PostCard :title="post.title" :cover-image="post.coverImage" :tags="post.tags"
-                            :category="post.category" :date="post.createdAt" :reading-time="post.readingTime"
-                            :views="post.views" :featured="post.featured" />
-                    </router-link>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div class="lg:col-span-2">
-                        <div class="flex items-center gap-3 mb-6">
-                            <span class="text-2xl">📝</span>
-                            <h2 class=" text-lg ">最新文章</h2>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <router-link v-for="post in recentPosts" :key="post.id" :to="`/post/${post.slug}`"
-                                class="block">
-                                <PostCard :title="post.title" :cover-image="post.coverImage" :tags="post.tags"
-                                    :category="post.category" :date="post.createdAt" :reading-time="post.readingTime"
-                                    :views="post.views" />
-                            </router-link>
-                        </div>
-                        <div class="mt-8 text-center">
-                            <router-link to="/archive">
-                                <PixelButton>
-                                    查看全部文章
-                                </PixelButton>
-                            </router-link>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-1">
-                        <Sidebar />
-                    </div>
-                </div>
-            </div>
-        </section>
-
+        </div>
     </Layout>
 </template>
-
-<style scoped>
-.wallpaper {
-    background-image: url('../assets/picture/夏天与未白镇.gif');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-</style>
