@@ -61,8 +61,6 @@ form label { color: #39526b }
 @media (max-width: 640px) {
     .dropdown-container { width: 100% }
     .prose { font-size: 16px }
-    .slot-copy h3 { font-size: 18px }
-    .slot-copy .meta { font-size: 14px }
 }
 
 /* 资料页沿用大木博士说明页的白底和虚线。 */
@@ -86,91 +84,14 @@ form label { color: #39526b }
     background: #ffef63 url("../assets/firered/yellow.png") 0 0/20px 20px;
 }
 .world[data-page="Archive"] { background: #f7ce73 }
-.world[data-page="Dex"], .world[data-page="DexDetail"] {
-    background: #fff7ef url("../assets/firered/dex.png") 0 0 / 16px 16px;
-    color: #000;
-}
-.world[data-page="Dex"] .route-title, .dex-totals {
-    background: var(--dex);
-    color: #fff;
-    text-shadow: 2px 2px var(--dex-dark);
-    border: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    padding: 6px 14px;
-}
-.dex-index { display:grid; grid-template-columns: repeat(7,1fr); gap:12px }
-.dex-type { padding-block: 4px 8px; font-size: 18px; border-bottom: 4px solid transparent }
-.dex-type .sprite { width: min(100%,128px); aspect-ratio: 64 / 48 }
-.dex-type[aria-pressed=true], .dex-type:hover { color: #b52100; background: #e7dec6; border-color: #f7846b }
-.dex-tools { display: flex; flex: 1; align-items: center; gap: 12px; min-width: min(100%, 480px) }
-.dex-totals { margin: 16px 0 }
-.dex-totals span { color: white; font-size: 18px }
-.dex-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px }
-.dex-slot { display: block; min-width: 0; text-align: center; overflow-wrap: anywhere; padding: 8px 0 }
-.dex-slot img,.dex-placeholder {
-    display: grid;
-    place-items: center;
-    margin: auto;
-    width: 68%;
-    aspect-ratio: 1;
-    background: #f7846b;
-    border-radius: 50%;
-    object-fit: cover;
-    image-rendering: auto;
-    --size: 72px;
-}
-.dex-slot:nth-child(even) :is(img,.dex-placeholder) { background: #adc6a5 }
-.slot-copy {
-    border: 3px solid var(--dex);
-    border-radius: 8px;
-    margin: 0 auto;
-    background: white;
-    font-size: 18px;
-    max-width: 240px;
-    overflow: hidden;
-}
-.slot-copy h3 { font-size: 20px; padding: 4px; line-height: 1.2 }
-.slot-copy .meta { padding: 4px; justify-content: center; color: #000; font-size: 16px }
-.slot-copy .meta:last-child { background: #e7dec6; border-top: 3px solid var(--dex-dark) }
-.slot-copy .tag { background: none; border: none; text-shadow: none; color: inherit }
-.dex-slot:hover .slot-copy,.dex-slot:focus-visible .slot-copy { border-color: #f7846b }
-.row-slot { display: flex; text-align: left; align-items: center; gap: 16px; border-bottom: 2px solid var(--dex) }
-.row-slot img, .row-slot .dex-placeholder { width: 88px; margin: 0; --size: 48px }
-.row-slot .slot-copy { margin: 0; flex: 1; max-width: none; border: none; background: none }
-.row-slot .meta, .row-slot .meta:last-child { justify-content: start; border: none; background: none }
-@media(max-width: 840px) {
-    .dex-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
-    .dex-index { grid-template-columns: repeat(4,1fr) }
-}
-@media(max-width: 640px) {
-    .dex-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px }
-    .dex-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
-
+@media(max-width:640px) {
     .route-title { gap: 0 12px; padding: 4px 8px }
     .route-title h1 { font-size: 20px; --size: 28px }
     .route-title p { font-size: 15px }
-    .dex-totals span { font-size: 14px }
 }
-.dex-record { overflow: hidden; border: 5px solid var(--dex); border-radius: 20px; background: white; overflow-wrap: anywhere }
-.record-data { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 32px; padding: 24px }
-.record-cover { display: grid; place-items: center; --size: 96px }
-.record-cover img { max-height: 380px; object-fit: contain }
-.record-data h1,.reading-head h1 { font-size: clamp(26px,3vw,38px); line-height: 1.3; margin-block: 12px }
-.record-data dl { display: grid; grid-template-columns: 6em 1fr; margin-top: 24px; gap: 4px }
-.record-data dd { min-width: 0 }
-.record-memo { background: #e7dec6; border-top: 5px solid var(--dex-dark); padding: 24px }
-.record-memo h2 { margin-bottom: 6px; color: var(--dex-dark) }
-.record-memo p { font: 17px/1.8 var(--reading); white-space: pre-line }
-.record-memo p + h2 { margin-top: 24px }
+.reading-head h1 { font-size: clamp(26px,3vw,38px); line-height: 1.3; margin-block: 12px }
 .reading-head { color: var(--text); margin: 16px auto 24px; text-shadow: var(--letter) }
 .reading-head .meta { gap: 16px; text-shadow: none }
 @media(max-width:640px) {
-    .record-data { grid-template-columns: 100%; padding: 16px; gap: 16px }
-    .record-cover img { max-height: 240px }
-    .record-memo { padding: 16px }
     .reading-head .meta { gap: 6px }
 }

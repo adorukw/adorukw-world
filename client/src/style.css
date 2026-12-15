@@ -2,6 +2,7 @@
 @import "./styles/system.css";
 @import "./styles/world.css";
 @import "./styles/pages.css";
+@import "./styles/dex.css";
 
 @theme inline {
     --color-black: var(--ink);

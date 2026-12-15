@@ -1,0 +1,305 @@
+/* 图鉴的分类色同时用于栖息地、封面边框和资料标签。 */
+.world:is([data-page="Dex"], [data-page="DexDetail"]) {
+    background: #fff7ef url("../assets/firered/dex.png") 0 0 / 16px 16px;
+}
+.dex-page, .dex-type, .dex-slot {
+    --outline: #39425a;
+    --tone: #e75a42;
+    --deep: #a53131;
+    --pale: #ffe7ce;
+    --ball-index: 0;
+}
+.dex-page [data-category="anime"], .dex-page[data-category="anime"] {
+    --tone: #ef6373; --deep: #b53152; --pale: #ffdee7; --ball-index: 0;
+}
+.dex-page [data-category="movie"], .dex-page[data-category="movie"] {
+    --tone: #9473de; --deep: #6339a5; --pale: #e7deff; --ball-index: 3;
+}
+.dex-page [data-category="tv"], .dex-page[data-category="tv"] {
+    --tone: #528cde; --deep: #315aad; --pale: #d6efff; --ball-index: 1;
+}
+.dex-page [data-category="game"], .dex-page[data-category="game"] {
+    --tone: #f79c31; --deep: #a54a19; --pale: #ffedbd; --ball-index: 2;
+}
+.dex-page [data-category="book"], .dex-page[data-category="book"] {
+    --tone: #73b54a; --deep: #397339; --pale: #def7ce; --ball-index: 4;
+}
+.dex-page [data-category="music"], .dex-page[data-category="music"] {
+    --tone: #31bdad; --deep: #08736b; --pale: #c6f7ef; --ball-index: 9;
+}
+.dex-page [data-category="other"], .dex-page[data-category="other"] {
+    --tone: #8c9cb5; --deep: #526384; --pale: #e7eff7; --ball-index: 11;
+}
+
+/* 原图 Pokémon Summary Menu.png 第 166 行的 12 × 12 球图标，间距 1px。 */
+.dex-ball {
+    display: inline-block;
+    flex: none;
+    width: var(--ball-size, 24px);
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+    background: url("../assets/firered/summary-menu.png") no-repeat;
+    background-size: calc(100% * 490 / 12) calc(100% * 500 / 12);
+    background-position: calc((2 + 13 * var(--ball-index)) * 100% / 478) calc(16600% / 488);
+    clip-path: polygon(
+        33.33% 0, 66.67% 0, 66.67% 8.33%, 83.33% 8.33%, 83.33% 16.67%, 91.67% 16.67%, 91.67% 33.33%, 100% 33.33%,
+        100% 66.67%, 91.67% 66.67%, 91.67% 83.33%, 83.33% 83.33%, 83.33% 91.67%, 66.67% 91.67%, 66.67% 100%, 33.33% 100%,
+        33.33% 91.67%, 16.67% 91.67%, 16.67% 83.33%, 8.33% 83.33%, 8.33% 66.67%, 0 66.67%, 0 33.33%, 8.33% 33.33%,
+        8.33% 16.67%, 16.67% 16.67%, 16.67% 8.33%, 33.33% 8.33%
+    );
+}
+
+.dex-banner, .dex-banner :is(h1,span,a,dl,dl div), .dex-modes, .dex-tools,
+.slot-header, .slot-footer, .dex-number, .dex-status, .dex-rating, .dex-related, .record-memo h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dex-banner {
+    justify-content: space-between;
+    background: var(--tone);
+    color: white;
+    padding: 10px 20px;
+    border-block: 4px solid var(--outline);
+    box-shadow: inset 0 4px #ffffff70, inset 0 -6px var(--deep);
+    text-shadow: 2px 2px var(--deep);
+    font-size: 24px;
+}
+.dex-banner h1 { font-size: 28px; --size: 40px }
+.dex-banner .dex-totals { font-size: 18px; gap: 24px }
+.dex-totals dd {
+    min-width: 3em;
+    padding: 0 6px;
+    background: var(--deep);
+    box-shadow: 0 2px #ffffff66;
+    text-align: center;
+    color: #ffffad;
+    text-shadow: 2px 2px #633139;
+}
+.dex-index { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 10px; margin-block: 18px }
+.dex-type {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding-top: 6px;
+    font-size: 18px;
+    color: var(--deep);
+}
+.dex-type .sprite { width: min(90%, 96px); aspect-ratio: 4/3 }
+.dex-type span {
+    width: 100%;
+    background: var(--pale);
+    border-bottom: 4px solid var(--tone);
+    padding-block: 2px;
+    white-space: nowrap;
+}
+.dex-type:hover, .dex-type[aria-pressed=true] { background: var(--pale); box-shadow: inset 0 0 0 3px var(--deep) }
+.dex-type[aria-pressed=true] span { background: var(--deep); color: white; border-color: var(--deep) }
+.dex-type[aria-pressed=true] span::before { content: ""; display: inline-block; border: 6px solid transparent; border-left: 8px solid #ffff73 }
+.dex-tools { margin: 0 0 24px; gap: 12px }
+.dex-tools .key { font-size: 16px; gap: 6px }
+.dex-modes i { width: 16px; height: 16px }
+.dex-list-icon { background: repeating-linear-gradient(currentColor 0 4px, transparent 4px 6px) }
+.dex-grid-icon { background: linear-gradient(currentColor 0 0) top left / 6px 6px space }
+.dex-end { display: grid; justify-items: center; margin-top: 32px; color: var(--dex-dark) }
+
+/* 有缺角的外框，显示区用横纹和四角的定位标记。 */
+.dex-grid, .dex-list { display: grid; gap: 24px 20px }
+.dex-grid { grid-template-columns: repeat(4,minmax(0,1fr)) }
+.dex-frame {
+    min-width: 0;
+    margin: 3px;
+    background: white;
+    color: var(--outline);
+    box-shadow: -3px 0 var(--outline), 3px 0 var(--outline), 0 -3px var(--outline),
+                0 3px var(--outline), 0 6px #b5a584;
+    overflow-wrap: anywhere;
+}
+.dex-slot { display: flex; flex-direction: column }
+.dex-slot:is(:hover,:focus-visible) { --outline: var(--deep) }
+.dex-slot:is(:hover,:focus-visible) .slot-copy h3 { color: var(--deep) }
+.dex-screen {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: repeating-linear-gradient(var(--pale) 0 4px, #ffffff90 4px 6px), var(--pale);
+    border: 4px solid var(--tone);
+    box-shadow: inset 0 3px var(--deep), inset 0 -3px white;
+    padding: 12px;
+}
+.dex-screen::before, .dex-screen::after {
+    content: "";
+    position: absolute;
+    inset: 11px 8px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--deep) 0 0) top left / 14px 3px,
+        linear-gradient(var(--deep) 0 0) top left / 3px 14px,
+        linear-gradient(var(--deep) 0 0) top right / 14px 3px,
+        linear-gradient(var(--deep) 0 0) top right / 3px 14px;
+    background-repeat: no-repeat;
+}
+.dex-screen::after { transform: rotate(180deg) }
+
+/* 同一条阶梯轮廓逐层内缩，形成暗边、高光和彩色环。 */
+.dex-rim {
+    --circle: polygon(
+        40% 0, 60% 0, 60% 2%, 66% 2%, 66% 4%, 72% 4%, 72% 6%, 76% 6%,
+        76% 8%, 80% 8%, 80% 12%, 84% 12%, 84% 16%, 88% 16%, 88% 20%, 92% 20%,
+        92% 24%, 94% 24%, 94% 28%, 96% 28%, 96% 34%, 98% 34%, 98% 40%, 100% 40%,
+        100% 60%, 98% 60%, 98% 66%, 96% 66%, 96% 72%, 94% 72%, 94% 76%, 92% 76%,
+        92% 80%, 88% 80%, 88% 84%, 84% 84%, 84% 88%, 80% 88%, 80% 92%, 76% 92%,
+        76% 94%, 72% 94%, 72% 96%, 66% 96%, 66% 98%, 60% 98%, 60% 100%, 40% 100%,
+        40% 98%, 34% 98%, 34% 96%, 28% 96%, 28% 94%, 24% 94%, 24% 92%, 20% 92%,
+        20% 88%, 16% 88%, 16% 84%, 12% 84%, 12% 80%, 8% 80%, 8% 76%, 6% 76%,
+        6% 72%, 4% 72%, 4% 66%, 2% 66%, 2% 60%, 0 60%, 0 40%, 2% 40%,
+        2% 34%, 4% 34%, 4% 28%, 6% 28%, 6% 24%, 8% 24%, 8% 20%, 12% 20%,
+        12% 16%, 16% 16%, 16% 12%, 20% 12%, 20% 8%, 24% 8%, 24% 6%, 28% 6%,
+        28% 4%, 34% 4%, 34% 2%, 40% 2%
+    );
+    position: relative;
+    width: min(100%, 160px);
+    aspect-ratio: 1;
+    background: var(--outline);
+    clip-path: var(--circle);
+}
+.dex-rim::before, .dex-rim::after, .dex-lens {
+    content: "";
+    position: absolute;
+    inset: 2%;
+    clip-path: var(--circle);
+    background: linear-gradient(135deg,white 20%, var(--tone) 20% 70%, var(--deep) 70%);
+}
+.dex-rim::after { inset: 5%; background: var(--outline) }
+.dex-lens {
+    z-index: 1;
+    inset: 7%;
+    display: grid;
+    place-items: center;
+    background: white;
+}
+.dex-lens img { display: block; position: absolute; width: 100%; height: 100%; object-fit: cover }
+.dex-lens .dex-ball { --ball-size: 60px }
+.dex-poster .dex-ball { --ball-size: 108px }
+
+/* 编号、属性牌和分段评分条。 */
+.slot-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; border-top: 3px solid var(--outline) }
+.slot-header, .slot-footer { justify-content: space-between; padding: 8px 12px; font-size: 18px }
+.dex-label {
+    min-width: 4em;
+    padding: 2px 8px;
+    color: white;
+    background: var(--tone);
+    text-align: center;
+    line-height: 1.3;
+    text-shadow: 2px 2px var(--deep), -1px -1px var(--deep), 1px -1px var(--deep), -1px 1px var(--deep);
+    box-shadow: inset 0 2px #ffffff6b, inset 0 -3px var(--deep);
+    clip-path: polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px);
+}
+.slot-copy h3 { padding: 0 12px; margin: auto 0 12px; font-size: 22px; line-height: 1.25; text-shadow: var(--letter) }
+.dex-grid .slot-copy h3 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; margin-block: auto; padding-bottom: 0 }
+.dex-grid .slot-footer { margin-top: 10px }
+.slot-footer { margin-top: auto; background: var(--pale); border-top: 3px solid var(--tone); font-size: 16px }
+.dex-status { white-space: nowrap }
+.dex-status::before { content: ""; width: 8px; height: 8px; background: #428ce7; box-shadow: 0 0 0 2px var(--outline) }
+.dex-status[data-status=completed]::before { background: #52ce84 }
+.dex-status[data-status=dropped]::before { background: #e75a42 }
+.dex-status[data-status=planned]::before { background: #ffc652 }
+.dex-rating { gap: 5px; --size: 20px; white-space: nowrap }
+.dex-meter { position: relative; width: 84px; height: 14px; background: white; border: 2px solid var(--outline) }
+.dex-meter span { display: block; height: 100%; background: var(--tone); box-shadow: inset 0 -3px var(--deep) }
+.dex-meter::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right,transparent 85%,#fff9 85%) 0 0 / 10% 100% }
+.row-slot { flex-direction: row }
+.row-slot .dex-screen { width: 180px }
+.row-slot .dex-rim { width: min(100%, 112px) }
+.row-slot .slot-copy { border: 0; border-left: 3px solid var(--outline) }
+.row-slot .slot-header { justify-content: start; gap: 16px }
+.row-slot p { padding: 0 12px; font-size: 16px; color: var(--text) }
+.row-slot p:not(:empty) { margin-bottom: 8px }
+
+/* 详情保留海报的原始宽高比。 */
+.dex-back::before { content: ""; width: 12px; height: 20px; background: var(--cursor) center / contain no-repeat; transform: rotate(180deg); image-rendering: pixelated }
+.dex-back:hover { color: #ffffad }
+.dex-record, .dex-page > .speech { margin-top: 20px }
+.record-data { display: grid; grid-template-columns: 36% minmax(0,1fr) }
+.dex-poster { min-height: 360px; padding: 24px; border-width: 8px; border-right: 4px solid var(--outline) }
+.dex-print { min-width: 0; max-width: 100% }
+.dex-poster .dex-lens { position: static; clip-path: none; background: transparent }
+.dex-poster .dex-lens img { position: static; width: auto; max-width: 100%; height: auto; max-height: 380px; object-fit: contain; box-shadow: 0 0 0 3px white, 0 0 0 6px var(--deep) }
+.record-profile { padding: 20px 28px }
+.record-profile .slot-header { justify-content: start; padding: 0; gap: 20px }
+.record-profile h1 { margin-top: 12px; font-size: clamp(26px,3vw,36px); line-height: 1.3; text-shadow: var(--letter) }
+.record-profile p { color: var(--text); font-size: 17px }
+.record-profile dl { margin-top: 16px; display: grid; grid-template-columns: 6em 1fr; background: #fffaf0 }
+.record-profile :is(dt,dd) { display: flex; align-items: center; padding: 6px 12px; border-bottom: 2px solid var(--pale) }
+.record-profile dt { background: var(--deep); color: white; justify-content: center; font-size: 18px }
+.record-profile .dex-meter { width: clamp(104px,16vw,200px); height: 18px }
+.record-memo { border-top: 4px solid var(--outline); background: #fffcf0 }
+.record-memo h2, .dex-related { font-size: 21px; color: var(--deep); padding: 4px 18px; background: var(--pale); border-bottom: 3px solid var(--tone) }
+.record-memo p {
+    padding: 0 24px 12px;
+    white-space: pre-wrap;
+    font: 17px/36px var(--reading);
+    background: repeating-linear-gradient(transparent 0 34px, #e7dec6 34px 36px) content-box;
+}
+.dex-related { margin: 32px 0 16px }
+@media(min-width: 981px) and (max-width: 1100px), (min-width: 801px) and (max-width: 870px) {
+    .dex-grid .dex-meter { width: 54px }
+    .dex-type { font-size: 16px }
+}
+@media(max-width: 980px) {
+    .dex-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
+    .dex-index { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px }
+    .dex-type .sprite { width: 72px }
+    .dex-type { padding-top: 2px; gap: 2px }
+}
+@media(max-width: 800px) {
+    .dex-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .dex-tools { display: grid; grid-template-columns: 1fr auto; gap: 8px }
+    .dex-tools .search-container { grid-column: span 2 }
+    .dex-tools .dropdown-container { width: 100% }
+    .dex-banner { flex-wrap: wrap; padding: 8px 12px; font-size: 20px }
+    .dex-banner .dex-totals { font-size: 16px; gap: 12px }
+    .record-data { grid-template-columns: 1fr }
+    .dex-poster { border: 4px solid var(--tone); border-bottom-color: var(--outline); min-height: 220px }
+    .dex-poster .dex-lens img { max-height: 300px }
+}
+@media(max-width: 640px) {
+    .dex-banner h1 { font-size: 22px; --size: 32px }
+    .dex-banner .dex-totals { width: 100%; justify-content: space-between; gap: 4px; font-size: 14px }
+    .dex-totals dd { min-width: auto; padding: 0 4px }
+    .dex-banner .dex-totals div { gap: 4px }
+    .dex-index { margin-block: 12px; gap: 6px }
+    .dex-type { font-size: 15px }
+    .dex-type[aria-pressed=true] span::before { display: none }
+    .dex-type .sprite { width: min(64px,100%) }
+    .dex-tools { margin-bottom: 16px }
+    .dex-tools .pixel-dropdown { font-size: 16px; min-height: 44px }
+    .dex-grid, .dex-list { gap: 16px 8px }
+    .dex-slot .dex-screen { padding: 10px; border-width: 3px }
+    .dex-screen::before, .dex-screen::after { inset: 7px 4px }
+    .dex-rim { width: min(100%, 128px) }
+    .slot-copy :is(.slot-header,.slot-footer) { font-size: 14px; padding: 6px; gap: 4px }
+    .dex-number { gap: 4px; --ball-size: 12px }
+    .slot-copy .dex-label { min-width: 0; padding: 2px 6px }
+    .slot-copy h3 { font-size: 18px; padding: 0 6px; margin-bottom: 8px }
+    .slot-copy .dex-status { gap: 5px }
+    .slot-copy .dex-status::before { width: 6px; height: 6px }
+    .slot-copy .dex-rating { gap: 3px; --size: 16px }
+    .slot-copy .dex-meter { width: 44px; height: 12px }
+    .row-slot .dex-screen { width: 32%; padding: 6px }
+    .row-slot .dex-lens .dex-ball { --ball-size: 36px }
+    .row-slot .dex-number { --ball-size: 12px }
+    .row-slot p { font-size: 14px; padding: 0 6px }
+    .record-profile { padding: 12px }
+    .record-profile dl { font-size: 16px; grid-template-columns: 5.25em 1fr }
+    .record-profile :is(dt,dd) { font-size: 16px; padding: 6px }
+    .record-memo h2, .dex-related { font-size: 18px; padding: 4px 12px }
+    .record-memo p { font-size: 16px; padding-inline: 12px }
+}
+@media(max-width: 380px) {
+    .dex-modes i, .dex-grid .dex-meter { display: none }
+    .dex-type { grid-template-rows: auto 1fr }
+    .dex-type span { display: flex; flex-direction: column; align-items: center; justify-content: center }
+    .dex-banner .dex-totals { font-size: 13px }
+}
