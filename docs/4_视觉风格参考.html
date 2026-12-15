@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdoruWorld · 视觉风格参考</title>
+<link rel="stylesheet" href="../client/src/styles/system.css">
+<link rel="stylesheet" href="../client/src/styles/world.css">
+<style>
+/* 图册专用排版，色板、图标、面板和控件直接引用站点源文件。 */
+h1,h2,h3,p,figure { margin: 0 }
+button { border: 0; background: transparent }
+html { scroll-padding-top: 100px }
+.book-head, .book-head a, .chapter, .actions, .tiles { display: flex; align-items: center; gap: 12px }
+.book-head { justify-content: space-between; padding-block: 20px }
+.book-head small { font-size: 16px; letter-spacing: 2px }
+.coast h1 { font-size: clamp(56px,6vw,84px); letter-spacing: 2px; -webkit-text-stroke-width: 6px }
+.coast { gap: 20px }
+.index { position: sticky; top: 0; z-index: 2; background: var(--paper); border-block: var(--edge); box-shadow: 0 4px var(--jade) }
+.index .wrap { display: flex; overflow: auto; padding: 10px 0; gap: 6px; justify-content: space-between }
+.index a { padding: 6px 10px; white-space: nowrap; border: 2px solid transparent; border-radius: 6px; font-size: 16px }
+.index a:hover, .index [aria-current] { background: var(--sun); border-color: var(--ink); box-shadow: var(--carve) }
+section { margin-bottom: 52px }
+.chapter { margin: 36px 0 16px; font-size: 28px; font-weight: 400; -webkit-text-stroke: .5px }
+.chapter b { color: var(--paper); background: var(--deep); border: var(--edge); border-radius: 8px; padding: 0 12px; font-size: 24px; font-weight: 400 }
+.chapter::after { content:""; flex:1; height: 8px; border-block: 2px solid #9ccbb4 }
+.split,.trio,.palette { display: grid; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.trio { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.copy { padding: 22px }
+h3 { font-size: 22px; font-weight: normal; color: var(--deep); margin-bottom: 8px }
+.copy p,.lead { font: 16px/1.85 var(--reading) }
+.lead { margin-bottom: 16px }
+code { font: 14px/1.6 monospace; color: var(--deep) }
+.palette { grid-template-columns: repeat(5,minmax(0,1fr)) }
+.swatch { padding: 0 0 14px; text-align: left }
+.swatch:hover { transform: translateY(-2px) }
+.swatch span { display: block; height: 88px; border-bottom: var(--edge); margin-bottom: 10px }
+.swatch strong,.swatch code { display: block; padding-inline: 14px; font-weight: normal }
+.specimen { display: grid; grid-template-columns: minmax(0,1fr) 32%; align-items:center; padding: 20px 24px; gap: 12px }
+.specimen + .specimen { border-top: 2px dashed #bdd4c6 }
+.specimen small { color:var(--muted); font-size: 16px }
+.read { font: 17px/1.9 var(--reading) }
+.measure { display:grid; grid-template-columns: 64px 1fr; gap: 10px; align-items:center }
+.measure i { display:block; height:16px; background:var(--jade); width: calc(var(--u) * 5px); box-shadow: inset 0 -4px #20354b30 }
+.actions,.tiles { flex-wrap:wrap; margin: 14px 0 }
+.tiles { --size: 32px; gap: 16px }
+.demo { margin-top:16px }
+.demo .query { max-width: 440px }
+.demo .query input { height: 48px }
+.demo .option { width: 100% }
+.demo .option[aria-pressed=true] { background: var(--foam) }
+#feedback { color: var(--deep); margin-top:12px }
+.preview { margin: 16px auto; padding:12px; background: var(--foam); border: 2px dashed var(--deep); max-width: 100% }
+.preview div { display:grid; grid-template-columns: 1fr 32%; gap:12px }
+.preview span { display:block; padding: 12px; background: var(--paper); border: 2px solid var(--ink); text-align:center }
+.preview > span { margin-bottom:12px; background:var(--mint) }
+.preview span:last-child { background:var(--sun) }
+.preview.narrow { width: 360px }
+.preview.narrow div { grid-template-columns: 100% }
+.motion { display:grid; gap:16px; justify-items:start }
+.motion.off *, .motion.off *::after { animation:none; transition:none }
+footer a { text-decoration: underline }
+@media(max-width: 920px) {
+    .palette { grid-template-columns: repeat(3,minmax(0,1fr)) }
+    .index .wrap { justify-content:start }
+    .trio { grid-template-columns: 100% }
+}
+@media(max-width: 640px) {
+    .book-head small { letter-spacing:0; font-size:14px }
+    .coast h1 { font-size: clamp(28px,7.8vw,46px); -webkit-text-stroke-width: 4px }
+    .chapter { font-size: 22px }
+    .palette { grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px }
+    .swatch code { font-size: 12px; padding-inline: 8px }
+    .split,.specimen { grid-template-columns: 100% }
+    .copy,.specimen { padding: 16px }
+    .preview div { gap: 4px }
+    .preview span { font-size: 14px; padding: 8px 2px }
+    .measure i { width: calc(var(--u) * 3px) }
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+    <div class="book-head">
+        <a href="#top" class="brand"><i class="sprite pack"></i>AdoruWorld</a>
+        <small>界面图册 · VOL. 01</small>
+    </div>
+    <div class="coast">
+        <h1>视觉<span>风格参考</span></h1>
+        <div class="dialog">沿着海岸线，翻开冒险日志。<br>从颜色到动效，共七个章节。<i class="caret"></i></div>
+    </div>
+</header>
+<nav class="index" aria-label="图册目录"><div class="wrap">
+    <a href="#overview">00 风格概览</a><a href="#colors">01 颜色</a><a href="#type">02 字体</a>
+    <a href="#shape">03 间距与形状</a><a href="#components">04 组件</a><a href="#layout">05 布局与响应式</a><a href="#motion">06 动效</a>
+</div></nav>
+<main class="wrap">
+<section id="overview">
+    <h2 class="chapter"><b>00</b> 风格概览</h2>
+    <p class="lead">从 GBA 时代的《火红》和《绿宝石》取材，保留掌机菜单清晰的明暗分层、方向光标和小尺寸图标。AdoruWorld 的场景从一座海岸灯塔开始。</p>
+    <div class="trio">
+        <article class="panel"><h3 class="ribbon"><i class="sprite leaf"></i>海岸与草地</h3><div class="copy"><p>主图用蓝天、碧海和绿地划分远近。插画只出现在入口，阅读区铺浅纸色，格纹留在页面边缘。</p></div></article>
+        <article class="panel"><h3 class="ribbon sun"><i class="sprite star"></i>掌机菜单</h3><div class="copy"><p>金色给当前选项，三角光标指出位置。翡翠绿标记栏目，红色留给提示、警告和删除操作。</p></div></article>
+        <article class="panel"><h3 class="ribbon"><i class="sprite book"></i>旅行手册</h3><div class="copy"><p>日志按日期浏览，图鉴按编号陈列。名片、目录与筛选器共享描边和间距，正文用系统中文字体。</p></div></article>
+    </div>
+</section>
+<section id="colors">
+    <h2 class="chapter"><b>01</b> 颜色</h2>
+    <p class="lead" id="color-status" aria-live="polite">点击色块复制十六进制色值。色值直接取自项目的 CSS 变量。</p>
+    <div class="palette"></div>
+</section>
+<section id="type">
+    <h2 class="chapter"><b>02</b> 字体</h2>
+    <div class="panel">
+        <div class="specimen"><div class="brand">AdoruWorld 012345</div><small>站点标识 · Fusion Pixel · 32 px</small></div>
+        <div class="specimen"><span style="font-size:22px">冒险日志　收藏图鉴</span><small>栏目与文章标题 · 22 px</small></div>
+        <div class="specimen"><span>最新文章　精选文章　全部归档</span><small>菜单与交互 · 18 px / 1.5</small></div>
+        <div class="specimen"><div class="meta">2026-06-10　3 分钟　#旅行</div><small>日期与辅助信息 · 16 px</small></div>
+        <div class="specimen"><p class="read">海风把笔记本翻到了下一页。沿木栅栏向东走，灯塔和小镇的屋顶便慢慢露了出来。</p><small>长文 · 系统中文 · 17 px / 1.9<br>小屏降至 16 px</small></div>
+    </div>
+</section>
+<section id="shape">
+    <h2 class="chapter"><b>03</b> 间距与形状</h2>
+    <div class="split">
+        <div class="panel copy">
+            <h3>4 px 基准网格</h3>
+            <div class="measure">
+                <code>4 px</code><i style="--u:4"></i><code>8 px</code><i style="--u:8"></i>
+                <code>12 px</code><i style="--u:12"></i><code>16 px</code><i style="--u:16"></i>
+                <code>20 px</code><i style="--u:20"></i><code>24 px</code><i style="--u:24"></i>
+            </div>
+            <p>图标与文字间隔 8 px，面板内边距 20 px，桌面分栏间隔 24 px。上方标尺按比例放大。</p>
+        </div>
+        <div class="panel copy">
+            <h3>分层边框</h3>
+            <div class="dialog">已保存这次冒险。<i class="caret"></i></div>
+            <p style="margin-top:16px">按键描边 2 px，面板描边 3 px，主场景描边 4 px。圆角由小到大分别为 6、10、12 px。底部硬阴影保持 4 px，不加模糊。</p>
+        </div>
+    </div>
+</section>
+<section id="components">
+    <h2 class="chapter"><b>04</b> 组件</h2>
+    <div class="split">
+        <article class="panel demo">
+            <h3 class="ribbon"><i class="sprite book"></i>冒险日志</h3>
+            <div class="switches" id="filter">
+                <button aria-pressed="true">最新文章</button><button aria-pressed="false">精选文章</button>
+            </div>
+            <div class="copy">
+                <div class="meta"><span class="tag">旅行</span><time>2026-06-10</time></div>
+                <h3 id="sample" aria-live="polite" style="margin-top:12px">沿着海岸去灯塔</h3>
+                <p>切换上方选项，查看金色选中态与三角光标。标签用左侧色条标记分类。</p>
+            </div>
+        </article>
+        <article class="panel demo">
+            <h3 class="ribbon sun"><i class="sprite pack"></i>按钮与输入框</h3>
+            <div class="copy">
+                <div class="actions">
+                    <button class="pixel-btn" data-action="确认">确认</button>
+                    <button class="pixel-btn pixel-btn-green" data-action="保存">保存</button>
+                    <button class="pixel-btn pixel-btn-red" data-action="删除">删除</button>
+                    <button class="pixel-btn" disabled>禁用</button>
+                </div>
+                <form class="query"><input class="pixel-input" aria-label="示例搜索" placeholder="输入关键词" required><button class="pixel-btn"><i class="sprite search"></i>搜索</button></form>
+                <p id="feedback" role="status">试按按钮或回车，不会写入站点数据。</p>
+            </div>
+        </article>
+    </div>
+    <div class="panel copy demo"><h3>图标集</h3><div class="tiles" aria-label="像素图标示例"></div>
+        <p>每格 16 × 16，放大时保持像素边缘。纯图标按钮需提供可读名称，文字旁的图标只作装饰。</p>
+    </div>
+</section>
+<section id="layout">
+    <h2 class="chapter"><b>05</b> 布局与响应式</h2>
+    <article class="panel">
+        <div class="switches" id="sizes"><button aria-pressed="true">桌面</button><button aria-pressed="false">手机</button></div>
+        <div class="copy">
+            <div class="preview"><span>海岸场景</span><div><span>冒险日志</span><span>名片与分类</span></div></div>
+            <p id="size-note" aria-live="polite">桌面内容宽度上限为 1120 px。侧栏占 32%，主栏使用剩余宽度，两栏间隔 24 px。</p>
+        </div>
+    </article>
+    <p class="lead" style="margin-top:16px">1023 px 及以下收起导航图标。840 px 及以下切换折叠菜单和单栏，名片移到日志下方。640 px 及以下两侧各留 12 px，场景取景偏向灯塔，隐藏列表摘要。宽表格在面板内滚动。</p>
+</section>
+<section id="motion">
+    <h2 class="chapter"><b>06</b> 动效</h2>
+    <div class="panel copy motion">
+        <div class="dialog">要继续这段旅程吗？<i class="caret"></i></div>
+        <button id="toggle" class="pixel-btn" aria-pressed="false">暂停示例动效</button>
+        <p>对话箭头每 900 ms 循环一次，分两步移动 4 px。按钮悬停上移 2 px，按下下沉 2 px，过渡时间 100 ms。开启系统“减少动态效果”后，页面停用动画与过渡。</p>
+    </div>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap"><span>AdoruWorld · 界面图册</span><a href="../client/src/styles/system.css">基础样式</a><a href="../client/src/styles/world.css">站点布局</a><a href="../client/src/styles/pages.css">内容页</a><a href="#top">回到顶部 ↑</a></div></footer>
+<script>
+const $ = selector => document.querySelector(selector);
+const colors = {
+    ink:'深海墨 · 描边', muted:'岩灰 · 辅文', deep:'松绿 · 强调', jade:'翡翠 · 标题', mint:'嫩芽 · 高光',
+    foam:'薄荷 · 底色', mist:'薄雾 · 浅底', paper:'象牙 · 纸面', sun:'日光 · 选中', ruby:'朱红 · 警告', coral:'珊瑚 · 提示'
+};
+for (const [key, label] of Object.entries(colors)) {
+    const hex = getComputedStyle(document.documentElement).getPropertyValue('--'+key).trim().toUpperCase();
+    const swatch = document.createElement('button');
+    swatch.className = 'panel swatch';
+    swatch.innerHTML = '<span></span><strong>'+label+'</strong><code>--'+key+'<br>'+hex+'</code>';
+    swatch.firstChild.style.background = hex;
+    swatch.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(hex);
+            $('#color-status').textContent = '已复制 '+hex+' · '+label;
+        } catch {
+            $('#color-status').textContent = '当前浏览器未开放剪贴板，请手动复制 '+hex;
+        }
+    };
+    $('.palette').append(swatch);
+}
+for(let n=0;n<16;n++) {
+    const tile=document.createElement('i');
+    tile.className='sprite';
+    tile.style.setProperty('--tile',n);
+    $('.tiles').append(tile);
+}
+function choose(selector, update) {
+    const buttons = $(selector).querySelectorAll('button');
+    buttons.forEach((button,i) => button.onclick = () => {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(button===b)));
+        update(i);
+    });
+}
+choose('#filter', i => $('#sample').textContent=i?'小镇里的第一个夏天':'沿着海岸去灯塔');
+const desktop = $('#size-note').textContent;
+choose('#sizes', i => {
+    $('.preview').classList.toggle('narrow',!!i);
+    $('#size-note').textContent=i?'手机采用单栏，主要内容排在名片之前，区块之间留 16 px。':desktop;
+});
+document.querySelectorAll('[data-action]').forEach(button=>button.onclick=()=>{
+    $('#feedback').textContent='已触发“'+button.dataset.action+'”示例。';
+});
+$('form').onsubmit=e=>{
+    e.preventDefault();
+    $('#feedback').textContent='示例关键词 · '+$('input').value;
+};
+$('#toggle').onclick=()=>{
+    const off=$('.motion').classList.toggle('off');
+    $('#toggle').setAttribute('aria-pressed',String(off));
+    $('#toggle').textContent=off?'播放示例动效':'暂停示例动效';
+};
+function locate(){
+    const sections = [...document.querySelectorAll('main section')];
+    const current = sections.filter(s=>s.getBoundingClientRect().top<=120).pop() || sections[0];
+    const active = innerHeight+scrollY>=document.documentElement.scrollHeight-2 ? sections.at(-1):current;
+    document.querySelectorAll('.index a').forEach(link=>{
+        if(link.hash==="#"+active.id) {
+            if (!link.hasAttribute("aria-current")) {
+                link.setAttribute("aria-current","location");
+                const row=link.parentElement;
+                row.scrollLeft=link.offsetLeft-(row.clientWidth-link.offsetWidth)/2;
+            }
+        }
+        else link.removeAttribute('aria-current');
+    });
+}
+addEventListener('scroll',locate,{passive:true});
+locate();
+</script>
+</body>
+</html>
