@@ -1,7 +1,8 @@
 <template>
     <div class="min-h-screen flex flex-col">
+        <slot name="opening" />
         <Header />
-        <main class="world">
+        <main class="world" :data-page="$route.name">
             <slot />
         </main>
         <Footer />

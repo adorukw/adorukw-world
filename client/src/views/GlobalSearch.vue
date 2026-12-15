@@ -74,7 +74,7 @@ watch(
             <div class="max-w-3xl mx-auto px-4 text-center relative z-10">
                 <h1 class="pixel-text text-2xl mb-4">全局搜索</h1>
                 <p class="text-gray-600 mb-6">
-                    输入关键词，搜文章、图鉴、媒体——什么都有
+                    搜索文章、图鉴和媒体
                 </p>
 
                 <!-- 搜索输入框 -->

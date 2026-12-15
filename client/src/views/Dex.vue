@@ -75,8 +75,8 @@ function searchDex(value: string) {
 }
 
 const categoryIcons = {
-    anime: "star", movie: "film", tv: "screen", game: "game",
-    book: "book", music: "music", other: "folder",
+    anime: "grass", movie: "cave", tv: "city", game: "mountain",
+    book: "forest", music: "river", other: "water",
 };
 </script>
 
@@ -89,7 +89,7 @@ const categoryIcons = {
 
         <section class="py-4">
             <div class="max-w-6xl mx-auto px-4 relative z-10">
-                <div class="grid grid-cols-4 md:grid-cols-7 gap-3">
+                <div class="dex-index">
                     <button v-for="cat in dexCategories" :key="cat.id"
                         class="dex-type" :aria-pressed="selectedCategory === cat.id"
                         @click="
@@ -109,7 +109,7 @@ const categoryIcons = {
             </div>
         </section>
 
-        <section class="py-8">
+        <section class="pb-8">
             <div class="max-w-6xl mx-auto px-4">
                 <div
                     class="flex flex-wrap items-center justify-between gap-4 mb-6"
@@ -171,7 +171,7 @@ const categoryIcons = {
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 mb-6 pixel-box">
+                <div class="dex-totals">
                     <div class="flex items-center gap-2">
                         <span class="pixel-text text-xs">总计:</span>
                         <span class="pixel-text text-lg text-sky-dark">{{
@@ -197,7 +197,7 @@ const categoryIcons = {
                 <!-- Grid 视图 -->
                 <div
                     v-if="viewMode === 'grid'"
-                    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4"
+                    class="dex-grid"
                 >
                     <DexCard
                         v-for="(entry, index) in dexs"

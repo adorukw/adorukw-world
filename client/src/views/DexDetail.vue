@@ -5,7 +5,7 @@ import Layout from "@/components/layout/Layout.vue";
 import { dexCategories, dexStatuses } from "@/constants";
 import { useDexStore } from "@/store";
 import type { DexResponse } from "@/types";
-import PixelButton from "@/components/ui/PixelButton.vue";
+import DexCard from "@/components/ui/DexCard.vue";
 
 const dexStore = useDexStore();
 
@@ -41,245 +41,56 @@ const statusInfo = computed(() => {
     return dexStatuses.find((s) => s.id === dex.value?.status);
 });
 
-const getRatingStars = (rating: number) => {
-    if (rating === 0) return "☆☆☆☆☆☆☆☆☆☆";
-    return "★".repeat(rating) + "☆".repeat(10 - rating);
-};
+const failedCover = ref<string>();
 </script>
 
 <template>
     <Layout>
-        <template v-if="dex">
-            <section class="relative py-4 overflow-hidden">
-                <div
-                    class="absolute inset-0"
-                    :style="{ backgroundColor: categoryInfo?.bgColor }"
-                ></div>
-
-                <div class="max-w-4xl mx-auto px-4 relative z-10">
-                    <div class="flex items-center gap-2 mb-4">
-                        <router-link to="/dex">
-                            <span class="text-sm">
-                                <PixelButton>返回图鉴</PixelButton>
-                            </span>
-                        </router-link>
+        <section class="wrap">
+            <header class="dex-totals">
+                <router-link to="/dex">◀ 返回图鉴</router-link>
+                <span>作品资料</span>
+            </header>
+            <article v-if="dex" class="dex-record">
+                <div class="record-data">
+                    <div class="record-cover">
+                        <img v-if="dex.coverImage && failedCover !== dex.coverImage" :src="dex.coverImage"
+                            :alt="dex.title" @error="failedCover = dex.coverImage">
+                        <i v-else class="sprite ball"></i>
+                    </div>
+                    <div>
+                        <div class="meta">
+                            <span v-if="dexIndex">No.{{ String(dexIndex).padStart(3, "0") }}</span>
+                            <span>{{ categoryInfo?.name }}</span>
+                            <span class="tag">{{ statusInfo?.name }}</span>
+                        </div>
+                        <h1>{{ dex.title }}</h1>
+                        <p v-if="dex.originalTitle">{{ dex.originalTitle }}</p>
+                        <dl>
+                            <template v-if="dex.creator"><dt>创作者</dt><dd>{{ dex.creator }}</dd></template>
+                            <template v-if="dex.year"><dt>年份</dt><dd>{{ dex.year }}</dd></template>
+                            <template v-if="dex.rating"><dt>评分</dt><dd>{{ dex.rating }}</dd></template>
+                            <template v-if="dex.startDate"><dt>开始日期</dt><dd>{{ dex.startDate }}</dd></template>
+                            <template v-if="dex.finishDate"><dt>结束日期</dt><dd>{{ dex.finishDate }}</dd></template>
+                            <template v-if="dex.genres?.length">
+                                <dt>题材</dt><dd>{{ dex.genres.map(g => g.name).join("、") }}</dd>
+                            </template>
+                        </dl>
                     </div>
                 </div>
-            </section>
-
-            <section class="py-8">
-                <div class="max-w-4xl mx-auto px-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div class="md:col-span-1">
-                            <div
-                                class="pixel-card overflow-hidden sticky top-24"
-                            >
-                                <div class="relative aspect-3/4">
-                                    <img
-                                        :src="dex.coverImage"
-                                        :alt="dex.title"
-                                        class="w-full h-full object-cover"
-                                        style="image-rendering: auto"
-                                    />
-                                    <div
-                                        class="absolute inset-0 bg-linear-to-t from-black/30 to-transparent"
-                                    ></div>
-
-                                    <div
-                                        class="absolute top-3 left-3 right-3 flex justify-between"
-                                    >
-                                        <span
-                                            class="text-sm px-3 py-1 border-3 text-white pixel-text"
-                                            :style="{
-                                                backgroundColor:
-                                                    categoryInfo?.color,
-                                            }"
-                                        >
-                                            {{ categoryInfo?.icon }}
-                                            {{ categoryInfo?.name }}
-                                        </span>
-                                    </div>
-
-                                    <div
-                                        class="absolute bottom-3 left-3 right-3"
-                                    >
-                                        <div
-                                            class="bg-white/90 backdrop-blur-sm rounded border-2 p-2"
-                                        >
-                                            <div class="text-xs">
-                                                #{{
-                                                    String(dexIndex).padStart(
-                                                        3,
-                                                        "0",
-                                                    )
-                                                }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div v-if="dex.summary" class="pixel-card p-5 mt-6">
-                                <h2
-                                    class="text-sm mb-3 flex items-center gap-2"
-                                >
-                                    <i class="sprite book"></i> 作品简介
-                                </h2>
-                                <p
-                                    class="text-sm leading-relaxed whitespace-pre-line"
-                                >
-                                    {{ dex.summary }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <div class="pixel-card p-6 mb-6">
-                                <div
-                                    class="flex items-start justify-between gap-4 mb-4"
-                                >
-                                    <div>
-                                        <h1 class="text-xl mb-2">
-                                            {{ dex.title }}
-                                        </h1>
-                                        <p v-if="dex.originalTitle" class="">
-                                            {{ dex.originalTitle }}
-                                        </p>
-                                    </div>
-                                    <span
-                                        class="shrink-0 text-sm px-4 py-2 border-4 text-white pixel-text"
-                                        :style="{
-                                            backgroundColor: statusInfo?.color,
-                                        }"
-                                    >
-                                        {{ statusInfo?.icon }}
-                                        {{ statusInfo?.name }}
-                                    </span>
-                                </div>
-
-                                <div v-if="dex.rating > 0" class="mb-6">
-                                    <div class="flex items-center gap-3 mb-2">
-                                        <span class="text-xs">评分</span>
-                                        <span class="text-lg text-gold-dark"
-                                            >{{ dex.rating }}/10</span
-                                        >
-                                    </div>
-                                    <div
-                                        class="text-gold text-lg tracking-wider"
-                                    >
-                                        {{ getRatingStars(dex.rating) }}
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-4 mb-6">
-                                    <div
-                                        v-if="dex.creator"
-                                        class="bg-gray-50 p-3 rounded border-2"
-                                    >
-                                        <div class="text-xs mb-1">创作者</div>
-                                        <div class="text-sm">
-                                            {{ dex.creator }}
-                                        </div>
-                                    </div>
-                                    <div
-                                        v-if="dex.year"
-                                        class="bg-gray-50 p-3 rounded border-2"
-                                    >
-                                        <div class="text-xs mb-1">年份</div>
-                                        <div class="text-sm">
-                                            {{ dex.year }}
-                                        </div>
-                                    </div>
-                                    <div
-                                        v-if="dex.startDate"
-                                        class="bg-gray-50 p-3 rounded border-2"
-                                    >
-                                        <div class="text-xs mb-1">开始日期</div>
-                                        <div class="text-sm">
-                                            {{ dex.startDate }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div v-if="dex.genres?.length" class="mb-6">
-                                    <div class="text-xs mb-3">题材</div>
-                                    <div class="flex flex-wrap gap-2">
-                                        <span
-                                            v-for="g in dex.genres"
-                                            :key="g.id"
-                                            class="colortext-sm px-3 py-1 bg-gold-light border-2 rounded"
-                                            :style="{
-                                                backgroundColor: g.color,
-                                            }"
-                                        >
-                                            {{ g.name }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div v-if="dex.comment" class="pixel-card p-6 mb-6">
-                                <h2
-                                    class="text-sm mb-4 flex items-center gap-2"
-                                >
-                                    <span>💬</span> 短评
-                                </h2>
-                                <p class="leading-relaxed">{{ dex.comment }}</p>
-                            </div>
-
-                            <div
-                                v-if="relatedDexs.length"
-                                class="pixel-card p-6"
-                            >
-                                <h2
-                                    class="text-sm mb-4 flex items-center gap-2"
-                                >
-                                    <span>🔗</span> 相关推荐
-                                </h2>
-                                <div
-                                    class="grid grid-cols-2 sm:grid-cols-4 gap-4"
-                                >
-                                    <router-link
-                                        v-for="related in relatedDexs"
-                                        :key="related.id"
-                                        :to="`/dex/${related.slug}`"
-                                        class="group"
-                                    >
-                                        <div
-                                            class="aspect-3/4 overflow-hidden rounded border-2 mb-2"
-                                        >
-                                            <img
-                                                :src="related.coverImage"
-                                                :alt="related.title"
-                                                class="w-full h-full object-cover transition-transform group-hover:scale-110"
-                                                style="image-rendering: auto"
-                                            />
-                                        </div>
-                                        <div
-                                            class="text-xs line-clamp-1 group-hover:text-sky-dark"
-                                        >
-                                            {{ related.title }}
-                                        </div>
-                                    </router-link>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div v-if="dex.summary || dex.comment" class="record-memo">
+                    <template v-if="dex.summary"><h2>作品简介</h2><p>{{ dex.summary }}</p></template>
+                    <template v-if="dex.comment"><h2>短评</h2><p>{{ dex.comment }}</p></template>
                 </div>
-            </section>
-        </template>
-
-        <template v-else>
-            <div class="min-h-[60vh] flex items-center justify-center">
-                <div class="text-center">
-                    <i class="sprite search mb-4" style="--size: 48px"></i>
-                    <h2 class="text-xl mb-4">记录未找到</h2>
-                    <p class="mb-6">这个条目可能不存在或已被删除。</p>
-                    <router-link to="/dex" class="pixel-btn bg-sky text-white">
-                        返回图鉴
-                    </router-link>
+            </article>
+            <div v-else class="speech">{{ dexStore.loading ? "正在读取资料…" : "没有找到这条记录。" }}</div>
+            <template v-if="relatedDexs.length">
+                <h2 class="dex-totals">相关推荐</h2>
+                <div class="dex-grid">
+                    <DexCard v-for="(entry,index) in relatedDexs" :key="entry.id" :entry="entry"
+                        :index="index" view-mode="grid" />
                 </div>
-            </div>
-        </template>
+            </template>
+        </section>
     </Layout>
 </template>

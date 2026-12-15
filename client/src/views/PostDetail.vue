@@ -201,42 +201,15 @@ watch(
         <template v-if="post">
             <progress class="progress" max="100" :value="readingProgress" aria-label="阅读进度"></progress>
             <article>
-                <header class="relative py-6">
-                    <div
-                        class="max-w-4xl mx-auto px-4 relative z-10 text-center"
-                    >
-                        <div
-                            class="pixel-text text-3xl md:text-4xl mb-6 leading-relaxed text-black drop-shadow-md"
-                        >
-                            {{ post.title }}
-                        </div>
-                        <div
-                            class="flex flex-wrap justify-center items-center gap-4 font-medium text-gray-800"
-                        >
-                            <span
-                                class="flex items-center gap-1 bg-white/70 px-2 py-1 rounded border border-black/20"
-                            >
-                                {{ post.createdAt }}
-                            </span>
-                            <span
-                                class="flex items-center gap-1 bg-white/70 px-2 py-1 rounded border border-black/20"
-                            >
-                                {{ post.wordCount }} 字
-                            </span>
-                            <span
-                                class="flex items-center gap-1 bg-white/70 px-2 py-1 rounded border border-black/20"
-                            >
-                                {{ post.readingTime }} 分钟阅读
-                            </span>
-                            <span
-                                class="flex items-center gap-1 bg-white/70 px-2 py-1 rounded border border-black/20"
-                            >
-                                {{ post.views }} 次阅读
-                            </span>
-                        </div>
+                <header class="wrap reading-head">
+                    <h1>{{ post.title }}</h1>
+                    <div class="meta">
+                        <time>{{ post.createdAt }}</time>
+                        <span>{{ post.wordCount }} 字</span>
+                        <span>{{ post.readingTime }} 分钟阅读</span>
+                        <span>{{ post.views }} 次阅读</span>
                     </div>
                 </header>
-
                 <div class="wrap">
                     <div
                         class="pb-4"
@@ -301,11 +274,10 @@ watch(
                             class="mt-12 pt-8 border-t-4 border-black border-dashed"
                         >
                             <div
-                                class="bg-gray-100 border-4 border-black p-4 rounded-lg mb-8 text-center"
+                                class="speech mb-8"
                             >
-                                <p class="pixel-text text-sm mb-0">
+                                <p class="mb-0">
                                     感谢阅读！如果这篇文章对你有帮助，欢迎分享给更多人。
-
                                 </p>
                             </div>
 
@@ -313,9 +285,7 @@ watch(
                                 <PixelButton @click="scrollToTop">
                                     返回顶部
                                 </PixelButton>
-                                <PixelButton>
-                                    <router-link to="/"> 返回首页 </router-link>
-                                </PixelButton>
+                                <router-link class="pixel-btn" to="/">返回首页</router-link>
                             </div>
                         </div>
                     </div>

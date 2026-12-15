@@ -19,32 +19,34 @@ const sortedTags = computed(() => popular(tags.postTags));
 </script>
 
 <template>
-    <aside class="side">
-        <section class="panel">
-            <h2 class="ribbon sun"><i class="sprite pack"></i>旅行者名片</h2>
-            <div class="bio">
-                <div class="portrait"><i class="sprite cat"></i></div>
-                <div><h3>AdoruKW</h3><p>像素世界的记录者</p></div>
+    <aside id="trainer" class="profile" tabindex="-1" aria-label="训练家卡">
+        <section class="trainer-card">
+            <h2><span>TRAINER CARD</span><b>AdoruKW</b></h2>
+            <div class="trainer-data">
+                <dl>
+                    <div><dt>文章</dt><dd>{{ posts.totalPostsCount }}</dd></div>
+                    <div><dt>总字数</dt><dd>{{ posts.totalWordCount }}</dd></div>
+                    <div><dt>浏览</dt><dd>{{ posts.totalViewsCount }}</dd></div>
+                </dl>
+                <i class="trainer-art"></i>
             </div>
-            <dl class="stats">
-                <div><dt>文章</dt><dd>{{ posts.totalPostsCount }}</dd></div>
-                <div><dt>字数</dt><dd>{{ posts.totalWordCount }}</dd></div>
-                <div><dt>浏览</dt><dd>{{ posts.totalViewsCount }}</dd></div>
-            </dl>
+            <div class="badges" aria-hidden="true"></div>
         </section>
-        <section v-if="sortedCategories.length" class="panel">
-            <h2 class="ribbon"><i class="sprite folder"></i>热门分类</h2>
-            <router-link v-for="cat in sortedCategories" :key="cat.id" class="option"
-                :to="{ path: '/archive', query: { category: cat.slug } }">
-                {{ cat.name }} <span>{{ cat.count }}</span>
-            </router-link>
-        </section>
-        <section v-if="sortedTags.length" class="panel">
-            <h2 class="ribbon"><i class="sprite leaf"></i>热门标签</h2>
+        <div class="profile-index frame">
+            <h2>文章分类</h2>
+            <div class="tags">
+                <router-link v-for="cat in sortedCategories" :key="cat.id" class="tag"
+                    :to="{ path: '/archive', query: { category: cat.slug } }">
+                    {{ cat.name }} ×{{ cat.count }}
+                </router-link>
+                <span v-if="!sortedCategories.length">暂无分类</span>
+            </div>
+            <h2>热门标签</h2>
             <div class="tags">
                 <router-link class="tag" v-for="tag in sortedTags" :key="tag.id"
-                    :to="{ path: '/archive', query: { tag: tag.slug } }">#{{ tag.name }} · {{ tag.count }}</router-link>
+                    :to="{ path: '/archive', query: { tag: tag.slug } }">#{{ tag.name }}</router-link>
+                <span v-if="!sortedTags.length">暂无标签</span>
             </div>
-        </section>
+        </div>
     </aside>
 </template>

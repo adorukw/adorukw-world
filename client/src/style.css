@@ -3,26 +3,25 @@
 @import "./styles/world.css";
 @import "./styles/pages.css";
 
-/* 将保留的布局工具类接入同一套调色板 */
 @theme inline {
     --color-black: var(--ink);
     --color-white: var(--paper);
-    --color-gray-50: var(--mist);
-    --color-gray-100: var(--foam);
-    --color-gray-200: #bfd8cc;
-    --color-gray-500: var(--muted);
-    --color-gray-600: var(--muted);
-    --color-sky: var(--jade);
-    --color-sky-500: var(--jade);
-    --color-sky-600: var(--deep);
-    --color-sky-dark: var(--deep);
-    --color-grass-dark: var(--deep);
-    --color-gold: var(--sun);
-    --color-gold-light: #fff0b9;
-    --color-gold-dark: #895017;
-    --color-red-500: var(--ruby);
-    --color-blue-500: var(--jade);
-    --color-green-500: var(--deep);
+    --color-gray-50: #f8f8f8;
+    --color-gray-100: #e0f0f0;
+    --color-gray-200: var(--shadow);
+    --color-gray-500: var(--text);
+    --color-gray-600: var(--text);
+    --color-sky: var(--blue);
+    --color-sky-500: var(--blue);
+    --color-sky-600: var(--bar);
+    --color-sky-dark: var(--bar);
+    --color-grass-dark: #206860;
+    --color-gold: var(--bag);
+    --color-gold-light: var(--page);
+    --color-gold-dark: var(--dex-dark);
+    --color-red-500: #bd3939;
+    --color-blue-500: var(--bar);
+    --color-green-500: #206860;
     --text-xs: .875rem;
     --text-sm: 1rem;
     --text-base: 1.125rem;
