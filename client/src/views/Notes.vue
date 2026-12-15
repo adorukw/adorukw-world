@@ -1,21 +1,4 @@
 <script setup lang="ts">
-/**
- * 笔记页面
- *
- * 从 GitHub 仓库 adorukw/Note 读取所有 .md 文件，
- * 左栏显示目录树，右栏渲染 Markdown 内容。
- *
- * 核心逻辑：
- *   1. onMounted → fetchNoteTree() 拿到完整文件树（1 次 API 调用）
- *   2. 点击文件 → fetchNoteContentRaw() 读取 raw 内容
- *   3. marked.parse() → 渲染为 HTML
- *
- * 数据流：
- *   GitHub Tree API → 树形结构 → FileTree 组件
- *          ↓ 点击文件
- *   raw.githubusercontent.com → Markdown 文本 → marked → HTML
- */
-
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { marked } from "marked";
@@ -23,117 +6,60 @@ import hljs from "highlight.js";
 import "highlight.js/styles/atom-one-dark.css";
 import Layout from "@/components/layout/Layout.vue";
 import FileTree from "@/components/ui/FileTree.vue";
-import { fetchNoteTree, fetchNoteContentRaw } from "@/api/notes";
-import type { NoteTreeNode } from "@/api/notes";
-
-// ──────────────────────────────────────────
-// 状态
-// ──────────────────────────────────────────
+import {
+    noteDirectory,
+    refreshNoteDirectory,
+    repositoryUrl,
+    fetchNoteContentRaw,
+    type NoteTreeNode,
+} from "@/api/notes";
 
 const route = useRoute();
 const router = useRouter();
 
-/** 文件树（从 GitHub API 获取） */
-const treeNodes = ref<NoteTreeNode[]>([]);
-/** 文件树加载状态 */
-const treeLoading = ref(true);
-/** 文件树加载错误 */
-const treeError = ref<string | null>(null);
-
-/** 当前选中的文件路径 */
-const activeFilePath = ref<string | null>(null);
-/** 当前笔记的原始 Markdown */
-const noteContent = ref<string | null>(null);
-/** 笔记内容加载状态 */
-const contentLoading = ref(false);
-/** 笔记内容加载错误 */
-const contentError = ref<string | null>(null);
-
-// ──────────────────────────────────────────
-// 生命周期
-// ──────────────────────────────────────────
-
+const directory = ref(noteDirectory());
+const treeNodes = computed(() => directory.value.tree);
 onMounted(async () => {
-    await loadTree();
-
-    // 如果 URL 中有路径参数（如 /notes/技术笔记/Python/系统教程.md）
-    // 则自动加载对应文件
-    const raw = route.params.path;
-    const pathParam = Array.isArray(raw) ? raw.join("/") : raw;
-    if (pathParam) {
-        loadNote(decodeURIComponent(pathParam));
-    }
+    directory.value = await refreshNoteDirectory();
 });
 
-// 监听路由变化（点击笔记内链接或浏览器前进/后退）
+// Vue Router 已解码路径参数。直接打开笔记时无需等待目录更新。
+const activeFilePath = computed(() => {
+    const path = route.params.path;
+    return (Array.isArray(path) ? path.join("/") : path) || null;
+});
+const noteContent = ref<string | null>(null);
+const contentLoading = ref(false);
+const contentError = ref<string | null>(null);
+const retry = ref(0);
+
 watch(
-    () => route.params.path,
-    (newPath) => {
-        if (newPath) {
-            const pathParam = Array.isArray(newPath)
-                ? newPath.join("/")
-                : newPath;
-            loadNote(decodeURIComponent(pathParam));
-        } else {
-            // 回到了 /notes，清空内容
-            noteContent.value = null;
-            activeFilePath.value = null;
+    [activeFilePath, retry],
+    async ([filePath], _, onCleanup) => {
+        noteContent.value = null;
+        contentError.value = null;
+        contentLoading.value = !!filePath;
+        if (!filePath) return;
+
+        const controller = new AbortController();
+        const { signal } = controller;
+        onCleanup(() => controller.abort());
+        try {
+            const content = await fetchNoteContentRaw(filePath, signal);
+            if (!signal.aborted) noteContent.value = content;
+        } catch (error) {
+            if (!signal.aborted) {
+                contentError.value = error instanceof Error ? error.message : "读取笔记失败";
+            }
+        } finally {
+            if (!signal.aborted) contentLoading.value = false;
         }
     },
+    { immediate: true },
 );
 
-// ──────────────────────────────────────────
-// 函数
-// ──────────────────────────────────────────
-
-/**
- * 加载文件树
- */
-async function loadTree() {
-    treeLoading.value = true;
-    treeError.value = null;
-    try {
-        treeNodes.value = await fetchNoteTree();
-    } catch (err: any) {
-        console.error("加载文件树失败:", err);
-        treeError.value = err.message || "加载笔记目录失败，请稍后重试";
-    } finally {
-        treeLoading.value = false;
-    }
-}
-
-/**
- * 选中某个笔记文件 → 加载内容并更新 URL
- */
-async function loadNote(filePath: string) {
-    if (activeFilePath.value === filePath && noteContent.value) {
-        return; // 已经是这个文件，无需重复加载
-    }
-
-    activeFilePath.value = filePath;
-    noteContent.value = null;
-    contentLoading.value = true;
-    contentError.value = null;
-
-    // 更新 URL（实现可分享链接和浏览器前进后退）
-    router.replace({ path: `/notes/${filePath}` });
-
-    try {
-        const content = await fetchNoteContentRaw(filePath);
-        noteContent.value = content;
-    } catch (err: any) {
-        console.error("加载笔记内容失败:", err);
-        contentError.value = err.message || "读取笔记失败";
-    } finally {
-        contentLoading.value = false;
-    }
-}
-
-/**
- * 处理文件选择事件（从 FileTree 组件传来）
- */
 function onFileSelect(filePath: string) {
-    loadNote(filePath);
+    router.push({ name: "NoteDetail", params: { path: filePath.split("/") } });
 }
 
 // ──────────────────────────────────────────
@@ -250,20 +176,10 @@ async function handleContentClick(e: MouseEvent) {
                     <h2 class="ribbon"><i class="sprite book"></i> 笔记目录</h2>
                 </div>
 
-                <!-- 文件树加载中 -->
-                <div v-if="treeLoading" class="sidebar-status">
-                    <div class="loading-spinner"></div>
-                    <span>正在读取笔记仓库...</span>
-                </div>
-
-                <!-- 文件树加载失败 -->
-                <div v-else-if="treeError" class="sidebar-status sidebar-error">
-                    <span>{{ treeError }}</span>
-                    <button class="retry-btn" @click="loadTree">重试</button>
-                </div>
-
-                <!-- 正常显示文件树 -->
-                <div v-else class="sidebar-tree">
+                <p v-if="directory.notice" role="status" class="text-sm px-3 py-2">
+                    {{ directory.notice }}
+                </p>
+                <div class="sidebar-tree">
                     <FileTree
                         :nodes="treeNodes"
                         :active-path="activeFilePath"
@@ -294,9 +210,7 @@ async function handleContentClick(e: MouseEvent) {
                                 <span class="stat-label">篇笔记</span>
                             </div>
                             <div class="stat-item">
-                                <span class="stat-number">{{
-                                    treeNodes.length ? "GitHub" : "—"
-                                }}</span>
+                                <a class="stat-number" :href="repositoryUrl" target="_blank" rel="noopener">GitHub</a>
                                 <span class="stat-label">数据源</span>
                             </div>
                         </div>
@@ -317,14 +231,14 @@ async function handleContentClick(e: MouseEvent) {
                     <span>{{ contentError }}</span>
                     <button
                         class="retry-btn"
-                        @click="loadNote(activeFilePath!)"
+                        @click="retry++"
                     >
                         重试
                     </button>
                 </div>
 
                 <!-- 正常显示笔记内容 -->
-                <article v-else-if="noteContent" class="note-article">
+                <article v-else-if="noteContent !== null" class="note-article">
                     <!-- 面包屑导航 -->
                     <div class="note-breadcrumb">
                         <router-link to="/notes" class="breadcrumb-link"
