@@ -3,260 +3,301 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AdoruWorld · 视觉风格参考</title>
+<title>AdoruWorld · 火红界面图册</title>
 <link rel="stylesheet" href="../client/src/styles/system.css">
 <link rel="stylesheet" href="../client/src/styles/world.css">
 <style>
-/* 图册专用排版，色板、图标、面板和控件直接引用站点源文件。 */
-h1,h2,h3,p,figure { margin: 0 }
-button { border: 0; background: transparent }
-html { scroll-padding-top: 100px }
-.book-head, .book-head a, .chapter, .actions, .tiles { display: flex; align-items: center; gap: 12px }
-.book-head { justify-content: space-between; padding-block: 20px }
-.book-head small { font-size: 16px; letter-spacing: 2px }
-.coast h1 { font-size: clamp(56px,6vw,84px); letter-spacing: 2px; -webkit-text-stroke-width: 6px }
-.coast { gap: 20px }
-.index { position: sticky; top: 0; z-index: 2; background: var(--paper); border-block: var(--edge); box-shadow: 0 4px var(--jade) }
-.index .wrap { display: flex; overflow: auto; padding: 10px 0; gap: 6px; justify-content: space-between }
-.index a { padding: 6px 10px; white-space: nowrap; border: 2px solid transparent; border-radius: 6px; font-size: 16px }
-.index a:hover, .index [aria-current] { background: var(--sun); border-color: var(--ink); box-shadow: var(--carve) }
-section { margin-bottom: 52px }
-.chapter { margin: 36px 0 16px; font-size: 28px; font-weight: 400; -webkit-text-stroke: .5px }
-.chapter b { color: var(--paper); background: var(--deep); border: var(--edge); border-radius: 8px; padding: 0 12px; font-size: 24px; font-weight: 400 }
-.chapter::after { content:""; flex:1; height: 8px; border-block: 2px solid #9ccbb4 }
-.split,.trio,.palette { display: grid; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)) }
-.trio { grid-template-columns: repeat(3,minmax(0,1fr)) }
-.copy { padding: 22px }
-h3 { font-size: 22px; font-weight: normal; color: var(--deep); margin-bottom: 8px }
-.copy p,.lead { font: 16px/1.85 var(--reading) }
-.lead { margin-bottom: 16px }
-code { font: 14px/1.6 monospace; color: var(--deep) }
-.palette { grid-template-columns: repeat(5,minmax(0,1fr)) }
-.swatch { padding: 0 0 14px; text-align: left }
-.swatch:hover { transform: translateY(-2px) }
-.swatch span { display: block; height: 88px; border-bottom: var(--edge); margin-bottom: 10px }
-.swatch strong,.swatch code { display: block; padding-inline: 14px; font-weight: normal }
-.specimen { display: grid; grid-template-columns: minmax(0,1fr) 32%; align-items:center; padding: 20px 24px; gap: 12px }
-.specimen + .specimen { border-top: 2px dashed #bdd4c6 }
-.specimen small { color:var(--muted); font-size: 16px }
-.read { font: 17px/1.9 var(--reading) }
-.measure { display:grid; grid-template-columns: 64px 1fr; gap: 10px; align-items:center }
-.measure i { display:block; height:16px; background:var(--jade); width: calc(var(--u) * 5px); box-shadow: inset 0 -4px #20354b30 }
-.actions,.tiles { flex-wrap:wrap; margin: 14px 0 }
-.tiles { --size: 32px; gap: 16px }
-.demo { margin-top:16px }
-.demo .query { max-width: 440px }
-.demo .query input { height: 48px }
-.demo .option { width: 100% }
-.demo .option[aria-pressed=true] { background: var(--foam) }
-#feedback { color: var(--deep); margin-top:12px }
-.preview { margin: 16px auto; padding:12px; background: var(--foam); border: 2px dashed var(--deep); max-width: 100% }
-.preview div { display:grid; grid-template-columns: 1fr 32%; gap:12px }
-.preview span { display:block; padding: 12px; background: var(--paper); border: 2px solid var(--ink); text-align:center }
-.preview > span { margin-bottom:12px; background:var(--mint) }
-.preview span:last-child { background:var(--sun) }
-.preview.narrow { width: 360px }
-.preview.narrow div { grid-template-columns: 100% }
-.motion { display:grid; gap:16px; justify-items:start }
-.motion.off *, .motion.off *::after { animation:none; transition:none }
-footer a { text-decoration: underline }
-@media(max-width: 920px) {
-    .palette { grid-template-columns: repeat(3,minmax(0,1fr)) }
-    .index .wrap { justify-content:start }
-    .trio { grid-template-columns: 100% }
+/* 图册排版。原版切片与交互控件使用前端实际样式。 */
+:root { --width: 1152px }
+html { scroll-padding-top: 24px }
+body { background: #40a8a0 url("../client/src/assets/firered/stripe.png") 0 0 / 8px 16px }
+img { image-rendering: pixelated; max-width: 100%; display: block }
+.manual { display: grid; grid-template-columns: 264px minmax(0,1fr); gap: 24px; align-items: start; margin-block: 28px }
+header { display: flex; align-items: center; gap: 12px; color: white; background: var(--blue); text-shadow: var(--light-letter); border-bottom: 6px solid #005273 }
+header .wrap { display: flex; gap: 16px; align-items: center; min-height: 80px }
+header img { width: 62px }
+h1 { font-size: 28px }
+header small { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 18px }
+nav { position: sticky; top: 24px; padding: 8px; background-clip: padding-box }
+nav a { display: block; position: relative; color: var(--text); text-shadow: var(--letter); padding: 10px 2px 10px 20px; font-size: 20px; white-space: nowrap }
+nav a:hover { color: var(--bar) }
+nav .cursor::before { position: absolute; left: 0; top: 50%; transform: translateY(-50%) }
+main { min-width: 0 }
+section { margin-bottom: 28px; color: var(--ink); background: #f7ffff; border: 4px solid #4a526b; box-shadow: inset 0 0 0 5px #a5d6e7; padding: 0 24px 24px }
+section > h2 {
+    color: white; background: var(--bar); font-size: 22px; line-height: 1.8;
+    text-shadow: var(--light-letter); margin: 0 -24px 20px; border-bottom: 4px solid #4a526b;
 }
-@media(max-width: 640px) {
-    .book-head small { letter-spacing:0; font-size:14px }
-    .coast h1 { font-size: clamp(28px,7.8vw,46px); -webkit-text-stroke-width: 4px }
-    .chapter { font-size: 22px }
-    .palette { grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px }
-    .swatch code { font-size: 12px; padding-inline: 8px }
-    .split,.specimen { grid-template-columns: 100% }
-    .copy,.specimen { padding: 16px }
-    .preview div { gap: 4px }
-    .preview span { font-size: 14px; padding: 8px 2px }
-    .measure i { width: calc(var(--u) * 3px) }
+section > h2 span { display: inline-block; background: #ffad6b; color: #fff7de; padding: 0 28px 0 20px; text-shadow: 2px 2px #ad6321; clip-path: polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%); margin-right: 12px }
+h3 { margin: 20px 0 12px; border-bottom: 2px dashed #a5d6e7; color: #315273; font-size: 22px }
+p { font: 16px/1.8 var(--reading); margin: 12px 0 }
+code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
+.gallery { display: grid; grid-template-columns: minmax(0,480px) minmax(176px,1fr); gap: 16px; margin-top: 20px; align-items: center }
+#sample { width: 100% }
+#sources { display: grid; gap: 8px }
+#sources button { display: flex; align-items: center; gap: 8px; padding: 6px; text-align: left }
+#sources button[aria-pressed=true] { background: var(--page) }
+#sources .sprite { --size: 40px }
+#caption { min-height: 56px }
+.palette { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px }
+.swatch { line-height: 1.25; text-align: left }
+.swatch i { display: block; height: 70px; border: 2px solid #636363; margin-bottom: 8px }
+.swatch code { display: block; font-size: 14px }
+.specimen { display: grid; grid-template-columns: 1fr 40%; align-items: center; gap: 12px; border-bottom: 2px dashed #cee7ef; padding: 12px 0 }
+.specimen small { font: 15px/1.6 var(--reading) }
+.demo-text { color: var(--text); text-shadow: var(--letter); font-size: 28px }
+.frames, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px }
+.frames img { width: 72px }
+.frames { padding: 12px 0; margin-bottom: 12px }
+#frame-demo { padding: 12px; color: var(--text); text-shadow: var(--letter); width: 100% }
+.actions { margin: 12px 0 }
+.speech { margin-block: 16px; background-color: transparent }
+.query { max-width: 480px }
+.habitats { display: flex; flex-wrap: wrap; gap: 8px }
+.habitats .sprite { width: min(96px, 20vw); aspect-ratio: 4/3 }
+.trainer-card { max-width: 480px; margin-inline: auto }
+.pocket { background: var(--bag); padding: 8px; margin-top: 16px }
+.pocket .paper-list { min-height: 0; grid-template-rows: repeat(2,52px); margin: 0 }
+.pocket .paper-list a { grid-row: auto; font-size: 18px }
+.pocket .paper-list a:hover { color: var(--bar) }
+.preview { display: grid; grid-template-columns: 32% 1fr; gap: 12px; padding: 12px; margin: 16px auto; border: 3px solid #4a526b; background: #40a8a0; max-width: 100% }
+.preview span { background: var(--page); padding: 12px; text-align: center; font-size: 18px }
+.preview span:first-child { background: var(--bag) }
+.preview span:last-child { background: var(--blue); color: white; grid-column: 1/-1 }
+.preview.narrow { width: 320px; grid-template-columns: 100% }
+.motion.off .caret { animation: none }
+.origin { color: #fff; background: #005273; padding: 20px 24px }
+.origin a { text-decoration: underline }
+.origin p { font-size: 15px }
+@media(max-width:1080px) {
+    .manual { grid-template-columns: 216px minmax(0,1fr); gap: 12px }
+    nav a { font-size: 17px }
+    .palette { grid-template-columns: repeat(3,minmax(0,1fr)) }
+    .gallery { grid-template-columns: 100% }
+    #sources { grid-template-columns: 1fr 1fr }
+    #sample { max-width: 480px; margin-inline: auto }
+}
+@media(max-width:840px) {
+    html { scroll-padding-top: 84px }
+    header small { display:none }
+    .manual { display: block; margin-top: 8px }
+    nav.frame { --unit: 1px; top: 0; z-index: 10; display: flex; overflow-x: auto; gap: 16px; padding: 0 4px; margin-bottom: 12px }
+    nav a { padding-left: 12px }
+}
+@media(max-width:640px) {
+    header .wrap { min-height: 60px; gap: 8px }
+    h1 { font-size: 20px }
+    header img { width: 40px }
+    section { padding: 0 14px 14px }
+    section > h2 { margin: 0 -14px 12px; font-size: 20px }
+    .specimen { grid-template-columns: 100% }
+    .palette { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+    .swatch { font-size: 16px }
+    .frames img { width: 40px }
+    .frames { gap: 8px }
+    #sources { gap: 4px }
+    #sources button { font-size: 15px; padding: 2px }
+    #sources .sprite { --size: 24px }
+    .trainer-data dl { font-size: 16px }
+    .trainer-card b { font-size: 16px; padding: 0 4px }
+    .preview { gap: 6px; padding: 6px }
+    .preview span { padding: 10px 0; font-size: 14px }
 }
 </style>
 </head>
 <body id="top">
-<header class="wrap">
-    <div class="book-head">
-        <a href="#top" class="brand"><i class="sprite pack"></i>AdoruWorld</a>
-        <small>界面图册 · VOL. 01</small>
-    </div>
-    <div class="coast">
-        <h1>视觉<span>风格参考</span></h1>
-        <div class="dialog">沿着海岸线，翻开冒险日志。<br>从颜色到动效，共七个章节。<i class="caret"></i></div>
+<header>
+    <div class="wrap">
+        <img src="../client/src/assets/firered/pika.png" alt="">
+        <h1>AdoruWorld　视觉风格参考</h1>
+        <small>FIRERED　/　界面图册 <i class="caret"></i></small>
     </div>
 </header>
-<nav class="index" aria-label="图册目录"><div class="wrap">
+<div class="wrap manual">
+<nav class="frame" aria-label="图册目录">
     <a href="#overview">00 风格概览</a><a href="#colors">01 颜色</a><a href="#type">02 字体</a>
-    <a href="#shape">03 间距与形状</a><a href="#components">04 组件</a><a href="#layout">05 布局与响应式</a><a href="#motion">06 动效</a>
-</div></nav>
-<main class="wrap">
+    <a href="#shape">03 间距与形状</a><a href="#components">04 组件</a>
+    <a href="#layout">05 布局与响应式</a><a href="#motion">06 动效</a>
+</nav>
+<main>
 <section id="overview">
-    <h2 class="chapter"><b>00</b> 风格概览</h2>
-    <p class="lead">从 GBA 时代的《火红》和《绿宝石》取材，保留掌机菜单清晰的明暗分层、方向光标和小尺寸图标。AdoruWorld 的场景从一座海岸灯塔开始。</p>
-    <div class="trio">
-        <article class="panel"><h3 class="ribbon"><i class="sprite leaf"></i>海岸与草地</h3><div class="copy"><p>主图用蓝天、碧海和绿地划分远近。插画只出现在入口，阅读区铺浅纸色，格纹留在页面边缘。</p></div></article>
-        <article class="panel"><h3 class="ribbon sun"><i class="sprite star"></i>掌机菜单</h3><div class="copy"><p>金色给当前选项，三角光标指出位置。翡翠绿标记栏目，红色留给提示、警告和删除操作。</p></div></article>
-        <article class="panel"><h3 class="ribbon"><i class="sprite book"></i>旅行手册</h3><div class="copy"><p>日志按日期浏览，图鉴按编号陈列。名片、目录与筛选器共享描边和间距，正文用系统中文字体。</p></div></article>
+    <h2><span>00</span>风格概览</h2>
+    <p>首页从真新镇开始。用右侧菜单选择去处，底部对话框说明选项。进入日志后，文章排在背包的道具栏里，选中一项就能看到分类和阅读时间。</p>
+    <div class="gallery">
+        <img id="sample" src="../client/src/assets/firered/bag-sample.png" alt="火红背包原图">
+        <div id="sources" aria-label="原图对照">
+            <button data-sheet="bag" aria-pressed="true"><i class="sprite mail"></i>背包清单</button>
+            <button data-sheet="trainer" aria-pressed="false"><i class="sprite star"></i>训练家卡</button>
+            <button data-sheet="dex" aria-pressed="false"><i class="sprite ball"></i>关都图鉴</button>
+            <button data-sheet="help" aria-pressed="false"><i class="sprite folder"></i>操作说明</button>
+        </div>
     </div>
+    <p id="caption" aria-live="polite">Interface &amp; Bag Screens.png　左侧放入口，右侧用浅黄色横线纸排列表，蓝底说明栏固定在清单下方。</p>
+    <h3>真新镇的取景</h3>
+    <p><a style="text-decoration:underline" href="assets/firered-desktop.png">桌面首页截图</a>　<a style="text-decoration:underline" href="assets/firered-mobile.png">手机首页截图</a></p>
+    <img src="../client/src/assets/firered/pallet.png" width="384" height="320" style="height:auto;margin:auto" alt="真新镇原始地图，北部为两栋住宅，南部为花圃和研究所">
+    <p>取自 Pallet Town.png 的 384 × 320 地图区。人物独立放置，缩放时与地形共用坐标。房屋内景、图集标题和底色不进入场景。</p>
 </section>
 <section id="colors">
-    <h2 class="chapter"><b>01</b> 颜色</h2>
-    <p class="lead" id="color-status" aria-live="polite">点击色块复制十六进制色值。色值直接取自项目的 CSS 变量。</p>
+    <h2><span>01</span>颜色</h2>
+    <p id="color-status" role="status">按色块复制十六进制值。每个色块读取前端样式里的同名变量。</p>
     <div class="palette"></div>
 </section>
 <section id="type">
-    <h2 class="chapter"><b>02</b> 字体</h2>
-    <div class="panel">
-        <div class="specimen"><div class="brand">AdoruWorld 012345</div><small>站点标识 · Fusion Pixel · 32 px</small></div>
-        <div class="specimen"><span style="font-size:22px">冒险日志　收藏图鉴</span><small>栏目与文章标题 · 22 px</small></div>
-        <div class="specimen"><span>最新文章　精选文章　全部归档</span><small>菜单与交互 · 18 px / 1.5</small></div>
-        <div class="specimen"><div class="meta">2026-06-10　3 分钟　#旅行</div><small>日期与辅助信息 · 16 px</small></div>
-        <div class="specimen"><p class="read">海风把笔记本翻到了下一页。沿木栅栏向东走，灯塔和小镇的屋顶便慢慢露了出来。</p><small>长文 · 系统中文 · 17 px / 1.9<br>小屏降至 16 px</small></div>
-    </div>
+    <h2><span>02</span>字体</h2>
+    <h3>原版字形</h3>
+    <img src="../client/src/assets/firered/font-sample.png" width="444" alt="Fonts.png 中的数字、英文字母和方向符号">
+    <p>原图没有中文字形。中文菜单使用项目内的 Fusion Pixel 10 px 等宽字体，灰字配右下浅灰影。资料正文优先使用系统中文字体，保留标点与长段落的可读性。</p>
+    <div class="specimen"><div class="demo-text">冒险日志　图鉴</div><small>主菜单，桌面 26–40 px，手机 18–20 px</small></div>
+    <div class="specimen"><span style="text-shadow:var(--letter)">我的笔记　No.026</span><small>常规标签与目录，20 px</small></div>
+    <div class="specimen"><span class="meta">2026-06-10　12 分钟阅读</span><small>日期与计数，16 px</small></div>
+    <div class="specimen"><p>从家门口往南走，经过花圃，就能看见大木博士的研究所。</p><small>阅读区，17 px，行高 1.9 倍。小屏 16 px</small></div>
 </section>
 <section id="shape">
-    <h2 class="chapter"><b>03</b> 间距与形状</h2>
-    <div class="split">
-        <div class="panel copy">
-            <h3>4 px 基准网格</h3>
-            <div class="measure">
-                <code>4 px</code><i style="--u:4"></i><code>8 px</code><i style="--u:8"></i>
-                <code>12 px</code><i style="--u:12"></i><code>16 px</code><i style="--u:16"></i>
-                <code>20 px</code><i style="--u:20"></i><code>24 px</code><i style="--u:24"></i>
-            </div>
-            <p>图标与文字间隔 8 px，面板内边距 20 px，桌面分栏间隔 24 px。上方标尺按比例放大。</p>
-        </div>
-        <div class="panel copy">
-            <h3>分层边框</h3>
-            <div class="dialog">已保存这次冒险。<i class="caret"></i></div>
-            <p style="margin-top:16px">按键描边 2 px，面板描边 3 px，主场景描边 4 px。圆角由小到大分别为 6、10、12 px。底部硬阴影保持 4 px，不加模糊。</p>
-        </div>
-    </div>
+    <h2><span>03</span>间距与形状</h2>
+    <p>Menu Frames.png 下半部每组边框有九块 8 × 8 的图块。去掉图块之间的分隔线，拼成 24 × 24 边框。四角保持比例，中段才随内容拉伸。</p>
+    <div class="frames" aria-label="点按切换边框"></div>
+    <div id="frame-demo" class="frame">选择上方的边框，试试不同的窗口样式。</div>
+    <h3>排版单位</h3>
+    <p>同一个 8 px 边角，按键用原尺寸，普通窗口放大到 16 px，桌面主菜单放大到 24 px。组件内间距取 8、12、16 px，内容区块间隔 24 px。</p>
+    <div class="speech">对话框保留浅蓝边线和左右的短竖纹。<i class="caret"></i></div>
 </section>
 <section id="components">
-    <h2 class="chapter"><b>04</b> 组件</h2>
-    <div class="split">
-        <article class="panel demo">
-            <h3 class="ribbon"><i class="sprite book"></i>冒险日志</h3>
-            <div class="switches" id="filter">
-                <button aria-pressed="true">最新文章</button><button aria-pressed="false">精选文章</button>
-            </div>
-            <div class="copy">
-                <div class="meta"><span class="tag">旅行</span><time>2026-06-10</time></div>
-                <h3 id="sample" aria-live="polite" style="margin-top:12px">沿着海岸去灯塔</h3>
-                <p>切换上方选项，查看金色选中态与三角光标。标签用左侧色条标记分类。</p>
-            </div>
-        </article>
-        <article class="panel demo">
-            <h3 class="ribbon sun"><i class="sprite pack"></i>按钮与输入框</h3>
-            <div class="copy">
-                <div class="actions">
-                    <button class="pixel-btn" data-action="确认">确认</button>
-                    <button class="pixel-btn pixel-btn-green" data-action="保存">保存</button>
-                    <button class="pixel-btn pixel-btn-red" data-action="删除">删除</button>
-                    <button class="pixel-btn" disabled>禁用</button>
-                </div>
-                <form class="query"><input class="pixel-input" aria-label="示例搜索" placeholder="输入关键词" required><button class="pixel-btn"><i class="sprite search"></i>搜索</button></form>
-                <p id="feedback" role="status">试按按钮或回车，不会写入站点数据。</p>
-            </div>
-        </article>
+    <h2><span>04</span>组件</h2>
+    <h3>背包与光标</h3>
+    <div class="switches" id="filter"><button aria-pressed="true">最新文章</button><button aria-pressed="false">精选文章</button></div>
+    <div class="pocket">
+        <div class="paper-list">
+            <a href="#layout" class="cursor" id="row-title">真新镇的取景</a>
+            <a href="#motion">对话框的提示箭头</a>
+        </div>
     </div>
-    <div class="panel copy demo"><h3>图标集</h3><div class="tiles" aria-label="像素图标示例"></div>
-        <p>每格 16 × 16，放大时保持像素边缘。纯图标按钮需提供可读名称，文字旁的图标只作装饰。</p>
+    <h3>训练家卡</h3>
+    <div class="trainer-card">
+        <h2><span>TRAINER CARD</span><b>AdoruKW</b></h2>
+        <div class="trainer-data">
+            <dl><div><dt>文章</dt><dd>26</dd></div><div><dt>总字数</dt><dd>18763</dd></div><div><dt>浏览</dt><dd>4052</dd></div></dl>
+            <i class="trainer-art"></i>
+        </div>
+        <div class="badges"></div>
     </div>
+    <p>图册使用示例数字，首页读取实际文章数、字数和浏览量。徽章是原版卡片的装饰。</p>
+    <h3>图鉴分类</h3>
+    <div class="habitats" aria-label="草地、洞穴、城镇、山地、森林、河流、海洋">
+        <i class="sprite grass"></i><i class="sprite cave"></i><i class="sprite city"></i><i class="sprite mountain"></i>
+        <i class="sprite forest"></i><i class="sprite river"></i><i class="sprite water"></i>
+    </div>
+    <h3>按钮与输入</h3>
+    <div class="actions"><button class="pixel-btn">确认</button><button class="pixel-btn pixel-btn-green">保存</button><button class="pixel-btn pixel-btn-red">删除</button><button class="pixel-btn" disabled>禁用</button></div>
+    <form class="query"><input class="pixel-input" placeholder="关键词" aria-label="示例关键词" required><button class="pixel-btn">搜索</button></form>
+    <p id="feedback" role="status">试按按钮或提交示例搜索，图册不会修改数据。</p>
 </section>
 <section id="layout">
-    <h2 class="chapter"><b>05</b> 布局与响应式</h2>
-    <article class="panel">
-        <div class="switches" id="sizes"><button aria-pressed="true">桌面</button><button aria-pressed="false">手机</button></div>
-        <div class="copy">
-            <div class="preview"><span>海岸场景</span><div><span>冒险日志</span><span>名片与分类</span></div></div>
-            <p id="size-note" aria-live="polite">桌面内容宽度上限为 1120 px。侧栏占 32%，主栏使用剩余宽度，两栏间隔 24 px。</p>
-        </div>
-    </article>
-    <p class="lead" style="margin-top:16px">1023 px 及以下收起导航图标。840 px 及以下切换折叠菜单和单栏，名片移到日志下方。640 px 及以下两侧各留 12 px，场景取景偏向灯塔，隐藏列表摘要。宽表格在面板内滚动。</p>
+    <h2><span>05</span>布局与响应式</h2>
+    <div class="switches" id="sizes"><button aria-pressed="true">桌面</button><button aria-pressed="false">手机</button></div>
+    <div class="preview"><span>背包入口</span><span>日志清单</span><span>文章说明</span></div>
+    <p id="size-note" aria-live="polite">内容区上限为 1080 px。背包左栏占 32%，清单使用余下空间，选中项的说明在两栏下方。</p>
+    <p>840 px 及以下，内页导航收进 START。700 px 及以下，清单切换为单栏。竖屏首页取景移向左侧住宅，右侧留给菜单。超宽屏优先保证人物完整可见。</p>
 </section>
 <section id="motion">
-    <h2 class="chapter"><b>06</b> 动效</h2>
-    <div class="panel copy motion">
-        <div class="dialog">要继续这段旅程吗？<i class="caret"></i></div>
+    <h2><span>06</span>动效</h2>
+    <div class="motion">
+        <div class="speech">现在要打开背包吗？<i class="caret"></i></div>
         <button id="toggle" class="pixel-btn" aria-pressed="false">暂停示例动效</button>
-        <p>对话箭头每 900 ms 循环一次，分两步移动 4 px。按钮悬停上移 2 px，按下下沉 2 px，过渡时间 100 ms。开启系统“减少动态效果”后，页面停用动画与过渡。</p>
     </div>
+    <p>主菜单光标直接跳到下一行。对话箭头按 800 ms 周期切换两个位置，按键按下移动 2 px。系统启用减少动态效果时停用箭头动画和按键位移。</p>
+    <p>在首页使用 ↑ ↓ 或指针选择菜单，按 Enter 或点击确认。触屏可直接点选。菜单、标题和正文保留可读文本。</p>
 </section>
+<footer class="origin">
+    <p>图集来自用户提供的 client/assets/firered.zip。人物取自 Overworld NPCs.png、Pokémon (Overworld).png 和 Player Sprites.png。对话窗来自 Fame Checker.png，光标来自 Professor Oak's Opening Lecture.png，提示箭头来自 HP Bars &amp; In-battle Menu.png。物品取自 Items.png。</p>
+    <p>图集署名见原文件。Menu Frames 署名 EternalLight，Fonts 署名 Agrs，Pokémon (Overworld) 署名 null。使用时保留原图集出处。</p>
+    <a href="../client/src/styles/system.css">基础规范</a>　<a href="../client/src/styles/world.css">场景布局</a>　<a href="../client/src/styles/pages.css">内容页</a>　<a href="#top">回到顶部</a>
+</footer>
 </main>
-<footer class="site-foot"><div class="wrap"><span>AdoruWorld · 界面图册</span><a href="../client/src/styles/system.css">基础样式</a><a href="../client/src/styles/world.css">站点布局</a><a href="../client/src/styles/pages.css">内容页</a><a href="#top">回到顶部 ↑</a></div></footer>
+</div>
 <script>
 const $ = selector => document.querySelector(selector);
-const colors = {
-    ink:'深海墨 · 描边', muted:'岩灰 · 辅文', deep:'松绿 · 强调', jade:'翡翠 · 标题', mint:'嫩芽 · 高光',
-    foam:'薄荷 · 底色', mist:'薄雾 · 浅底', paper:'象牙 · 纸面', sun:'日光 · 选中', ruby:'朱红 · 警告', coral:'珊瑚 · 提示'
+const root = '../client/src/assets/firered/';
+const captions = {
+    bag: $('#caption').textContent,
+    trainer: 'Trainer Card Kit.png　上方放名字，中间以蓝色圆点对齐统计字段，下方排列八枚徽章。',
+    dex: 'Pokédex.png　浅色纹理、上下两条米色栏和栖息地插画共同构成图鉴目录。',
+    help: "Professor Oak’s Opening Lecture.png　图册沿用说明界面的蓝色栏、浅底和像素插图。"
 };
-for (const [key, label] of Object.entries(colors)) {
-    const hex = getComputedStyle(document.documentElement).getPropertyValue('--'+key).trim().toUpperCase();
-    const swatch = document.createElement('button');
-    swatch.className = 'panel swatch';
-    swatch.innerHTML = '<span></span><strong>'+label+'</strong><code>--'+key+'<br>'+hex+'</code>';
-    swatch.firstChild.style.background = hex;
-    swatch.onclick = async () => {
-        try {
-            await navigator.clipboard.writeText(hex);
-            $('#color-status').textContent = '已复制 '+hex+' · '+label;
-        } catch {
-            $('#color-status').textContent = '当前浏览器未开放剪贴板，请手动复制 '+hex;
-        }
+function choose(id, update) {
+    const group=$(id).querySelectorAll('button');
+    group.forEach((button, i)=>button.onclick=()=>{
+        group.forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+        update(button,i);
+    });
+}
+choose('#sources',button=>{
+    const key=button.dataset.sheet;
+    $('#sample').src=root+key+'-sample.png';
+    $('#sample').alt=button.textContent+'原图';
+    $('#caption').textContent=captions[key];
+});
+const colors={
+    ink:'外轮廓',text:'菜单字',shadow:'文字投影',rim:'窗口边框',
+    paper:'窗口底',help:'对话内边',blue:'说明栏',bar:'栏目栏',
+    page:'道具纸',line:'纸张边缘',bag:'背包底色',red:'提示箭头',
+    dex:'图鉴标题', 'dex-dark':'图鉴分隔线'
+};
+for(const [key,name] of Object.entries(colors)){
+    const value=getComputedStyle(document.documentElement).getPropertyValue('--'+key).trim().toUpperCase();
+    const swatch=document.createElement('button');
+    swatch.className='swatch';
+    swatch.innerHTML='<i></i>'+name+'<code>--'+key+'<br>'+value+'</code>';
+    swatch.firstChild.style.background=value;
+    swatch.onclick=async()=>{
+        try { await navigator.clipboard.writeText(value); $('#color-status').textContent='已复制 '+value+'　'+name }
+        catch { $('#color-status').textContent='当前浏览器未开放剪贴板，可手动复制 '+value }
     };
     $('.palette').append(swatch);
 }
-for(let n=0;n<16;n++) {
-    const tile=document.createElement('i');
-    tile.className='sprite';
-    tile.style.setProperty('--tile',n);
-    $('.tiles').append(tile);
+for(const name of ['frame','frame-red','frame-green','frame-blue','frame-gold']){
+    const button=document.createElement('button');
+    const img=new Image();
+    img.src=root+name+'.png';
+    img.alt=name;
+    button.append(img);
+    button.setAttribute('aria-pressed', String(name==='frame'));
+    $('.frames').append(button);
 }
-function choose(selector, update) {
-    const buttons = $(selector).querySelectorAll('button');
-    buttons.forEach((button,i) => button.onclick = () => {
-        buttons.forEach(b => b.setAttribute('aria-pressed', String(button===b)));
-        update(i);
-    });
-}
-choose('#filter', i => $('#sample').textContent=i?'小镇里的第一个夏天':'沿着海岸去灯塔');
-const desktop = $('#size-note').textContent;
-choose('#sizes', i => {
+choose('.frames',button=>{
+    $('#frame-demo').style.setProperty('--window','url("'+button.firstChild.src+'")');
+});
+choose('#filter',(_,i)=>$('#row-title').textContent=i?'桌面和手机的布局':'真新镇的取景');
+document.querySelectorAll('.paper-list a').forEach(a=>{
+    a.onfocus=a.onmouseenter=()=>{ $('.paper-list .cursor')?.classList.remove('cursor'); a.classList.add('cursor') };
+});
+document.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>$('#feedback').textContent='已选择“'+b.textContent+'”。');
+$('form').onsubmit=e=>{e.preventDefault();$('#feedback').textContent='搜索示例　'+$('input').value};
+const desktop=$('#size-note').textContent;
+choose('#sizes',(_,i)=>{
     $('.preview').classList.toggle('narrow',!!i);
-    $('#size-note').textContent=i?'手机采用单栏，主要内容排在名片之前，区块之间留 16 px。':desktop;
+    $('#size-note').textContent=i?'手机把背包入口放到列表上方，日期收起，文章标题优先。':desktop;
 });
-document.querySelectorAll('[data-action]').forEach(button=>button.onclick=()=>{
-    $('#feedback').textContent='已触发“'+button.dataset.action+'”示例。';
-});
-$('form').onsubmit=e=>{
-    e.preventDefault();
-    $('#feedback').textContent='示例关键词 · '+$('input').value;
-};
 $('#toggle').onclick=()=>{
     const off=$('.motion').classList.toggle('off');
     $('#toggle').setAttribute('aria-pressed',String(off));
     $('#toggle').textContent=off?'播放示例动效':'暂停示例动效';
 };
 function locate(){
-    const sections = [...document.querySelectorAll('main section')];
-    const current = sections.filter(s=>s.getBoundingClientRect().top<=120).pop() || sections[0];
-    const active = innerHeight+scrollY>=document.documentElement.scrollHeight-2 ? sections.at(-1):current;
-    document.querySelectorAll('.index a').forEach(link=>{
-        if(link.hash==="#"+active.id) {
-            if (!link.hasAttribute("aria-current")) {
-                link.setAttribute("aria-current","location");
-                const row=link.parentElement;
-                row.scrollLeft=link.offsetLeft-(row.clientWidth-link.offsetWidth)/2;
+    const chapters=[...document.querySelectorAll('section')];
+    const current=chapters.filter(s=>s.getBoundingClientRect().top<=110).pop()||chapters[0];
+    const active=scrollY+innerHeight>=document.documentElement.scrollHeight-2?chapters.at(-1):current;
+    document.querySelectorAll('nav a').forEach(a=>{
+        if(a.hash==='#'+active.id){
+            if(!a.hasAttribute('aria-current')){
+                a.setAttribute('aria-current','location');
+                a.classList.add('cursor');
+                a.parentElement.scrollLeft=a.offsetLeft-(a.parentElement.clientWidth-a.offsetWidth)/2;
             }
+        }else{
+            a.removeAttribute('aria-current');
+            a.classList.remove('cursor');
         }
-        else link.removeAttribute('aria-current');
     });
 }
 addEventListener('scroll',locate,{passive:true});
