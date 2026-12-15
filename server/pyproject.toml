@@ -1,0 +1,15 @@
+[project]
+name = "adorukw-world-server"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "aiosqlite",
+    "alembic",
+    "fastapi",
+    "mutagen",
+    "pillow",
+    "pydantic",
+    "python-multipart",
+    "sqlalchemy[asyncio]",
+    "uvicorn[standard]",
+]
