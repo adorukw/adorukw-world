@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from "vue";
+import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
@@ -13,28 +13,32 @@ const router = useRouter();
 const store = useSearchStore();
 
 const keyword = ref("");
-const selectedType = ref<string | undefined>(undefined);
+const selectedType = ref<SearchResultItem["type"]>();
 
 const typeOptions = [
     { value: undefined, label: "全部" },
     { value: "post", label: "文章" },
     { value: "dex", label: "图鉴" },
     { value: "media", label: "媒体" },
-];
+] as const;
 
-const doSearch = async () => {
-    if (!keyword.value.trim()) return;
-    await store.search(keyword.value, selectedType.value);
+function doSearch() {
+    const q = keyword.value.trim() || undefined;
+    const type = selectedType.value;
+    if (route.query.q === q && route.query.type === type) {
+        store.search(q ?? "", type);
+    } else {
+        router.replace({ query: { q, type } });
+    }
+}
 
-    // 同步到 URL（让用户可分享/收藏搜索页）
-    router.replace({
-        query: {
-            q: keyword.value,
-            ...(selectedType.value ? { type: selectedType.value } : {}),
-        },
-    });
-};
-
+// 顶部搜索、结果页筛选和浏览器前进后退都以当前地址为准。
+watch(() => route.query, ({ q, type }) => {
+    if (route.name !== "Search" && route.name !== "PostSearch") return;
+    keyword.value = typeof q === "string" ? q.trim() : "";
+    selectedType.value = typeOptions.find(option => option.value === type)?.value;
+    store.search(keyword.value, selectedType.value);
+}, { immediate: true });
 
 const getRouterLink = (item: SearchResultItem) => {
     const { type, slug } = item;
@@ -43,29 +47,10 @@ const getRouterLink = (item: SearchResultItem) => {
     return "/admin/medias";
 };
 
-const switchType = (type: string | undefined) => {
+const switchType = (type: SearchResultItem["type"] | undefined) => {
     selectedType.value = type;
     doSearch();
 };
-
-// 从 URL 恢复搜索
-onMounted(() => {
-    if (route.query.q) {
-        keyword.value = route.query.q as string;
-        selectedType.value = route.query.type as string | undefined;
-        doSearch();
-    }
-});
-
-watch(
-    () => route.query.q,
-    (q) => {
-        if (q && q !== keyword.value) {
-            keyword.value = q as string;
-            doSearch();
-        }
-    },
-);
 </script>
 
 <template>
@@ -84,6 +69,7 @@ watch(
                     placeholder="输入关键词搜索…"
                     button-text="搜索"
                     @search="doSearch"
+                    @clear="doSearch"
                 />
             </div>
         </section>
@@ -111,6 +97,10 @@ watch(
                 <div v-if="store.loading" class="map-caption text-center py-16">
                     <i class="sprite star mb-4" style="--size: 48px"></i>
                     <p>搜索中……</p>
+                </div>
+
+                <div v-else-if="store.error" class="speech" role="alert">
+                    搜索失败 <button class="pixel-btn-small" @click="doSearch">重试</button>
                 </div>
 
                 <!-- 结果数量 -->
@@ -152,7 +142,7 @@ watch(
 
                 <!-- 无结果 -->
                 <div
-                    v-else-if="!store.loading && keyword"
+                    v-else-if="!store.loading && !store.error && store.query"
                     class="map-caption text-center py-16"
                 >
                     <i class="sprite search mb-4" style="--size: 48px"></i>
@@ -162,7 +152,7 @@ watch(
 
                 <!-- 初次进入未搜索 -->
                 <div
-                    v-else-if="!keyword"
+                    v-else-if="!store.query"
                     class="map-caption text-center py-16 text-gray-600"
                 >
                     <i class="sprite leaf mb-4" style="--size: 48px"></i>

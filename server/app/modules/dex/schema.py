@@ -70,6 +70,11 @@ class DexArchiveResponse(BaseModel):
     title: str
     category: DexCategoryType
     status: DexStatusType
+    original_title: str | None = Field(alias="originalTitle")
+    cover_image: str = Field(alias="coverImage")
+    creator: str | None
+    year: int | None
+    rating: float
     created_at: datetime | None = Field(alias="createdAt")
     start_date: str | None = Field(alias="startDate")
     finish_date: str | None = Field(alias="finishDate")

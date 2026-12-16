@@ -94,8 +94,41 @@
     clip-path: polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);
 }
 .bar nav { margin: 0 auto }
-.bar nav a:hover,.bar nav .router-link-active,.sound:hover,.site-foot a:hover { color: #ffff73 }
-.sound, .menu { font-size: 18px }
+.bar nav a:hover,.bar nav .router-link-active,.site-foot a:hover { color: #ffff73 }
+.site-search {
+    flex: 0 1 200px;
+    min-width: 0;
+    display: flex;
+    height: 36px;
+    margin-left: auto;
+    border: 2px solid #293952;
+    border-radius: 5px;
+    background: var(--page);
+    box-shadow: 0 2px #394a7b;
+    text-shadow: none;
+}
+.site-search:focus-within { outline: 2px solid #ffff73; outline-offset: 1px }
+.bar .site-search input[type=search] {
+    flex: 1;
+    padding: 0 8px;
+    font: 16px/1.25 var(--pixel);
+    background: transparent;
+    border: 0;
+    outline: none;
+}
+.site-search input::placeholder { color: #63635a; opacity: 1 }
+.site-search button {
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    color: #39425a;
+    background: var(--bag);
+    border-left: 2px solid #736342;
+    border-radius: 0 3px 3px 0;
+    box-shadow: inset 0 2px #fff7ad, inset 0 -3px #d68c42;
+}
+.site-search button:is(:hover,:focus-visible) { background: #ffff73 }
+.site-search button:active { box-shadow: inset 0 3px #d68c42 }
 .menu { display: none }
 .site-foot .wrap { flex-wrap: wrap; padding: 16px 0; font-size: 16px }
 .site-foot span:first-child { margin-right: auto }
@@ -246,7 +279,6 @@
     .bar { min-height: 48px }
     .bar nav { display: none }
     .menu { display: block; background: white; color: #394a7b; text-shadow: none; padding: 0 6px; font-size: 16px }
-    .sound { margin-left: auto; font-size: 16px }
     .bar nav.open {
         display: grid;
         grid-template-columns: repeat(3,1fr);
@@ -302,4 +334,15 @@
     .start-menu { width: 138px; font-size: 18px }
     .town .speech { font-size: 18px }
     .switches button { font-size: 15px }
+}
+
+@media (max-width: 400px) {
+    .bar { gap: 6px }
+    .brand { font-size: 18px; padding-inline: 4px 18px }
+    .bar .site-search input[type=search] { padding-inline: 4px }
+    .site-search button { flex-basis: 30px }
+}
+@media (max-width: 340px) {
+    .bar { width: calc(100% - 12px) }
+    .brand { font-size: 16px }
 }

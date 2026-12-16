@@ -29,7 +29,7 @@ function toggleTag(slug: string) {
     <section class="panel filters catalog-filters" aria-label="筛选条件">
         <div class="catalog-tools">
             <input class="pixel-input" type="search" v-model="keyword" aria-label="关键词"
-                :placeholder="isDex ? '查找作品、分类或流派' : '查找标题、摘要或标签'">
+                :placeholder="isDex ? '查找作品、创作者、分类或流派' : '查找标题、摘要或标签'">
             <select v-if="isDex" class="pixel-input" aria-label="图鉴状态" v-model="status">
                 <option value="">全部状态</option>
                 <option v-for="s in dexStatuses" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -40,7 +40,8 @@ function toggleTag(slug: string) {
             <slot name="sort" />
             <button class="pixel-btn-small" @click="reset">重置</button>
         </div>
-        <div v-if="categories.length" class="tags" @keydown="moveFocus($event, 'button')">
+        <slot v-if="$slots.categories" name="categories" />
+        <div v-else-if="categories.length" class="tags" @keydown="moveFocus($event, 'button')">
             <span>分类</span>
             <button :aria-pressed="!category || category === 'all'" @click="category = ''">
                 <PixelBadge kind="category" name="全部" :active="!category || category === 'all'" />

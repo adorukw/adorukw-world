@@ -87,7 +87,7 @@ const router = createRouter({
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
-    if (to.path === from.path && (to.name === "Posts" || to.name === "Archive")) return false;
+    if (to.path === from.path && (to.name === "Posts" || to.name === "Archive" || to.name === "Dex")) return false;
     return { top: 0 };
   },
 });

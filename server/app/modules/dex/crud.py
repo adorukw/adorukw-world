@@ -27,6 +27,7 @@ async def get_archive_dex(db: AsyncSession) -> list[Dex]:
     stmt = select(Dex).options(
         load_only(
             Dex.id, Dex.slug, Dex.title, Dex.category, Dex.status,
+            Dex.original_title, Dex.cover_image, Dex.creator, Dex.year, Dex.rating,
             Dex.created_at, Dex.start_date, Dex.finish_date,
         ),
         selectinload(Dex.genres),

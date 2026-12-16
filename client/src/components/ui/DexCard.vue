@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { DexResponse } from "@/types";
+import type { DexCardData } from "@/types";
 import { dexCategories, dexStatuses } from "@/constants";
 import DexCover from "./DexCover.vue";
 import DexRating from "./DexRating.vue";
 
 interface Props {
-    entry: DexResponse;
+    entry: DexCardData;
     index: number;
     viewMode: "grid" | "list";
 }

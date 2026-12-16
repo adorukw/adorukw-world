@@ -155,10 +155,10 @@
         25% { transform: rotate(-24deg) }
         75% { transform: rotate(24deg) }
     }
-    :is(.dex-type,.dex-slot,.switches button,.bar a,.tag,.menu,.sound,.tree-node,.start-menu a,.paper-list a):active {
+    :is(.dex-type,.dex-slot,.switches button,.bar a,.tag,.menu,.tree-node,.start-menu a,.paper-list a):active {
         translate: 0 2px;
     }
-    :is(.bar a,.sound,.menu,.tree-node,.paper-list a,.start-menu a):focus-visible {
+    :is(.bar a,.menu,.tree-node,.paper-list a,.start-menu a):focus-visible {
         text-decoration: underline;
         text-underline-offset: 4px;
     }

@@ -9,7 +9,8 @@ export type Facet = { name: string; slug: string; color?: string };
 export function useCatalogQuery() {
     const route = useRoute();
     const router = useRouter();
-    const isDex = computed(() => route.name === "Archive" && route.query.type === "dex");
+    const dexArchive = computed(() => route.name === "Archive" && route.query.type === "dex");
+    const isDex = computed(() => route.name === "Dex" || dexArchive.value);
     const selectedTags = computed(() => {
         const tag = route.query.tag;
         return (Array.isArray(tag) ? tag : [tag]).filter((s): s is string => !!s);
@@ -25,7 +26,7 @@ export function useCatalogQuery() {
         });
     }
     function reset() {
-        return router.replace({ query: isDex.value ? { type: "dex" } : {} });
+        return router.replace({ query: dexArchive.value ? { type: "dex" } : {} });
     }
     return { isDex, selectedTags, update, field, reset };
 }
@@ -40,7 +41,7 @@ function dexRecord(item: DexArchiveResponse) {
         id: item.id, slug: item.slug, title: item.title,
         date: date?.[1] ?? "", source: date?.[0] ?? "",
         category: dexCategories.find(c => c.id === item.category),
-        tags: item.genres,
+        tags: item.genres, dex: item,
         status: dexStatuses.find(s => s.id === item.status),
     };
 }
@@ -92,7 +93,7 @@ export function useCatalog() {
             if ("post" in item && featured.value === "1" && !item.post.featured) return false;
             if ("status" in item && status.value && item.status?.id !== status.value) return false;
             return !q || [item.title, item.category?.name, ...item.tags.map(t => t.name),
-                "post" in item ? item.post.description : item.status?.name,
+                ...("post" in item ? [item.post.description] : [item.status?.name, item.dex.originalTitle, item.dex.creator]),
             ].some(text => text?.toLowerCase().includes(q));
         });
     });

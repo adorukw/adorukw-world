@@ -49,7 +49,7 @@
     );
 }
 
-.dex-banner, .dex-banner :is(h1,span,a,dl,dl div), .dex-modes, .dex-tools,
+.dex-banner, .dex-banner :is(h1,span,a,dl,dl div), .dex-modes,
 .slot-header, .slot-footer, .dex-number, .dex-status, .dex-rating, .dex-related, .record-memo h2 {
     display: flex;
     align-items: center;
@@ -76,7 +76,7 @@
     color: #ffffad;
     text-shadow: 2px 2px #633139;
 }
-.dex-index { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 10px; margin-block: 18px }
+.dex-index { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 10px }
 .dex-type {
     display: grid;
     justify-items: center;
@@ -96,8 +96,10 @@
 .dex-type:hover, .dex-type[aria-pressed=true] { background: var(--pale); box-shadow: inset 0 0 0 3px var(--deep) }
 .dex-type[aria-pressed=true] span { background: var(--deep); color: white; border-color: var(--deep) }
 .dex-type[aria-pressed=true] span::before { content: ""; display: inline-block; border: 6px solid transparent; border-left: 8px solid #ffff73 }
-.dex-tools { margin: 0 0 24px; gap: 12px }
-.dex-tools .key { font-size: 16px; gap: 6px; padding: 10px 12px 12px; white-space: nowrap }
+.dex-page .catalog-filters { margin-block: 18px }
+.dex-modes { font-size: 16px; flex-wrap: wrap }
+.dex-modes span { margin-right: auto; color: #315a9c }
+.dex-modes .key { gap: 6px; padding: 5px 10px 7px }
 .dex-modes i { width: 16px; height: 16px }
 .dex-list-icon { background: repeating-linear-gradient(currentColor 0 4px, transparent 4px 6px) }
 .dex-grid-icon { background: linear-gradient(currentColor 0 0) top left / 6px 6px space }
@@ -255,9 +257,6 @@
 }
 @media(max-width: 800px) {
     .dex-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
-    .dex-tools { display: grid; grid-template-columns: 1fr auto; gap: 8px }
-    .dex-tools .search-container { grid-column: span 2 }
-    .dex-tools .dropdown-container { width: 100% }
     .dex-banner { flex-wrap: wrap; padding: 8px 12px; font-size: 20px }
     .dex-banner .dex-totals { font-size: 16px; gap: 12px }
     .record-data { grid-template-columns: 1fr }
@@ -269,12 +268,10 @@
     .dex-banner .dex-totals { width: 100%; justify-content: space-between; gap: 4px; font-size: 14px }
     .dex-totals dd { min-width: auto; padding: 0 4px }
     .dex-banner .dex-totals div { gap: 4px }
-    .dex-index { margin-block: 12px; gap: 6px }
+    .dex-index { gap: 6px }
     .dex-type { font-size: 15px }
     .dex-type[aria-pressed=true] span::before { display: none }
     .dex-type .sprite { width: min(64px,100%) }
-    .dex-tools { margin-bottom: 16px }
-    .dex-tools .pixel-dropdown { font-size: 16px; min-height: 44px }
     .dex-grid, .dex-list { gap: 16px 8px }
     .dex-slot .dex-screen { padding: 10px; border-width: 3px }
     .dex-screen::before, .dex-screen::after { inset: 7px 4px }
@@ -299,7 +296,9 @@
 }
 @media(max-width: 380px) {
     .dex-modes i, .dex-grid .dex-meter { display: none }
+    .dex-banner .dex-totals { font-size: 13px }
+}
+@media(max-width: 400px) {
     .dex-type { grid-template-rows: auto 1fr }
     .dex-type span { display: flex; flex-direction: column; align-items: center; justify-content: center }
-    .dex-banner .dex-totals { font-size: 13px }
 }

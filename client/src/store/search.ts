@@ -7,37 +7,44 @@ export const useSearchStore = defineStore("search", () => {
   const items = ref<SearchResultItem[]>([]);
   const total = ref(0);
   const query = ref("");
-  const entityType = ref<string | undefined>(undefined);
+  const entityType = ref<SearchResultItem["type"]>();
   const loading = ref(false);
   const error = ref<string | null>(null);
   const skip = ref(0);
   const limit = ref(20);
 
-  const search = async (q: string, type?: string, reset = true) => {
-    if (!q.trim()) return;
+  let requestId = 0;
 
-    loading.value = true;
+  const search = async (q: string, type?: SearchResultItem["type"], reset = true) => {
+    const id = ++requestId;
+
+    loading.value = !!q;
     error.value = null;
     query.value = q;
     entityType.value = type;
 
     if (reset) {
       skip.value = 0;
+      total.value = 0;
       items.value = [];
     }
 
+    if (!q) return;
     try {
-      const res = await api.search(q, type as any, skip.value, limit.value);
+      const res = await api.search(q, type, skip.value, limit.value);
+      if (id !== requestId) return;
       if (reset) items.value = res.items;
       else {
         items.value.push(...res.items);
       }
       total.value = res.total;
       return res;
-    } catch (err: any) {
-      error.value = err.message || "搜索失败";
+    } catch (err) {
+      if (id !== requestId) return;
+      if (!reset) skip.value -= limit.value;
+      error.value = err instanceof Error ? err.message : "搜索失败";
     } finally {
-      loading.value = false;
+      if (id === requestId) loading.value = false;
     }
   };
 

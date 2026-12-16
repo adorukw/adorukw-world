@@ -30,6 +30,33 @@
     --cursor: url("../assets/firered/cursor.png");
 }
 *, *::before, *::after { box-sizing: border-box }
+/* 滚动条沿用菜单的蓝色和金色，强制配色模式由系统接管。 */
+@media (forced-colors: none) {
+    @supports selector(::-webkit-scrollbar) {
+        ::-webkit-scrollbar { width: 14px; height: 14px }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
+            background: #deeff7;
+            box-shadow: inset 0 0 0 2px #9cbdd6;
+        }
+        ::-webkit-scrollbar-thumb {
+            min-height: 32px;
+            min-width: 32px;
+            border: 2px solid #394a7b;
+            border-radius: 4px;
+            background: repeating-linear-gradient(white 0 2px, transparent 2px 4px) center / 6px 10px no-repeat var(--bar);
+            box-shadow: inset 2px 2px #ffffff66, inset -2px -2px #29395255;
+        }
+        ::-webkit-scrollbar-thumb:horizontal {
+            background-image: repeating-linear-gradient(90deg, white 0 2px, transparent 2px 4px);
+            background-size: 10px 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background-color: #318cce }
+        ::-webkit-scrollbar-thumb:active { background-color: #de8429; border-color: #845221 }
+    }
+    @supports not selector(::-webkit-scrollbar) {
+        :root { scrollbar-color: var(--bar) #deeff7 }
+    }
+}
 body {
     margin: 0;
     color: var(--ink);
