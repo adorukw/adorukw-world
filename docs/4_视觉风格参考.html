@@ -77,8 +77,8 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
 .preview span:first-child { background: var(--bag) }
 .preview span:last-child { background: var(--blue); color: white; grid-column: 1/-1 }
 .preview.narrow { width: 320px; grid-template-columns: 100% }
-#background-demo { width: min(100%, 480px); aspect-ratio: 3/2; margin: 12px auto; border: 3px solid #394a63 }
-#background-demo:not(.celadon-map) { background: #40a8a0 url("../client/src/assets/firered/stripe.png") 0 0 / 8px 16px }
+#background-demo { width: min(100%, 480px); margin: 12px auto; border: 3px solid #394a63 }
+#background-demo:not(.town-map) { aspect-ratio: 3/2; background: #40a8a0 url("../client/src/assets/firered/stripe.png") 0 0 / 8px 16px }
 .motion.off *, .motion.off *::before { animation: none !important }
 .motion .speech { font-size: clamp(18px, 2vw, 24px) }
 .motion .demo-meter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 12px }
@@ -277,8 +277,19 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
     <div class="switches" id="background-choices" role="group" aria-label="背景预览">
         <button aria-pressed="true">纯色</button><button aria-pressed="false">城镇</button>
     </div>
+    <select id="town-choice" class="pixel-input" aria-label="预览栏目地图" hidden>
+        <option value="celadon">首页 · 玉虹市</option>
+        <option value="vermilion">文章 · 枯叶市</option>
+        <option value="cerulean">笔记 · 华蓝市</option>
+        <option value="fuchsia">图鉴 · 浅红市</option>
+        <option value="lavender">归档 · 紫苑镇</option>
+        <option value="saffron">项目 · 金黄市</option>
+        <option value="pewter">管理 · 深灰市</option>
+        <option value="viridian">搜索 · 常青市</option>
+        <option value="cinnabar">设置 · 红莲镇</option>
+    </select>
     <div id="background-demo" role="img" aria-label="文章页的绿色条纹"></div>
-    <p>纯色模式保留各页原有配色和纹理，这里以文章页为例。城镇模式取自 Celadon City.png 的室外地图。首页人物站在百货大楼东侧的路口，内页街景固定在窗口后方。此处只做预览，不改变站点设置。</p>
+    <p>纯色模式保留各页原有配色和纹理，这里以文章页为例。选择城镇后，用菜单切换各栏目的全景图。详情页沿用所属栏目的街景。内页等比例铺满窗口，小屏上会裁去边缘。此处只做预览，不改变站点设置。</p>
     <h3>首页日志</h3>
     <div class="switches" id="sizes"><button aria-pressed="true">桌面</button><button aria-pressed="false">手机</button></div>
     <div class="preview"><span>背包入口</span><span>日志清单</span><span>文章说明</span></div>
@@ -387,10 +398,18 @@ document.querySelectorAll('#tag-options button').forEach(button=>button.onclick=
 });
 document.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>$('#feedback').textContent='已选择“'+b.textContent+'”。');
 $('form').onsubmit=e=>{e.preventDefault();$('#feedback').textContent='搜索示例　'+$('input').value};
-choose('#background-choices',(_,i)=>{
+const townChoice=$('#town-choice');
+function updateBackgroundDemo() {
     const demo=$('#background-demo');
-    demo.classList.toggle('celadon-map',!!i);
-    demo.setAttribute('aria-label',i?'玉虹市室外地图':'文章页的绿色条纹');
+    demo.classList.toggle('town-map',!townChoice.hidden);
+    if (townChoice.hidden) delete demo.dataset.town;
+    else demo.dataset.town=townChoice.value;
+    demo.setAttribute('aria-label',townChoice.hidden?'文章页的绿色条纹':townChoice.selectedOptions[0].textContent);
+}
+townChoice.onchange=updateBackgroundDemo;
+choose('#background-choices',(_,i)=>{
+    townChoice.hidden=!i;
+    updateBackgroundDemo();
 });
 const desktop=$('#size-note').textContent;
 choose('#sizes',(_,i)=>{
