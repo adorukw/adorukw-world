@@ -13,13 +13,15 @@ uv run --directory server --locked python -m scripts.run
 
 打开 [系统信息](http://127.0.0.1:8000/api/v2/system/info) 或 [Swagger UI](http://127.0.0.1:8000/docs) 验证。需要更换端口时，在 `server/.env` 中设置 `UVICORN_PORT=8001`，并修改前端的 `DEV_PROXY_TARGET`。完整示例见 [server/.env.example](../server/.env.example)。进程环境变量优先，修改配置后重启服务。
 
+首次启动会在 `server/instance/` 生成独立身份库和一次性初始化码。详见[管理员登录与用户权限](9_管理员登录与用户权限.md)。
+
 ## 隔离试运行
 
-以下命令在 Linux 或 macOS 创建临时目录，数据库和上传文件都存放在其中。系统清理临时目录后这些数据可能丢失。
+以下命令在 Linux 或 macOS 创建临时目录，内容库、身份库和上传文件都存放在其中。系统清理临时目录后这些数据可能丢失。
 
 ```bash
 workdir="$(mktemp -d)"
-DATABASE_URL="sqlite+aiosqlite:///$workdir/dev.db" UPLOAD_DIR="$workdir/uploads" \
+DATABASE_URL="sqlite+aiosqlite:///$workdir/dev.db" UPLOAD_DIR="$workdir/uploads" AUTH_DIR="$workdir/instance" \
   uv run --directory server --locked python -m scripts.run
 ```
 
