@@ -27,8 +27,22 @@
     gap: 16px;
     scroll-margin-top: 88px;
 }
-.posts-grid .pixel-card { display: grid; padding: 4px; scroll-margin-top: 88px }
-.posts-grid .entry { padding: 6px; gap: 12px }
+.posts-grid .pixel-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px;
+    scroll-margin-top: 88px;
+}
+/* 8px 切片内侧有 2px 底色，高亮铺到窗框边缘，保留四角的原始切片。 */
+.posts-grid .pixel-card:is(:hover,:focus-visible) .entry {
+    background: var(--page);
+    box-shadow: 0 0 0 calc(4px + 2 * var(--unit)) var(--page);
+}
+.posts-grid .pixel-card:focus-visible {
+    outline: 2px solid var(--bar);
+    outline-offset: calc(-6 * var(--unit) - 2px);
+}
+.posts-grid .entry { min-width: 0; padding: 6px; gap: 12px }
 .posts-grid .entry-info { min-width: 0; flex: 1 }
 .posts-grid .thumb {
     border: 2px solid #7394a5;
@@ -45,7 +59,7 @@
     -webkit-box-orient: vertical;
 }
 .posts-grid .meta:last-child { margin-top: 10px; border-top: 2px dashed #cee7ef; padding-top: 8px }
-.posts-grid .pixel-card:is(:hover,:focus-visible) .entry, .archive-lines a:is(:hover,:focus-visible) { background: var(--page) }
+.archive-lines a:is(:hover,:focus-visible) { background: var(--page) }
 .posts-grid .pixel-card:is(:hover,:focus-visible) h3, .archive-lines a:is(:hover,:focus-visible) .archive-title { color: var(--bar) }
 .catalog-pager { justify-content: center; color: white; text-shadow: var(--light-letter) }
 .archive-year { content-visibility: auto; contain-intrinsic-size: auto 800px }
