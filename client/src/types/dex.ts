@@ -48,6 +48,13 @@ export interface DexResponse {
   genres?: DexGenreResponse[];
 }
 
+export type DexArchiveResponse = Pick<DexResponse, "id" | "slug" | "title" | "category" | "status"> & {
+  createdAt: string | null;
+  startDate: string | null;
+  finishDate: string | null;
+  genres: DexGenreResponse[];
+};
+
 export interface DexCreate {
   slug: string;
   title: string;

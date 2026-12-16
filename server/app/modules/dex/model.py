@@ -1,8 +1,9 @@
 import uuid
+from datetime import datetime, timezone
 
 from app.core.database import Base
 from app.modules.dex_genre.model import DexGenre
-from sqlalchemy import Column, Float, ForeignKey, Integer, String, Table, Text
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Table, Text
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -46,6 +47,9 @@ class Dex(Base):
     category: Mapped[str] = mapped_column(DexCategoryEnum, nullable=False)
     status: Mapped[str] = mapped_column(DexStatusEnum, nullable=False)
     rating: Mapped[float] = mapped_column(Float, default=0.0)
+    created_at: Mapped[datetime | None] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc)
+    )
     start_date: Mapped[str | None] = mapped_column(String, nullable=True)
     finish_date: Mapped[str | None] = mapped_column(String, nullable=True)
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)

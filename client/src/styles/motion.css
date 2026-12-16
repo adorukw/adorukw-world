@@ -163,7 +163,7 @@
         text-underline-offset: 4px;
     }
     .note-article, .world[data-page="Search"] a .pixel-card, .world[data-page="Project"] a.pixel-card,
-    .world[data-page="Archive"] a.pixel-card, .world[data-page="Admin"] .pixel-card {
+    .posts-grid a.pixel-card, .archive-month[open] .archive-lines, .world[data-page="Admin"] .pixel-card {
         animation: reveal-row .16s steps(4);
     }
     @keyframes reveal-row { from { translate: 0 6px; opacity: .35 } }

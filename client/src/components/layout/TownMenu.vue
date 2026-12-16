@@ -4,9 +4,10 @@ import SpriteStrip from "@/components/ui/SpriteStrip.vue";
 import { navItems } from "@/constants";
 
 const descriptions: Record<string, string> = {
+    "/posts": "按分类和标签翻阅文章。",
     "/notes": "翻阅我的学习笔记。",
     "/dex": "看看我收藏的作品。",
-    "/archive": "按日期和分类查找文章。",
+    "/archive": "按月份查找文章和图鉴。",
     "/project": "浏览项目与代码仓库。",
     "/admin": "管理文章、图鉴和媒体文件。",
 };

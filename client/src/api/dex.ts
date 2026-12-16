@@ -1,7 +1,8 @@
 import { request } from "@/utils";
-import type { DexResponse, DexCreate, DexUpdate, DexStats } from "@/types";
+import type { DexArchiveResponse, DexResponse, DexCreate, DexUpdate, DexStats } from "@/types";
 
 export const dexApi = {
+  archives: () => request<DexArchiveResponse[]>("/dexs/archives"),
   list: (params?: {
     category?: string;
     status?: string;

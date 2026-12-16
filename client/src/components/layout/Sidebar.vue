@@ -37,7 +37,7 @@ const sortedTags = computed(() => popular(tags.postTags));
             <h2>文章分类</h2>
             <div class="tags">
                 <router-link v-for="cat in sortedCategories" :key="cat.id" class="badge-link"
-                    :to="{ path: '/archive', query: { category: cat.slug } }">
+                    :to="{ path: '/posts', query: { category: cat.slug } }">
                     <PixelBadge kind="category" :name="cat.name" :color="cat.color" :count="cat.count" />
                 </router-link>
                 <span v-if="!sortedCategories.length">暂无分类</span>
@@ -45,7 +45,7 @@ const sortedTags = computed(() => popular(tags.postTags));
             <h2>热门标签</h2>
             <div class="tags">
                 <router-link class="badge-link" v-for="tag in sortedTags" :key="tag.id"
-                    :to="{ path: '/archive', query: { tag: tag.slug } }">
+                    :to="{ path: '/posts', query: { tag: tag.slug } }">
                     <PixelBadge :name="tag.name" :color="tag.color" />
                 </router-link>
                 <span v-if="!sortedTags.length">暂无标签</span>

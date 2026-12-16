@@ -220,6 +220,8 @@ async def import_data(db, data: dict, dry_run: bool):
         else:
             for dex in dexs:
                 genre_ids = dex.pop("_genreIds", [])
+                # 旧备份没有收录时间，显式写入空值，防止使用恢复当天的时间。
+                dex["created_at"] = _parse_dt(dex.get("created_at"))
 
                 stmt = insert(Dex).values(**dex)
                 await db.execute(stmt)

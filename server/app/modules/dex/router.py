@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import crud
-from .schema import DexCreate, DexResponse, DexStats, DexUpdate
+from .schema import DexArchiveResponse, DexCreate, DexResponse, DexStats, DexUpdate
 
 router = APIRouter(prefix="/dexs", tags=["dex"])
 
@@ -19,6 +19,11 @@ async def list_dex(
     limit: int = 20,
 ):
     return await crud.get_dex(db, category, status, skip, limit)
+
+
+@router.get("/archives", response_model=list[DexArchiveResponse])
+async def list_archives(db: Annotated[AsyncSession, Depends(get_db)]):
+    return await crud.get_archive_dex(db)
 
 
 @router.get("/stats", response_model=DexStats)

@@ -57,15 +57,15 @@ onMounted(load);
                         :class="{ cursor: i === activeIndex }" @mouseenter="activeIndex = i" @focus="activeIndex = i">
                         <span>{{ post.title }}</span><time>{{ post.createdAt?.slice(0,10) }}</time>
                     </router-link>
-                    <router-link to="/archive" @focus="activeIndex = -1" @mouseenter="activeIndex = -1" :class="{ cursor: activeIndex === -1 }">全部归档</router-link>
+                    <router-link to="/posts" @focus="activeIndex = -1" @mouseenter="activeIndex = -1" :class="{ cursor: activeIndex === -1 }">全部文章</router-link>
                 </div>
                 <div class="bag-description">
-                    <i class="sprite" :key="activePost?.id ?? 'archive'" :class="featured ? 'star' : 'mail'"></i>
+                    <i class="sprite" :key="activePost?.id ?? 'posts'" :class="featured ? 'star' : 'mail'"></i>
                     <div v-if="activePost">
                         <p>{{ activePost.title }}</p>
                         <span>{{ activePost.category?.name }}　{{ activePost.readingTime }} 分钟阅读　{{ activePost.views }} 次浏览</span>
                     </div>
-                    <p v-else>按月份查看所有文章。</p>
+                    <p v-else>按分类和标签筛选文章。</p>
                 </div>
             </section>
             <Sidebar />

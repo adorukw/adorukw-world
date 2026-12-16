@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from app.modules.dex_genre.schema import DexGenreResponse
 from pydantic import BaseModel, Field
 
@@ -58,6 +60,20 @@ class DexResponse(BaseModel):
     creator: str | None = None
     year: int | None = None
     genres: list[DexGenreResponse] = Field(default_factory=list)
+
+    model_config = {"from_attributes": True, "populate_by_name": True}
+
+
+class DexArchiveResponse(BaseModel):
+    id: str
+    slug: str
+    title: str
+    category: DexCategoryType
+    status: DexStatusType
+    created_at: datetime | None = Field(alias="createdAt")
+    start_date: str | None = Field(alias="startDate")
+    finish_date: str | None = Field(alias="finishDate")
+    genres: list[DexGenreResponse]
 
     model_config = {"from_attributes": True, "populate_by_name": True}
 

@@ -1,6 +1,6 @@
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import load_only, selectinload
 
 from .model import Dex, DexGenre, dex_to_dex_genres
 from .schema import DexCreate, DexUpdate
@@ -21,6 +21,17 @@ async def get_dex(
     stmt = stmt.order_by(Dex.title).offset(skip).limit(limit)
     res = await db.execute(stmt)
     return list(res.scalars().all())
+
+
+async def get_archive_dex(db: AsyncSession) -> list[Dex]:
+    stmt = select(Dex).options(
+        load_only(
+            Dex.id, Dex.slug, Dex.title, Dex.category, Dex.status,
+            Dex.created_at, Dex.start_date, Dex.finish_date,
+        ),
+        selectinload(Dex.genres),
+    )
+    return list((await db.scalars(stmt)).all())
 
 
 async def get_dex_stats(db: AsyncSession) -> dict:

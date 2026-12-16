@@ -9,6 +9,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "首页" },
   },
   {
+    path: "/posts",
+    name: "Posts",
+    component: () => import("@/views/Posts.vue"),
+    meta: { title: "文章" },
+  },
+  {
     path: "/post/:slug",
     name: "Post",
     component: () => import("@/views/PostDetail.vue"),
@@ -73,9 +79,10 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory("/adoru-world/"),
   routes,
-  scrollBehavior(_to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
-    else return { top: 0 };
+    if (to.path === from.path && (to.name === "Posts" || to.name === "Archive")) return false;
+    return { top: 0 };
   },
 });
 

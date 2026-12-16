@@ -92,6 +92,11 @@ const categoryIcons = {
         <section class="wrap dex-page">
             <header class="dex-banner">
                 <h1><i class="sprite ball"></i>收藏图鉴</h1>
+                <router-link class="pixel-btn-small" :to="{ name: 'Archive', query: {
+                    type: 'dex',
+                    category: selectedCategory === 'all' ? undefined : selectedCategory,
+                    status: selectedStatus === 'all' ? undefined : selectedStatus,
+                } }">按月归档</router-link>
                 <dl class="dex-totals">
                     <div><dt>总计</dt><dd>{{ dexStats.total }}</dd></div>
                     <div><dt>已完成</dt><dd>{{ dexStats.byStatus.completed || 0 }}</dd></div>
