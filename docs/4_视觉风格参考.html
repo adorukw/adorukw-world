@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../client/src/styles/world.css">
 <link rel="stylesheet" href="../client/src/styles/dex.css">
 <link rel="stylesheet" href="../client/src/styles/motion.css">
+<link rel="stylesheet" href="../client/src/styles/backgrounds.css">
 <style>
 /* 图册排版。原版切片与交互控件使用前端实际样式。 */
 :root { --width: 1152px }
@@ -76,6 +77,8 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
 .preview span:first-child { background: var(--bag) }
 .preview span:last-child { background: var(--blue); color: white; grid-column: 1/-1 }
 .preview.narrow { width: 320px; grid-template-columns: 100% }
+#background-demo { width: min(100%, 480px); aspect-ratio: 3/2; margin: 12px auto; border: 3px solid #394a63 }
+#background-demo:not(.celadon-map) { background: #40a8a0 url("../client/src/assets/firered/stripe.png") 0 0 / 8px 16px }
 .motion.off *, .motion.off *::before { animation: none !important }
 .motion .speech { font-size: clamp(18px, 2vw, 24px) }
 .motion .demo-meter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 12px }
@@ -142,7 +145,7 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
 <main>
 <section id="overview">
     <h2><span>00</span>风格概览</h2>
-    <p>首页从真新镇开始。用右侧菜单选择去处，底部对话框说明选项。进入日志后，文章排在背包的道具栏里，选中一项就能看到分类和阅读时间。</p>
+    <p>首页默认从真新镇开始，切换城镇背景后从玉虹市开始。用右侧菜单选择去处，底部对话框说明选项。进入日志后，文章排在背包的道具栏里，选中一项就能看到分类和阅读时间。</p>
     <div class="gallery">
         <img id="sample" src="../client/src/assets/firered/bag-sample.png" alt="火红背包原图">
         <div id="sources" aria-label="原图对照">
@@ -270,6 +273,13 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
 </section>
 <section id="layout">
     <h2><span>05</span>布局与响应式</h2>
+    <h3>页面背景</h3>
+    <div class="switches" id="background-choices" role="group" aria-label="背景预览">
+        <button aria-pressed="true">纯色</button><button aria-pressed="false">城镇</button>
+    </div>
+    <div id="background-demo" role="img" aria-label="文章页的绿色条纹"></div>
+    <p>纯色模式保留各页原有配色和纹理，这里以文章页为例。城镇模式取自 Celadon City.png 的室外地图。首页人物站在百货大楼东侧的路口，内页街景固定在窗口后方。此处只做预览，不改变站点设置。</p>
+    <h3>首页日志</h3>
     <div class="switches" id="sizes"><button aria-pressed="true">桌面</button><button aria-pressed="false">手机</button></div>
     <div class="preview"><span>背包入口</span><span>日志清单</span><span>文章说明</span></div>
     <p id="size-note" aria-live="polite">内容区上限为 1080 px。背包左栏占 32%，清单使用余下空间，选中项的说明在两栏下方。</p>
@@ -377,6 +387,11 @@ document.querySelectorAll('#tag-options button').forEach(button=>button.onclick=
 });
 document.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>$('#feedback').textContent='已选择“'+b.textContent+'”。');
 $('form').onsubmit=e=>{e.preventDefault();$('#feedback').textContent='搜索示例　'+$('input').value};
+choose('#background-choices',(_,i)=>{
+    const demo=$('#background-demo');
+    demo.classList.toggle('celadon-map',!!i);
+    demo.setAttribute('aria-label',i?'玉虹市室外地图':'文章页的绿色条纹');
+});
 const desktop=$('#size-note').textContent;
 choose('#sizes',(_,i)=>{
     $('.preview').classList.toggle('narrow',!!i);
