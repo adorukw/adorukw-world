@@ -15,6 +15,7 @@ export const navItems: NavItem[] = [
   { name: "项目", path: "/project", icon: "🏗️" },
   // { name: '我的', path: '/me', icon: '👤' },
   { name: "管理", path: "/admin", icon: "🛠️" },
+  { name: "设置", path: "/settings", icon: "⚙️" },
   // { name: '编辑', path: '/edit', icon: '📝' }
 ];
 

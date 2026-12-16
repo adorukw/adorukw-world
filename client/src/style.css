@@ -5,6 +5,7 @@
 @import "./styles/catalog.css";
 @import "./styles/dex.css";
 @import "./styles/motion.css";
+@import "./styles/backgrounds.css";
 
 @theme inline {
     --color-black: var(--ink);

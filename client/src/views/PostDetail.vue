@@ -292,7 +292,7 @@ watch(
                     <div class="absolute inset-0 gold-pattern opacity-10"></div>
                     <div class="max-w-6xl mx-auto px-4 relative z-10">
                         <h2
-                            class="pixel-text text-2xl mb-8 flex items-center justify-center gap-3"
+                            class="map-caption pixel-text text-2xl mb-8 flex items-center justify-center gap-3"
                         >
                             <i class="sprite book"></i> 相关文章
                         </h2>

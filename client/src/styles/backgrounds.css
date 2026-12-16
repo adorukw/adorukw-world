@@ -1,0 +1,60 @@
+/* Celadon City.png 的室外地图从 (8,24) 开始，尺寸 960 × 640。
+   每侧少取几个像素，避免缩放时露出图集边缘。 */
+.celadon-map {
+    aspect-ratio: 3 / 2;
+    background: #73cda4 url("../assets/firered/celadon-city.png") no-repeat;
+    background-size: calc(100% * 1472 / 954) calc(100% * 1344 / 636);
+    background-position: calc(100% * 11 / (1472 - 954)) calc(100% * 26 / (1344 - 636));
+    image-rendering: pixelated;
+}
+[data-background="celadon"] { isolation: isolate }
+[data-background="celadon"] .world { background: transparent }
+.city-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: #193c52;
+}
+.city-backdrop .celadon-map {
+    position: absolute;
+    width: max(100%, 150lvh);
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: .77;
+}
+@media(max-aspect-ratio: 3/4) {
+    .city-backdrop .celadon-map { left: 50%; transform: translate(-26%, -50%) }
+}
+
+/* 首页以百货大楼东侧路口为中心，人物与地图同步缩放。 */
+.map-stage.celadon-map {
+    width: max(160%, 225svh, 1360px);
+    left: 44%;
+    top: 48%;
+    transform: translate(-35%, -36%);
+}
+.celadon-map .actor { width: calc(100% * 16 / 954) }
+.celadon-map .red { left: 34.25%; top: 34.5% }
+.celadon-map .partner { left: 32.25%; top: 34.5% }
+.celadon-map .neighbor { left: 41%; top: 33% }
+@media(max-width: 700px), (max-aspect-ratio: 4/5) {
+    .map-stage.celadon-map { left: calc((100% - 144px) / 2) }
+}
+
+/* 为直接叠在街景上的文字加底，保留已有窗口的像素边框。 */
+[data-background="celadon"] :is(.reading-head, .archive-year h2, .dex-end > span, .catalog-pager, .map-caption),
+[data-background="celadon"] .world[data-page="Admin"] .justify-between:has(+ .pixel-card) {
+    padding: 8px 14px;
+    background: #f7ffff;
+    border-block: 3px solid #4a73a5;
+    color: #394a63;
+    text-shadow: var(--letter);
+}
+[data-background="celadon"] .archive-year h2::after { display: none }
+[data-background="celadon"] .catalog-pager { justify-self: center }
+[data-background="celadon"] .dex-type { background-color: var(--pale) }
+
+.world[data-page="Settings"] { display: grid; align-items: center; padding-block: 20px }

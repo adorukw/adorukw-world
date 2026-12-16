@@ -204,7 +204,7 @@ function reloadPage() {
         <!-- ════════════════════════════════════════════ -->
         <section class="pb-12">
             <div class="max-w-6xl mx-auto px-4">
-                <div class="flex items-center gap-3 mb-6">
+                <div class="map-caption flex items-center gap-3 mb-6">
                     <i class="sprite folder"></i>
                     <h2 class="pixel-text text-lg">公开仓库</h2>
                 </div>

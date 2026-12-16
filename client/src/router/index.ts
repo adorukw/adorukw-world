@@ -57,6 +57,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "后台管理" },
   },
   {
+    path: "/settings",
+    name: "Settings",
+    component: () => import("@/views/Settings.vue"),
+    meta: { title: "设置" },
+  },
+  {
     path: "/search",
     name: "Search",
     component: () => import("@/views/GlobalSearch.vue"),

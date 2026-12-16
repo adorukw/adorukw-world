@@ -70,7 +70,7 @@ button:disabled { opacity: .55; cursor: not-allowed }
 .folder, [data-route="/archive"] { --art: url("../assets/firered/town-map.png") }
 .search { --art: url("../assets/firered/ticket.png") }
 [data-route="/project"] { --art: url("../assets/firered/map.png") }
-[data-route="/admin"] { --art: url("../assets/firered/key.png") }
+[data-route="/admin"], [data-route="/settings"] { --art: url("../assets/firered/key.png") }
 [data-route="/dex"] { --art: url("../assets/firered/pokeball.png") }
 .grass { --art: url("../assets/firered/grass.png") }
 .cave { --art: url("../assets/firered/cave.png") }

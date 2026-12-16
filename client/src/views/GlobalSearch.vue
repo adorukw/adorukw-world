@@ -108,7 +108,7 @@ watch(
         <section class="py-8">
             <div class="max-w-3xl mx-auto px-4">
                 <!-- 加载中 -->
-                <div v-if="store.loading" class="text-center py-16">
+                <div v-if="store.loading" class="map-caption text-center py-16">
                     <i class="sprite star mb-4" style="--size: 48px"></i>
                     <p>搜索中……</p>
                 </div>
@@ -116,7 +116,7 @@ watch(
                 <!-- 结果数量 -->
                 <div
                     v-else-if="store.items.length > 0"
-                    class="mb-6 text-sm text-gray-500"
+                    class="map-caption mb-6 text-sm text-gray-500"
                 >
                     共找到
                     <strong class="text-black">{{ store.total }}</strong> 条结果
@@ -153,7 +153,7 @@ watch(
                 <!-- 无结果 -->
                 <div
                     v-else-if="!store.loading && keyword"
-                    class="text-center py-16"
+                    class="map-caption text-center py-16"
                 >
                     <i class="sprite search mb-4" style="--size: 48px"></i>
                     <h2 class="text-lg font-bold mb-2">没有找到相关内容</h2>
@@ -163,7 +163,7 @@ watch(
                 <!-- 初次进入未搜索 -->
                 <div
                     v-else-if="!keyword"
-                    class="text-center py-16 text-gray-600"
+                    class="map-caption text-center py-16 text-gray-600"
                 >
                     <i class="sprite leaf mb-4" style="--size: 48px"></i>
                     <p>输入关键词开始搜索</p>

@@ -6,3 +6,4 @@ export { useDexGenreStore } from "./dex-genre";
 export { useMediaTagStore } from "./media-tag";
 export { useMediaStore } from "./media";
 export { useSearchStore } from "./search";
+export { useSettingsStore } from "./settings";

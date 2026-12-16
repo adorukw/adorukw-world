@@ -60,7 +60,7 @@
 .start-menu a {
     display: flex;
     align-items: center;
-    height: clamp(40px,6.2svh,80px);
+    height: clamp(36px,5.55svh,72px);
     white-space: nowrap;
 }
 .start-menu a:focus-visible { outline: none; color: var(--ink) }
@@ -278,7 +278,7 @@
         width: 156px;
         font-size: 20px;
     }
-    .start-menu a { height: clamp(34px, 5.8svh, 52px) }
+    .start-menu a { height: clamp(30px, 5.2svh, 48px) }
     .town .speech { font-size: 20px; line-height: 1.6; min-height: 116px }
     .world { padding-block: 20px 36px }
     .bag-screen { grid-template-columns: 100%; border-width: 3px }
