@@ -65,12 +65,10 @@ async function turnPage(value: number) {
                 <button v-if="records.length" class="pixel-btn" @click="reset">清除筛选</button>
             </p>
             <section v-else ref="grid" class="posts-grid" aria-label="文章列表" @keydown="moveFocus($event, 'a', true)">
-                <router-link v-for="post in visible" :key="post.id" class="pixel-card"
-                    :to="{ name: 'Post', params: { slug: post.slug } }">
-                    <PostCard :title="post.title" :cover-image="post.coverImage" :description="post.description"
-                        :category="post.category" :tags="post.tags" :date="post.createdAt" :featured="post.featured"
-                        :views="post.views" :reading-time="post.readingTime" />
-                </router-link>
+                <PostCard v-for="post in visible" :key="post.id" :slug="post.slug"
+                    :title="post.title" :cover-image="post.coverImage" :description="post.description"
+                    :category="post.category" :tags="post.tags" :date="post.createdAt" :featured="post.featured"
+                    :views="post.views" :reading-time="post.readingTime" />
             </section>
             <nav class="catalog-pager" v-if="pages > 1" aria-label="文章翻页">
                 <button class="pixel-btn" :disabled="page === 1" @click="turnPage(page - 1)">上一页</button>

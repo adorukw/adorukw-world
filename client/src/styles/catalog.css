@@ -27,40 +27,54 @@
     gap: 16px;
     scroll-margin-top: 88px;
 }
-.posts-grid .pixel-card {
+.post-card {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding: 4px;
     scroll-margin-top: 88px;
 }
+/* 从切片外侧向内留两格，再给三格宽的色带着色，保留原图的轮廓和内沿。 */
+.post-card::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: calc(-6 * var(--unit));
+    --light: color-mix(in srgb, var(--category-color) 72%, white);
+    --dark: color-mix(in srgb, var(--category-color) 60%, #182139);
+    border: var(--unit) solid;
+    border-color: var(--light, transparent) var(--dark, transparent) var(--dark, transparent) var(--light, transparent);
+    box-shadow: inset 0 0 0 calc(2 * var(--unit)) var(--category-color, transparent);
+}
 /* 8px 切片内侧有 2px 底色，高亮铺到窗框边缘，保留四角的原始切片。 */
-.posts-grid .pixel-card:is(:hover,:focus-visible) .entry {
+.post-card:is(:hover,:focus-visible) .entry {
     background: var(--page);
     box-shadow: 0 0 0 calc(4px + 2 * var(--unit)) var(--page);
 }
-.posts-grid .pixel-card:focus-visible {
+.post-card:focus-visible {
     outline: 2px solid var(--bar);
     outline-offset: calc(-6 * var(--unit) - 2px);
 }
-.posts-grid .entry { min-width: 0; padding: 6px; gap: 12px }
-.posts-grid .entry-info { min-width: 0; flex: 1 }
-.posts-grid .thumb {
+.post-card .entry { min-width: 0; padding: 6px; gap: 12px }
+.post-card .entry-info { min-width: 0; flex: 1 }
+.post-card .thumb {
+    max-width: 148px;
     border: 2px solid #7394a5;
     background: #e0f0f0 url("../assets/firered/card-line.png") 0 0 / 4px 8px;
     box-shadow: 2px 2px #b5c6ce;
     aspect-ratio: 1;
     --size: min(60px, 14vw);
 }
-.posts-grid .entry h3 { color: #314263; text-shadow: var(--letter); line-height: 1.35 }
-.posts-grid .entry p {
+.post-card .entry h3 { color: #314263; text-shadow: var(--letter); line-height: 1.35 }
+.post-card .entry p {
     display: -webkit-box;
     overflow: hidden;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
 }
-.posts-grid .meta:last-child { margin-top: 10px; border-top: 2px dashed #cee7ef; padding-top: 8px }
+.post-card .meta:last-child { margin-top: 10px; border-top: 2px dashed #cee7ef; padding-top: 8px }
 .archive-lines a:is(:hover,:focus-visible) { background: var(--page) }
-.posts-grid .pixel-card:is(:hover,:focus-visible) h3, .archive-lines a:is(:hover,:focus-visible) .archive-title { color: var(--bar) }
+.post-card:is(:hover,:focus-visible) h3, .archive-lines a:is(:hover,:focus-visible) .archive-title { color: var(--bar) }
 .catalog-pager { justify-content: center; color: white; text-shadow: var(--light-letter) }
 .archive-year { content-visibility: auto; contain-intrinsic-size: auto 800px }
 .archive-year h2 {
@@ -90,7 +104,6 @@
 .archive-lines .tags { justify-content: end; --size: 22px }
 @media(max-width: 960px) {
     .posts-grid { grid-template-columns: minmax(0, 1fr) }
-    .posts-grid .thumb { max-width: 148px }
     .archive-lines a { grid-template-columns: 96px minmax(0, 1fr) }
     .archive-lines .tags { grid-column: 2; justify-content: start }
 }
@@ -105,10 +118,10 @@
     .catalog-tools .key { padding-inline: 6px }
     .catalog-dates label { flex: 1 1 150px; min-width: 0 }
     .catalog-dates input { width: 100% }
-    .posts-grid .entry { padding: 2px; align-items: start; gap: 10px }
-    .posts-grid .entry h3 { font-size: 19px }
-    .posts-grid .entry p { font-size: 15px }
-    .posts-grid .meta { gap: 4px 6px; font-size: 14px }
+    .post-card .entry { padding: 2px; align-items: start; gap: 10px }
+    .post-card .entry h3 { font-size: 19px }
+    .post-card .entry p { font-size: 15px }
+    .post-card .meta { gap: 4px 6px; font-size: 14px }
     .archive-lines a { padding: 10px 6px; grid-template-columns: auto 1fr; gap: 6px 10px }
     .archive-lines .tags { grid-column: 1/-1; gap: 6px }
     .archive-title { font-size: 17px }

@@ -296,22 +296,19 @@ watch(
                         >
                             <i class="sprite book"></i> 相关文章
                         </h2>
-                        <div class="grid gap-6 panel p-4">
-                            <router-link
+                        <div class="grid gap-6">
+                            <PostCard
                                 v-for="relatedPost in relatedPosts"
                                 :key="relatedPost.id"
-                                :to="`/post/${relatedPost.slug}`"
-                                class="block transform transition-transform hover:-translate-y-2"
-                            >
-                                <PostCard
-                                    :title="relatedPost.title"
-                                    :cover-image="relatedPost.coverImage"
-                                    :tags="relatedPost.tags"
-                                    :category="relatedPost.category"
-                                    :date="relatedPost.createdAt"
-                                    :reading-time="relatedPost.readingTime"
-                                />
-                            </router-link>
+                                :slug="relatedPost.slug"
+                                class="transform transition-transform hover:-translate-y-2"
+                                :title="relatedPost.title"
+                                :cover-image="relatedPost.coverImage"
+                                :tags="relatedPost.tags"
+                                :category="relatedPost.category"
+                                :date="relatedPost.createdAt"
+                                :reading-time="relatedPost.readingTime"
+                            />
                         </div>
                     </div>
                 </section>

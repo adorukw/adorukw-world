@@ -122,22 +122,18 @@ const clearFilters = () => {
                     <div
                         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                     >
-                        <router-link
+                        <PostCard
                             v-for="post in posts"
                             :key="post.id"
-                            :to="`/post/${post.slug}`"
-                            class="block"
-                        >
-                            <PostCard
-                                :title="post.title"
-                                :cover-image="post.coverImage"
-                                :tags="post.tags"
-                                :category="post.category"
-                                :date="post.createdAt"
-                                :reading-time="post.readingTime"
-                                :views="post.views"
-                            />
-                        </router-link>
+                            :slug="post.slug"
+                            :title="post.title"
+                            :cover-image="post.coverImage"
+                            :tags="post.tags"
+                            :category="post.category"
+                            :date="post.createdAt"
+                            :reading-time="post.readingTime"
+                            :views="post.views"
+                        />
                     </div>
                 </div>
 

@@ -5,6 +5,7 @@ import type { PostTagResponse, PostCategoryResponse } from "@/types";
 
 const failedCover = ref<string>();
 defineProps<{
+    slug: string;
     title: string;
     coverImage?: string;
     tags: PostTagResponse[];
@@ -18,21 +19,24 @@ defineProps<{
 </script>
 
 <template>
-    <article class="entry">
-        <img v-if="coverImage && failedCover !== coverImage" @error="failedCover = coverImage" class="thumb" :src="coverImage" alt="" loading="lazy">
-        <div v-else class="thumb"><i class="sprite mail"></i></div>
-        <div class="entry-info">
-            <div class="meta"><PixelBadge v-if="category" kind="category" :name="category.name" :color="category.color" />
-                <time>{{ date?.slice(0,10) }}</time>
-                <i v-if="featured" class="sprite star" role="img" aria-label="精选"></i>
+    <router-link class="pixel-card post-card" :to="{ name: 'Post', params: { slug } }"
+        :style="{ '--category-color': category?.color || undefined }">
+        <article class="entry">
+            <img v-if="coverImage && failedCover !== coverImage" @error="failedCover = coverImage" class="thumb" :src="coverImage" alt="" loading="lazy">
+            <div v-else class="thumb"><i class="sprite mail"></i></div>
+            <div class="entry-info">
+                <div class="meta"><PixelBadge v-if="category" kind="category" :name="category.name" :color="category.color" />
+                    <time>{{ date?.slice(0,10) }}</time>
+                    <i v-if="featured" class="sprite star" role="img" aria-label="精选"></i>
+                </div>
+                <h3>{{ title }}</h3>
+                <p v-if="description">{{ description }}</p>
+                <div class="meta">
+                    <span v-if="readingTime">{{ readingTime }} 分钟</span>
+                    <span v-if="views != null">{{ views }} 次浏览</span>
+                    <PixelBadge v-for="tag in tags?.slice(0, 2)" :key="tag.id" :name="tag.name" :color="tag.color" />
+                </div>
             </div>
-            <h3>{{ title }}</h3>
-            <p v-if="description">{{ description }}</p>
-            <div class="meta">
-                <span v-if="readingTime">{{ readingTime }} 分钟</span>
-                <span v-if="views != null">{{ views }} 次浏览</span>
-                <PixelBadge v-for="tag in tags?.slice(0, 2)" :key="tag.id" :name="tag.name" :color="tag.color" />
-            </div>
-        </div>
-    </article>
+        </article>
+    </router-link>
 </template>
