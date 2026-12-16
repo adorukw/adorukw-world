@@ -1,5 +1,6 @@
 <template>
     <div class="min-h-screen flex flex-col">
+        <div class="scene-wipe" aria-hidden="true"></div>
         <slot name="opening" />
         <Header />
         <main class="world" :data-page="$route.name">

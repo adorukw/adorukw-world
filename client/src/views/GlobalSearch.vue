@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import SearchInput from "@/components/ui/SearchInput.vue";
 import SearchResultCard from "@/components/ui/SearchResultCard.vue";
@@ -90,7 +91,7 @@ watch(
         <!-- 筛选栏 -->
         <section class="py-4">
             <div class="max-w-3xl mx-auto px-4">
-                <div class="switches justify-center panel">
+                <div @keydown="moveFocus($event, 'button')" class="switches justify-center panel">
                     <button
                         v-for="opt in typeOptions"
                         :key="opt.value || 'all'"

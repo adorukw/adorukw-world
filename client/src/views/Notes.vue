@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { marked } from "marked";
 import hljs from "highlight.js";
 import "highlight.js/styles/atom-one-dark.css";
+import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import FileTree from "@/components/ui/FileTree.vue";
 import {
@@ -179,7 +180,7 @@ async function handleContentClick(e: MouseEvent) {
                 <p v-if="directory.notice" role="status" class="text-sm px-3 py-2">
                     {{ directory.notice }}
                 </p>
-                <div class="sidebar-tree">
+                <div class="sidebar-tree" @keydown="moveFocus($event, '.tree-node')">
                     <FileTree
                         :nodes="treeNodes"
                         :active-path="activeFilePath"

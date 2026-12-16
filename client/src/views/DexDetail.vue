@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
+import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import DexCard from "@/components/ui/DexCard.vue";
 import DexCover from "@/components/ui/DexCover.vue";
@@ -53,7 +54,7 @@ const statusInfo = computed(() => dexStatuses.find(s => s.id === dex.value?.stat
                 <span><i class="dex-ball"></i>{{ dexNumber ? "No." + dexNumber : "作品资料" }}</span>
             </header>
 
-            <article v-if="dex" class="dex-record dex-frame">
+            <article v-if="dex" class="dex-record dex-frame" :key="dex.slug">
                 <div class="record-data">
                     <DexCover :src="dex.coverImage" poster />
                     <div class="record-profile">
@@ -88,7 +89,7 @@ const statusInfo = computed(() => dexStatuses.find(s => s.id === dex.value?.stat
 
             <template v-if="relatedDexs.length">
                 <h2 class="dex-related"><i class="sprite ball"></i>相关推荐</h2>
-                <div class="dex-grid">
+                <div class="dex-grid" @keydown="moveFocus($event, 'a', true)">
                     <DexCard v-for="(entry,index) in relatedDexs" :key="entry.id" :entry="entry"
                         :index="index" view-mode="grid" />
                 </div>

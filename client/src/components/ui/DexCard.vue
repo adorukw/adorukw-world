@@ -24,7 +24,8 @@ const statusInfo = computed(() =>
 </script>
 <template>
     <router-link class="dex-slot dex-frame" :class="{ 'row-slot': viewMode === 'list' }"
-        :data-category="entry.category" :to="{ name: 'DexDetail', params: { slug: entry.slug }, state: { dexNumber: formattedIndex } }">
+        :data-category="entry.category" :style="{ '--order': index % 4 }"
+        :to="{ name: 'DexDetail', params: { slug: entry.slug }, state: { dexNumber: formattedIndex } }">
         <DexCover :src="entry.coverImage" />
         <div class="slot-copy">
             <div class="slot-header">

@@ -61,6 +61,8 @@ function handleSelect(node: NoteTreeNode) {
                 class="tree-node dir-node" :aria-expanded="expandedDirs.has(node.path)"
                 :class="{ 'is-expanded': expandedDirs.has(node.path) }"
                 @click="toggleDir(node.path)"
+                @keydown.right.exact.prevent.stop="expandedDirs.add(node.path)"
+                @keydown.left.exact.prevent.stop="expandedDirs.delete(node.path)"
             >
                 <span class="toggle-icon">{{
                     expandedDirs.has(node.path) ? "▼" : "▶"

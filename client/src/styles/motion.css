@@ -1,0 +1,193 @@
+/* 取景框只显示横排四帧中的一格，静态模式也显示正确的背包口袋。 */
+.sprite-strip { display: block; overflow: hidden; visibility: hidden; width: 100%; height: 100% }
+.sprite-strip.ready { visibility: visible }
+.sprite-strip canvas { width: 400%; max-width: none; height: 100%; image-rendering: pixelated }
+.actor:has(.ready), .bag-art:has(.ready) { background-image: none }
+.actor .sprite-strip { position: absolute; inset: 0 }
+.actor.partner .sprite-strip { height: 80%; top: 20% }
+.actor:hover::before, .actor:focus-visible::before {
+    content: "";
+    position: absolute;
+    top: -24px;
+    left: calc(50% - 10px);
+    width: 20px;
+    height: 12px;
+    background: url("../assets/firered/next.png") center / contain no-repeat;
+}
+.partner:has(.reaction)::before { display: none }
+.reaction {
+    position: absolute;
+    bottom: 110%;
+    left: calc(50% - 14px);
+    width: 28px;
+    color: var(--red);
+    font: 26px/30px var(--pixel);
+    background: white;
+    box-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink);
+}
+.reaction::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 100%;
+    border: 5px solid transparent;
+    border-top-color: white;
+}
+.flower-bed {
+    position: absolute;
+    left: calc(100% * 80 / 384);
+    top: 60%;
+    width: calc(100% * 64 / 384);
+    height: 10%;
+    background: #73cda4;
+}
+.bag-art .sprite-strip {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    height: min(100%,256px);
+    width: auto;
+    aspect-ratio: 1;
+}
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+    .bag-art .sprite-strip { width: 72px; height: 72px }
+}
+.bag-art.featured canvas { transform: translateX(-75%) }
+.dialog-line { display: block; width: fit-content; max-width: 100% }
+.dex-page [aria-disabled=true] { cursor: wait }
+.pixel-dropdown-item:focus-visible, .tree-node:focus-visible { background: var(--page); outline-offset: -3px }
+:is(.dex-slot,.dex-type,.tree-node,.paper-list a) { scroll-margin-top: 84px }
+.loading-spinner {
+    display: inline-block;
+    vertical-align: middle;
+    width: 32px;
+    height: 32px;
+    background: url("../assets/firered/pokeball.png") center / contain no-repeat;
+    image-rendering: pixelated;
+    margin-right: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    /* 黑场从中线向两侧打开，不等待转场结束即可操作。 */
+    .scene-wipe::before, .scene-wipe::after {
+        content: "";
+        position: fixed;
+        inset: 0 0 50%;
+        z-index: 100;
+        background: #182131;
+        border-bottom: 4px solid #39425a;
+        pointer-events: none;
+        animation: curtain-up 160ms steps(8,end) forwards;
+    }
+    .scene-wipe::after {
+        inset: 50% 0 0;
+        border: none;
+        border-top: 4px solid #39425a;
+        animation-name: curtain-down;
+    }
+    @keyframes curtain-up { to { transform: translateY(-100%); visibility: hidden } }
+    @keyframes curtain-down { to { transform: translateY(100%); visibility: hidden } }
+
+    /* 真新镇。走两小步后站定，伙伴偶尔左右看，花丛分两拍。 */
+    .actor.red:has(.ready) { animation: walk-in 640ms steps(12) }
+    .actor.red .ready canvas { animation: four-frames 320ms steps(4) 2 }
+    .actor.partner .ready canvas { animation: look-around 7s steps(1) infinite }
+    .actor.partner:has(.reaction) canvas { animation: none }
+    .flower-bed.ready canvas { animation: four-frames 1.4s steps(4) infinite }
+    .actor::before { animation: prompt .6s steps(1) infinite }
+    .reaction { animation: surprise 400ms steps(3) }
+    .town-name { animation: town-sign 360ms steps(6) }
+    .start-menu { animation: window-open 180ms 90ms steps(6) backwards }
+    .town .speech { animation: window-open 140ms 160ms steps(5) backwards }
+    .dialog-line {
+        animation: print-line calc(var(--letters,10) * 28ms) steps(var(--letters,10), end) backwards;
+    }
+    .dialog-line.welcome-line { animation-delay: 240ms }
+    .dialog-line.opening { animation-delay: 464ms }
+    .start-menu .cursor::before, .paper-list .cursor::before, .switches [aria-pressed=true]::before {
+        animation: point .72s steps(1) infinite;
+    }
+    @keyframes print-line { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+    @keyframes point { 50% { translate: var(--unit) 0 } }
+    @keyframes town-sign { from { transform: translateY(calc(-100% - var(--inset))) } }
+    @keyframes walk-in { from { transform: translateY(-60%) } }
+    @keyframes four-frames { to { transform: translateX(-100%) } }
+    @keyframes look-around {
+        0%, 28%, 80% { transform: translateX(0) }
+        18% { transform: translateX(-25%) }
+        68% { transform: translateX(-75%) }
+    }
+    @keyframes surprise {
+        0% { transform: translateY(6px) }
+        36% { transform: translateY(-8px) }
+        72% { transform: translateY(2px) }
+    }
+
+    /* 背包、菜单和目录。窗口以中线展开，名单和图标分别换帧。 */
+    .bag-art.featured .ready canvas { animation: open-bag .32s steps(1) }
+    .bag-art:not(.featured) .ready canvas { animation: close-bag .24s steps(1) }
+    @keyframes open-bag {
+        0% { transform: translateX(0) }
+        28% { transform: translateX(-25%) }
+        62% { transform: translateX(-50%) }
+    }
+    @keyframes close-bag {
+        0% { transform: translateX(-75%) }
+        38% { transform: translateX(-50%) }
+        68% { transform: translateX(-25%) }
+    }
+    .bar nav.open, .pixel-dropdown-list, .paper-list, .file-tree .file-tree,
+    .bag-screen:focus .paper-list, .trainer-card:focus-within, #trainer:focus .trainer-card {
+        animation: window-open .16s steps(5);
+    }
+    @keyframes window-open { from { clip-path: inset(50% 0) } to { clip-path: inset(0) } }
+    .bag-description .sprite, .dir-node[aria-expanded=true] .folder, .file-node.is-active .book,
+    .switches button[aria-pressed=true], .key[aria-pressed=true], .dex-type[aria-pressed=true] .sprite {
+        animation: select-item .24s steps(2);
+    }
+    .loading-spinner { animation: ball-wait .84s steps(2) infinite }
+    @keyframes select-item {
+        0%, 100% { translate: 0 0 }
+        35% { translate: 0 -4px }
+        70% { translate: 0 2px }
+    }
+    @keyframes ball-wait {
+        0%, 100% { transform: rotate(0) }
+        25% { transform: rotate(-24deg) }
+        75% { transform: rotate(24deg) }
+    }
+    :is(.dex-type,.dex-slot,.switches button,.bar a,.tag,.menu,.sound,.tree-node,.start-menu a,.paper-list a):active {
+        translate: 0 2px;
+    }
+    :is(.bar a,.sound,.menu,.tree-node,.paper-list a,.start-menu a):focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+    .note-article, .world[data-page="Search"] a .pixel-card, .world[data-page="Project"] a.pixel-card,
+    .world[data-page="Archive"] a.pixel-card, .world[data-page="Admin"] .pixel-card {
+        animation: reveal-row .16s steps(4);
+    }
+    @keyframes reveal-row { from { translate: 0 6px; opacity: .35 } }
+
+    /* 图鉴按列入场，评分条逐格填充。 */
+    .dex-slot { animation: reveal-row .16s steps(4) calc(var(--order,0) * 32ms) backwards }
+    .dex-meter span {
+        transform-origin: left;
+        animation: fill-meter .4s steps(10) calc(var(--order,0) * 32ms) backwards;
+    }
+    @keyframes fill-meter { from { transform: scaleX(0) } }
+    .dex-record { animation: window-open .2s steps(6) }
+    .record-profile, .record-memo { animation: reveal-row .16s .12s steps(4) backwards }
+    .dex-poster .dex-lens { animation: select-item .28s .18s steps(3) }
+    .dex-slot:focus-visible .dex-ball, .dex-slot:focus-visible .dex-rim { animation: select-item .26s steps(2) }
+    @media (hover: hover) {
+        .dex-slot:hover .dex-rim, .dex-type:hover .sprite, .tree-node:hover .sprite,
+        .pixel-btn:hover .sprite, .town-name:hover .ball, .trainer-art:hover, .actor.neighbor:hover {
+            animation: select-item .26s steps(2);
+        }
+        .dex-slot:hover .dex-number .dex-ball, .dex-back:hover + span .dex-ball {
+            animation: ball-wait .48s steps(2);
+        }
+        .actor.partner:hover { animation: select-item .32s steps(2) }
+        .bar nav a:hover, .profile-index .tag:hover { animation: select-item .18s steps(2) }
+    }
+}

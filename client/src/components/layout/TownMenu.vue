@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import SpriteStrip from "@/components/ui/SpriteStrip.vue";
 import { navItems } from "@/constants";
 
 const descriptions: Record<string, string> = {
@@ -18,6 +19,23 @@ const menu = [
     { name: "训练家卡", path: "#trainer", hint: "查看训练家和站点记录。" },
 ];
 const current = ref(0);
+const tips = [
+    "皮卡！试试方向键！",
+    "点训练家看看卡片。",
+    "去图鉴看看吧！",
+];
+const tip = ref(-1);
+const hint = computed(() => tips[tip.value] ?? menu[current.value].hint);
+const opening = ref(true);
+function greet() {
+    opening.value = false;
+    tip.value = (tip.value + 1) % tips.length;
+}
+function select(index: number) {
+    opening.value = false;
+    tip.value = -1;
+    current.value = index;
+}
 const scene = ref<HTMLElement>();
 const nav = ref<HTMLElement>();
 
@@ -26,19 +44,28 @@ function openSection(id: string) {
     section?.focus({ preventScroll: true });
     section?.scrollIntoView();
 }
+function returnToMenu() {
+    select(current.value);
+    scene.value?.scrollIntoView({ block: "start" });
+    nav.value?.querySelectorAll("a")[current.value]?.focus({ preventScroll: true });
+}
+defineExpose({ returnToMenu });
+
 function move(e: KeyboardEvent) {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
     const bounds = scene.value?.getBoundingClientRect();
     if (!bounds || bounds.bottom < window.innerHeight * 0.8) return;
-    if (e.target !== document.body && !nav.value?.contains(e.target as Node)) return;
+    if (e.target !== document.body && !scene.value?.contains(e.target as Node)) return;
 
     const anchors = nav.value?.querySelectorAll("a");
     if (!anchors) return;
-    if (e.key === "Enter" && e.target === document.body) {
+    if (e.key === "Escape" && tip.value >= 0) {
+        returnToMenu();
+    } else if (e.key === "Enter" && e.target === document.body) {
         anchors[current.value]?.click();
     } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
         e.preventDefault();
-        current.value = (current.value + (e.key === "ArrowUp" ? -1 : 1) + menu.length) % menu.length;
+        select((current.value + (e.key === "ArrowUp" ? -1 : 1) + menu.length) % menu.length);
         anchors[current.value]?.focus({ preventScroll: true });
     }
 }
@@ -48,23 +75,35 @@ onUnmounted(() => window.removeEventListener("keydown", move));
 
 <template>
     <section class="town" ref="scene" aria-label="真新镇">
-        <div class="map-stage" aria-hidden="true">
-            <i class="actor red"></i><i class="actor partner"></i><i class="actor neighbor"></i>
+        <div class="map-stage">
+            <SpriteStrip class="flower-bed" name="flowers" />
+            <button class="actor red" aria-label="打开训练家卡" @click="openSection('#trainer')">
+                <SpriteStrip name="walk" />
+            </button>
+            <button class="actor partner" aria-label="和皮卡丘说话" @click="greet">
+                <SpriteStrip name="turn" />
+                <i v-if="tip >= 0" :key="tip" class="reaction" aria-hidden="true">!</i>
+            </button>
+            <router-link to="/dex" class="actor neighbor" aria-label="查看收藏图鉴" />
         </div>
         <h1 class="town-name"><i class="sprite ball"></i>AdoruWorld</h1>
         <nav class="start-menu frame" ref="nav" aria-label="主菜单">
             <template v-for="(item, index) in menu" :key="item.path">
                 <a v-if="item.path.startsWith('#')" :href="item.path" :class="{ cursor: current === index }"
-                    @mouseenter="current = index" @focus="current = index" @click.prevent="openSection(item.path)">
+                    @mouseenter="select(index)" @focus="select(index)" @click.prevent="openSection(item.path)">
                     {{ item.name }}
                 </a>
                 <router-link v-else :to="item.path" :class="{ cursor: current === index }"
-                    @mouseenter="current = index" @focus="current = index">{{ item.name }}</router-link>
+                    @mouseenter="select(index)" @focus="select(index)">{{ item.name }}</router-link>
             </template>
         </nav>
-        <button class="speech" @click="nav?.querySelectorAll('a')[current]?.click()">
-            <span>欢迎来到真新镇！</span>
-            <span aria-live="polite">{{ menu[current]?.hint }}<i class="caret"></i></span>
+        <button class="speech" @click="tip >= 0 ? select(current) : nav?.querySelectorAll('a')[current]?.click()">
+            <span class="dialog-line welcome-line" style="--letters: 8">欢迎来到真新镇！</span>
+            <span aria-live="polite" aria-atomic="true">
+                <span class="dialog-line" :class="{ opening }" :key="hint" :style="{ '--letters': hint.length + 1 }">
+                    {{ hint }}<i class="caret"></i>
+                </span>
+            </span>
         </button>
     </section>
 </template>

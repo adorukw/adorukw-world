@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import PostsTable from "./PostsTable.vue";
 import PostCategoriesTable from "./PostCategoriesTable.vue";
@@ -43,7 +44,7 @@ const tabs: TabItem[] = [
         <section class="py-4">
             <div class="max-w-6xl mx-auto px-4 relative z-10">
                 <div
-                    class="switches flex-wrap panel"
+                    @keydown="moveFocus($event, 'button')" class="switches flex-wrap panel"
                 >
                     <button
                         v-for="tab in tabs"

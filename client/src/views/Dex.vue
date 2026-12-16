@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
+import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import SearchInput from "@/components/ui/SearchInput.vue";
 import DropdownMenu from "@/components/ui/DropdownMenu.vue";
@@ -75,6 +76,11 @@ function searchDex(value: string) {
     if (q) router.push({ path: "/search", query: { q, type: "dex" } });
 }
 
+function selectCategory(category: DexCategory | "all") {
+    if (loading.value) return;
+    selectedCategory.value = selectedCategory.value === category ? "all" : category;
+}
+
 const categoryIcons = {
     anime: "grass", movie: "cave", tv: "city", game: "mountain",
     book: "forest", music: "river", other: "water",
@@ -93,15 +99,15 @@ const categoryIcons = {
                 </dl>
             </header>
 
-            <div class="dex-index" role="group" aria-label="图鉴分类">
+            <div class="dex-index" @keydown="moveFocus($event, 'button', true)" role="group" aria-label="图鉴分类">
                 <button class="dex-type" :aria-pressed="selectedCategory === 'all'"
-                    :disabled="loading" @click="selectedCategory = 'all'">
+                    :aria-disabled="loading" @click="selectCategory('all')">
                     <i class="sprite folder"></i>
                     <span>全部</span>
                 </button>
                 <button v-for="cat in dexCategories" :key="cat.id" class="dex-type"
                     :data-category="cat.id" :aria-pressed="selectedCategory === cat.id"
-                    :disabled="loading" @click="selectedCategory = selectedCategory === cat.id ? 'all' : cat.id">
+                    :aria-disabled="loading" @click="selectCategory(cat.id)">
                     <i class="sprite" :class="categoryIcons[cat.id]"></i>
                     <span>{{ cat.name }} <small>{{ dexStats.byCategory[cat.slug] || 0 }}</small></span>
                 </button>
@@ -111,7 +117,7 @@ const categoryIcons = {
                 <SearchInput v-model="searchQuery" placeholder="搜索图鉴…" @search="searchDex" />
                 <DropdownMenu v-model="selectedStatus" :options="statusOptions"
                     :disabled="loading" placeholder="全部状态" width="w-44" />
-                <div class="dex-modes" role="group" aria-label="视图切换">
+                <div class="dex-modes" @keydown="moveFocus($event, 'button')" role="group" aria-label="视图切换">
                     <button v-for="mode in (['grid', 'list'] as const)" :key="mode"
                         class="key" :aria-pressed="viewMode === mode" @click="viewMode = mode">
                         <i :class="'dex-' + mode + '-icon'" aria-hidden="true"></i>
@@ -120,12 +126,13 @@ const categoryIcons = {
                 </div>
             </div>
 
-            <div :class="viewMode === 'grid' ? 'dex-grid' : 'dex-list'">
+            <div :class="viewMode === 'grid' ? 'dex-grid' : 'dex-list'"
+                @keydown="moveFocus($event, 'a', viewMode === 'grid')">
                 <DexCard v-for="(entry, index) in dexs" :key="entry.id" :entry="entry"
                     :index="index" :view-mode="viewMode" />
             </div>
             <div class="dex-end" aria-live="polite">
-                <span v-if="loading">正在读取图鉴…</span>
+                <span v-if="loading"><i class="loading-spinner"></i>正在读取图鉴…</span>
                 <button v-else-if="error" class="retry-btn" @click="loadMore()">读取失败，重试</button>
                 <div v-else-if="!dexs.length" class="speech">没有找到记录，试试其他分类或状态。</div>
                 <button v-else-if="hasMore" class="pixel-btn" @click="loadMore()">

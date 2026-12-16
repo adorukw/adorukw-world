@@ -3,6 +3,7 @@
 @import "./styles/world.css";
 @import "./styles/pages.css";
 @import "./styles/dex.css";
+@import "./styles/motion.css";
 
 @theme inline {
     --color-black: var(--ink);

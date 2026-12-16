@@ -1,6 +1,7 @@
 <!-- DropdownMenu.vue -->
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { ref, computed, onMounted, onUnmounted, nextTick } from "vue";
+import { moveFocus } from "@/utils/menuKeys";
 
 interface Props {
     options: Array<{ label: string; value: string }>;
@@ -27,112 +28,62 @@ const emit = defineEmits<{
 
 const isOpen = ref(false);
 const dropdownRef = ref<HTMLDivElement | null>(null);
-const selectedOption = ref<{ label: string; value: string } | null>(
-    props.options.find((option) => option.value === props.modelValue) || null,
-);
+const trigger = ref<HTMLButtonElement>();
+const selectedOption = computed(() => props.options.find(option => option.value === props.modelValue));
 
-// 计算显示文本
-const displayText = computed(() => {
-    return selectedOption.value
-        ? selectedOption.value.label
-        : props.placeholder;
-});
+async function openOptions() {
+    if (props.disabled) return;
+    isOpen.value = true;
+    await nextTick();
+    const list = dropdownRef.value?.querySelector(".pixel-dropdown-list");
+    const active = list?.querySelector("button.selected") ?? list?.querySelector("button");
+    if (active instanceof HTMLElement) active.focus({ preventScroll: true });
+    active?.scrollIntoView({ block: "nearest" });
+}
 
-// 切换下拉菜单
-const toggleDropdown = () => {
-    if (!props.disabled) {
-        isOpen.value = !isOpen.value;
-    }
-};
+function closeOptions() {
+    isOpen.value = false;
+    trigger.value?.focus({ preventScroll: true });
+}
 
-// 选择选项
-const selectOption = (option: { label: string; value: string }) => {
-    selectedOption.value = option;
+function selectOption(option: Props["options"][number]) {
+    closeOptions();
     emit("update:modelValue", option.value);
     emit("change", option.value, option);
-    isOpen.value = false;
-};
+}
 
-// 点击外部关闭下拉菜单
-const handleClickOutside = (event: MouseEvent) => {
-    if (
-        dropdownRef.value &&
-        !dropdownRef.value.contains(event.target as Node)
-    ) {
-        isOpen.value = false;
-    }
-};
+function handleOutside(event: Event) {
+    if (!dropdownRef.value?.contains(event.target as Node)) isOpen.value = false;
+}
 
-// 监听外部 modelValue 变化
-watch(
-    () => props.modelValue,
-    (newValue) => {
-        selectedOption.value =
-            props.options.find((option) => option.value === newValue) || null;
-    },
-);
-
-// 键盘事件处理
-const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-        isOpen.value = false;
-    }
-};
-
-// 自动聚焦
 onMounted(() => {
-    if (props.autoFocus) {
-        // 可以在这里添加聚焦逻辑
-    }
-    document.addEventListener("click", handleClickOutside);
-    document.addEventListener("keydown", handleKeydown);
+    if (props.autoFocus) trigger.value?.focus();
+    document.addEventListener("click", handleOutside);
+    document.addEventListener("focusin", handleOutside);
 });
-
 onUnmounted(() => {
-    document.removeEventListener("click", handleClickOutside);
-    document.removeEventListener("keydown", handleKeydown);
+    document.removeEventListener("click", handleOutside);
+    document.removeEventListener("focusin", handleOutside);
 });
 </script>
 
 <template>
     <div class="dropdown-container" :class="width">
-        <div
-            ref="dropdownRef"
-            class="relative"
-            :class="{ 'pointer-events-none': props.disabled }"
-        >
-            <!-- 下拉按钮 -->
-            <button
-                @click="toggleDropdown"
-                :disabled="disabled"
-                class="pixel-dropdown w-full px-4 py-3 text-xs md:text-sm text-left flex items-center justify-between"
-                :class="{ 'opacity-50 cursor-not-allowed': disabled }"
-            >
-                <span :class="{ 'text-gray-500': !selectedOption }">{{
-                    displayText
-                }}</span>
-                <span class="dropdown-arrow ml-2">{{
-                    isOpen ? "▲" : "▼"
-                }}</span>
+        <div ref="dropdownRef" class="relative" @keydown.esc="closeOptions">
+            <button ref="trigger" type="button" :aria-disabled="disabled" :aria-expanded="isOpen"
+                @click="isOpen ? closeOptions() : openOptions()"
+                @keydown.down.prevent="openOptions" @keydown.up.prevent="openOptions"
+                class="pixel-dropdown w-full px-4 py-3 text-xs md:text-sm text-left flex items-center justify-between">
+                <span>{{ selectedOption?.label ?? placeholder }}</span>
+                <span class="dropdown-arrow ml-2" aria-hidden="true">{{ isOpen ? "▲" : "▼" }}</span>
             </button>
-
-            <!-- 下拉选项列表 -->
-            <div
-                v-show="isOpen"
-                class="absolute left-0 right-0 mt-1 z-50 pixel-dropdown-list"
-                :class="{ 'pointer-events-none': !isOpen }"
-            >
-                <div
-                    v-for="option in props.options"
-                    :key="option.value"
-                    @click="selectOption(option)"
-                    class="pixel-dropdown-item"
-                    :class="{
-                        selected: selectedOption?.value === option.value,
-                    }"
-                >
+            <div v-if="isOpen" class="absolute left-0 right-0 mt-1 z-50 pixel-dropdown-list"
+                @keydown="moveFocus($event, 'button')">
+                <button v-for="option in options" :key="option.value" type="button"
+                    class="pixel-dropdown-item w-full text-left" :aria-pressed="option.value === modelValue"
+                    :class="{ selected: option.value === modelValue }" @click="selectOption(option)">
                     {{ option.label }}
-                </div>
+                </button>
             </div>
         </div>
     </div>
