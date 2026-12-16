@@ -240,8 +240,31 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
         </div>
     </div>
     <p>网格和列表用阶梯形圆框裁切封面，图片加载失败时显示分类精灵球。详情页在矩形画框中展示完整封面，屏幕不超过 800 px 时，资料栏移到封面下方。评分按十分制显示，零分沿用未评分的展示规则。</p>
+    <h3 id="badge-example">分类、标签与状态</h3>
+    <div class="tags">
+        <span class="tag tag-category" style="--marker:#3c5aa6">技术笔记</span>
+        <span class="tag tag-category" data-category="game">游戏</span>
+        <span class="tag tag-label" style="--marker:#42b883">Vue</span>
+        <span class="tag tag-label" style="--marker:#3178c6">TypeScript</span>
+        <span class="tag-count">12 篇</span>
+    </div>
+    <p>分类参考火红的属性牌，使用白字、深色底和上下两道明暗边。标签通过小色块保留自定义颜色。状态用精灵球、底色和文字共同表达。</p>
+    <div class="tags">
+        <span class="tag tag-status" data-status="published"><i class="dex-ball"></i>已发布</span>
+        <span class="tag tag-status" data-status="draft"><i class="dex-ball"></i>未发布</span>
+        <span class="tag tag-status" data-status="watching"><i class="dex-ball"></i>在看</span>
+        <span class="tag tag-status" data-status="planned"><i class="dex-ball"></i>计划</span>
+        <span class="tag tag-status" data-status="dropped"><i class="dex-ball"></i>搁置</span>
+    </div>
+    <p>点选下方标签可预览多选状态。蓝色底和白色光标表示已选中。</p>
+    <div id="tag-options" class="tags">
+        <button aria-pressed="true"><span class="tag tag-label active" style="--marker:#42b883">前端</span></button>
+        <button aria-pressed="false"><span class="tag tag-label" style="--marker:#cd6394">冒险</span></button>
+        <button aria-pressed="false"><span class="tag tag-label" style="--marker:#3178c6">旅行</span></button>
+    </div>
     <h3>按钮与输入</h3>
-    <div class="actions"><button class="pixel-btn">确认</button><button class="pixel-btn pixel-btn-green">保存</button><button class="pixel-btn pixel-btn-red">删除</button><button class="pixel-btn" disabled>禁用</button></div>
+    <p>按钮用 2 px 实线和 6 px 圆角，内侧上亮下暗。悬浮时切换到金色，键盘聚焦时增加蓝色外圈。普通按钮和表格小按钮都保持原有尺寸。</p>
+    <div class="actions"><button class="pixel-btn">确认</button><button class="pixel-btn pixel-btn-green">保存</button><button class="pixel-btn-small pixel-btn-blue">编辑</button><button class="pixel-btn-small pixel-btn-red">删除</button><button class="pixel-btn" disabled>禁用</button></div>
     <form class="query"><input class="pixel-input" placeholder="关键词" aria-label="示例关键词" required><button class="pixel-btn">搜索</button></form>
     <p id="feedback" role="status">试按按钮或提交示例搜索，图册不会修改数据。</p>
 </section>
@@ -346,6 +369,10 @@ choose('.frames',button=>{
 choose('#filter',(_,i)=>$('#row-title').textContent=i?'桌面和手机的布局':'真新镇的取景');
 document.querySelectorAll('.paper-list a').forEach(a=>{
     a.onfocus=a.onmouseenter=()=>{ $('.paper-list .cursor')?.classList.remove('cursor'); a.classList.add('cursor') };
+});
+document.querySelectorAll('#tag-options button').forEach(button=>button.onclick=()=>{
+    const active=button.firstElementChild.classList.toggle('active');
+    button.setAttribute('aria-pressed',String(active));
 });
 document.querySelectorAll('.actions button').forEach(b=>b.onclick=()=>$('#feedback').textContent='已选择“'+b.textContent+'”。');
 $('form').onsubmit=e=>{e.preventDefault();$('#feedback').textContent='搜索示例　'+$('input').value};
