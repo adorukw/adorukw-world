@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import PostsTable from "./PostsTable.vue";
 import DexsTable from "./DexsTable.vue";
 import MediasTable from "./MediasTable.vue";
+import { useAuthStore } from "@/store/auth";
+import UsersTable from "./UsersTable.vue";
 import TermTable from "./TermTable.vue";
 
 type TabId =
@@ -15,7 +17,8 @@ type TabId =
     | "dexs"
     | "dexGenres"
     | "medias"
-    | "mediaTags";
+    | "mediaTags"
+    | "users";
 interface TabItem {
     id: TabId;
     label: string;
@@ -35,16 +38,56 @@ const tabs: TabItem[] = [
     { id: "dexGenres", label: "图鉴题材" },
     { id: "medias", label: "媒体库" },
     { id: "mediaTags", label: "媒体标签" },
+    { id: "users", label: "用户管理" },
 ];
+const auth = useAuthStore();
+const error = ref("");
+let timer: number;
+
+function login() {
+    auth.clear();
+    void router.replace({ name: "Login", query: { tab: activeTab.value } });
+}
+
+async function logout() {
+    try {
+        await auth.logout();
+        login();
+    } catch {
+        error.value = "退出失败，请检查连接后重试。";
+    }
+}
+
+async function verify() {
+    if (document.hidden) return;
+    await auth.refresh();
+    if (!auth.isAdmin && route.name === "Admin") login();
+}
+
+onMounted(() => {
+    window.addEventListener("adoru:session-expired", login);
+    window.addEventListener("focus", verify);
+    window.addEventListener("pageshow", verify);
+    timer = window.setInterval(verify, 60000);
+});
+
+onUnmounted(() => {
+    window.removeEventListener("adoru:session-expired", login);
+    window.removeEventListener("focus", verify);
+    window.removeEventListener("pageshow", verify);
+    window.clearInterval(timer);
+});
 </script>
 
 <template>
-    <Layout>
+    <Layout v-if="auth.isAdmin">
         <header class="wrap route-title">
             <h1><i class="sprite" data-route="/admin"></i>管理</h1>
-            <p>文章、图鉴与媒体库</p>
+            <p class="grow">管理员 · {{ auth.user?.username }}</p>
+            <button class="pixel-btn-small" @click="logout">退出登录</button>
         </header>
 
+        <p v-if="error" class="wrap speech" role="alert">{{ error }}</p>
         <section class="py-4">
             <div class="max-w-6xl mx-auto px-4 relative z-10">
                 <div
@@ -67,6 +110,7 @@ const tabs: TabItem[] = [
                 <PostsTable v-if="activeTab === 'posts'" />
                 <DexsTable v-else-if="activeTab === 'dexs'" />
                 <MediasTable v-else-if="activeTab === 'medias'" />
+                <UsersTable v-else-if="activeTab === 'users'" />
                 <TermTable v-else :key="activeTab" :module="activeTab" />
             </div>
         </section>

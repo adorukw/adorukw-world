@@ -74,10 +74,14 @@ def candidates(kind, source, words):
     return stmt.where(*(source.matches(word) for word in words))
 
 
-async def search_page(db, query: SearchQuery):
+async def search_page(db, query: SearchQuery, *, include_media: bool):
     words = query.q.split()
     union = union_all(
-        *(candidates(k, s, words) for k, s in SOURCES.items() if not query.type or k == query.type)
+        *(
+            candidates(k, s, words)
+            for k, s in SOURCES.items()
+            if (not query.type or k == query.type) and (include_media or k != "media")
+        )
     ).subquery()
     total = await db.scalar(select(func.count()).select_from(union))
     c = union.c

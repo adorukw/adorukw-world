@@ -14,11 +14,11 @@ def create(client, path, **data):
 
 def test_contracts(client):
     doc = client.get("/openapi.json").json()
-    assert doc["paths"]["/api/v1/posts"]["get"]["deprecated"]
+    assert not any(path.startswith("/api/v1/") for path in doc["paths"])
     assert "422" in doc["paths"][V2 + "/posts"]["post"]["responses"]
     assert "launchDate" in client.get(V2 + "/system/info").json()["data"]
-    assert "launch_date" in client.get("/api/v1/system/info").json()
-    assert isinstance(client.get("/api/v1/posts").json(), list)
+    assert client.get("/api/v1/system/info").status_code == 404
+    assert client.get("/api/v1/posts").status_code == 404
     assert client.get(V2 + "/posts/missing").json()["error"]["code"] == "NOT_FOUND"
 
 
@@ -69,7 +69,7 @@ def test_post_lifecycle(client):
     assert client.put(url, json={"title": None}).status_code == 422
     updated = client.put(url, json={"content": "", "tagIds": []}).json()["data"]
     assert updated["tags"] == [] and updated["wordCount"] == updated["readingTime"] == 0
-    assert client.get("/api/v1/post_tags").json()[0]["count"] == 1
+    assert client.get(V2 + "/post-tags").json()["data"][0]["count"] == 1
     assert client.delete(url).content == b""
 
 
@@ -84,7 +84,7 @@ def test_dex_related_and_summary(client):
     )
     first = create(client, "/dex", **data, slug="a", rating=4)
     second = create(client, "/dex", **data, slug="b", rating=10)
-    assert client.get("/api/v1/dexs/slug/a/related").json() == [second]
+    assert client.get(V2 + "/dex/slug/a/related").json()["data"] == [second]
     page = client.get(V2 + "/dex?sort=rating&order=desc&limit=1").json()["data"]
     assert page["total"] == 2 and page["items"] == [second]
     assert client.get(V2 + "/dex/stats").json()["data"]["averageRating"] == 7
@@ -109,7 +109,7 @@ def test_media(client):
         slug="book",
         **{k: info[k] for k in ("filePath", "fileSize", "mimeType", "mediaType")},
     )
-    assert client.get("/api/v1/medias/slug/book").json() == row
+    assert client.get(V2 + "/media/slug/book").json()["data"] == row
     assert client.get(V2 + "/media?media_type=image").json()["data"]["total"] == 0
     assert client.get(V2 + "/search?q=%25").json()["data"]["total"] == 0
     assert client.delete(V2 + "/media/" + row["id"]).status_code == 204
@@ -136,10 +136,7 @@ def test_constant_query_count(client):
 
 def test_flags(monkeypatch, client):
     from app.core.config import settings
-    from app.main import create_app
 
-    monkeypatch.setattr(settings, "legacy_api", False)
-    assert not any(p.startswith("/api/v1/") for p in create_app().openapi()["paths"])
     monkeypatch.setattr(settings, "uploads", False)
     assert client.post(V2 + "/media/upload", files={"file": ("x.png", b"x")}).status_code == 403
 

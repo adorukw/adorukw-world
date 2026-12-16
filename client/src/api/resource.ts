@@ -1,7 +1,9 @@
 import { API_URL } from "@/config/runtime";
 import { createRequest, queryString, type Page, type PageRequest, type Query } from "./http";
 
-export const request = createRequest(API_URL);
+export const request = createRequest(API_URL, fetch, () => {
+  window.dispatchEvent(new Event("adoru:session-expired"));
+});
 
 export function resource<Row, Create, Update>(path: string) {
   const key = (id: string) => path + "/" + encodeURIComponent(id);

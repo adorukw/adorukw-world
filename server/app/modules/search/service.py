@@ -31,8 +31,8 @@ def present(kind, item, words):
     )
 
 
-async def search(db, query: SearchQuery):
-    rows, total = await search_page(db, query)
+async def search(db, query: SearchQuery, *, include_media: bool):
+    rows, total = await search_page(db, query, include_media=include_media)
     return dict(
         items=[present(kind, item, query.q.split()) for kind, item in rows],
         total=total,

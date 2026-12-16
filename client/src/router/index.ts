@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { useAuthStore } from "@/store/auth";
 import type { RouteRecordRaw } from "vue-router";
 
 const routes: RouteRecordRaw[] = [
@@ -49,10 +50,16 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "项目" },
   },
   {
+    path: "/login",
+    name: "Login",
+    component: () => import("@/views/Login.vue"),
+    meta: { title: "账户登录" },
+  },
+  {
     path: "/admin",
     name: "Admin",
     component: () => import("@/views/admin/index.vue"),
-    meta: { title: "后台管理" },
+    meta: { title: "后台管理", requiresAdmin: true },
   },
   {
     path: "/settings",
@@ -90,7 +97,17 @@ const router = createRouter({
   },
 });
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
+  if (to.meta.requiresAdmin || to.name === "Login" || to.name === "Search") {
+    const auth = useAuthStore();
+    await auth.refresh();
+    if (to.meta.requiresAdmin && !auth.isAdmin) {
+      return { name: "Login", query: { tab: to.query.tab }, replace: true };
+    }
+    if (to.name === "Login" && auth.isAdmin) {
+      return { name: "Admin", query: { tab: to.query.tab }, replace: true };
+    }
+  }
   const title = to.meta.title as string;
   document.title = title ? `${title} | AdoruWorld` : "AdoruWorld";
 });

@@ -30,3 +30,16 @@ test("保留 HTTP 状态、错误码和字段信息，拒绝无效响应", async
     e.code === "INVALID" && e.message === "body.title 必填");
   await assert.rejects(createRequest("", async () => new Response("html"))(""), {code: "INVALID_RESPONSE"});
 });
+
+test("会话随请求发送，写入带跨站请求校验头，过期后通知路由", async () => {
+  let expired = 0;
+  const request = createRequest("", async (url, options) => {
+    assert.equal(options.credentials, "include");
+    assert.equal(options.headers.get("X-Adoru-Request"), options.method === "POST" ? "1" : null);
+    return Response.json({ error: { message: "请登录" } }, { status: 401 });
+  }, () => expired++);
+  await assert.rejects(request("/auth/login", { method: "POST" }));
+  assert.equal(expired, 0);
+  await assert.rejects(request("/users"));
+  assert.equal(expired, 1);
+});

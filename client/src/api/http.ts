@@ -21,11 +21,15 @@ export class ApiError extends Error {
   }
 }
 
-export function createRequest(base: string, send: typeof fetch = fetch) {
+export function createRequest(base: string, send: typeof fetch = fetch, onUnauthorized?: () => void) {
   return async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const headers = new Headers(options.headers);
     if (typeof options.body === "string") headers.set("Content-Type", "application/json");
-    const response = await send(base + path, { ...options, headers });
+    if (!["GET", "HEAD"].includes((options.method ?? "GET").toUpperCase())) {
+      headers.set("X-Adoru-Request", "1");
+    }
+    const response = await send(base + path, { ...options, credentials: "include", headers });
+    if (response.status === 401 && path !== "/auth/login") onUnauthorized?.();
     if (response.status === 204) return undefined as T;
     const body = await response.json().catch(() => null);
     if (!response.ok) {

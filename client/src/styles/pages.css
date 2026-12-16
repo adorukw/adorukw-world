@@ -80,7 +80,7 @@ form label { color: #39526b }
 .filters > div + div { border-top: 2px dashed #cee7ef; padding-top: 12px }
 .filters .pixel-input { font-size: 16px }
 .world[data-page="Notes"],.world[data-page="Post"] { background: #e7f7ef }
-.world[data-page="Admin"],.world[data-page="Search"],.world[data-page="Project"] {
+.world[data-page="Login"],.world[data-page="Admin"],.world[data-page="Search"],.world[data-page="Project"] {
     background: #ffef63 url("../assets/firered/yellow.png") 0 0/20px 20px;
 }
 .world[data-page="Archive"] { background: #f7ce73 }
@@ -128,3 +128,15 @@ form label { color: #39526b }
 }
 .badge-switch:checked { background: #29946b }
 .badge-switch:checked::before { transform: translateX(16px) }
+
+.account-form {
+    --window: url("../assets/firered/frame-blue.png");
+    display: grid;
+    gap: 14px;
+    padding: clamp(8px, 3vw, 24px);
+    grid-template-columns: minmax(0, 1fr);
+}
+.account-form label { display: grid; gap: 4px; font-size: 18px }
+.account-form :is(input:not([type=checkbox]), select) { width: 100%; padding: 6px 10px; min-height: 44px }
+.account-form [role=alert] { color: #9c3129 }
+.account-form small { font-size: 16px }

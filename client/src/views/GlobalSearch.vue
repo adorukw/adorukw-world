@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import SearchInput from "@/components/ui/SearchInput.vue";
 import SearchResultCard from "@/components/ui/SearchResultCard.vue";
+import { useAuthStore } from "@/store/auth";
 import { useSearchStore } from "@/store";
 import type { SearchResultItem } from "@/types";
 
@@ -15,12 +16,13 @@ const store = useSearchStore();
 const keyword = ref("");
 const selectedType = ref<SearchResultItem["type"]>();
 
-const typeOptions = [
+const auth = useAuthStore();
+const typeOptions = computed(() => ([
     { value: undefined, label: "全部" },
     { value: "post", label: "文章" },
     { value: "dex", label: "图鉴" },
     { value: "media", label: "媒体" },
-] as const;
+] as const).filter(item => auth.isAdmin || item.value !== "media"));
 
 function doSearch() {
     const q = keyword.value.trim() || undefined;
@@ -36,7 +38,7 @@ function doSearch() {
 watch(() => route.query, ({ q, type }) => {
     if (route.name !== "Search") return;
     keyword.value = typeof q === "string" ? q.trim() : "";
-    selectedType.value = typeOptions.find(option => option.value === type)?.value;
+    selectedType.value = typeOptions.value.find(option => option.value === type)?.value;
     store.search(keyword.value, selectedType.value);
 }, { immediate: true });
 
@@ -60,7 +62,7 @@ const switchType = (type: SearchResultItem["type"] | undefined) => {
             <div class="max-w-3xl mx-auto px-4 text-center relative z-10">
                 <h1 class="pixel-text text-2xl mb-4">全局搜索</h1>
                 <p class="text-gray-600 mb-6">
-                    搜索文章、图鉴和媒体
+                    {{ auth.isAdmin ? "搜索文章、图鉴和媒体" : "搜索文章和图鉴" }}
                 </p>
 
                 <!-- 搜索输入框 -->

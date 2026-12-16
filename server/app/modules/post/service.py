@@ -52,14 +52,14 @@ async def archives(db):
 
 
 async def read_by_slug(db, slug):
-    identifier = await crud.increment_views(db, Post.slug == slug)
+    identifier = await crud.increment_views(db, (Post.slug == slug) & Post.published)
     if not identifier:
         raise DomainError("文章不存在", 404)
-    return await require(db, Post, id=identifier)
+    return await require(db, Post, id=identifier, published=True)
 
 
 async def recommendations(db, slug):
-    identifier = await db.scalar(select(Post.id).where(Post.slug == slug))
+    identifier = await db.scalar(select(Post.id).where(Post.slug == slug, Post.published))
     if not identifier:
         raise DomainError("文章不存在", 404)
     return await crud.get_related_posts(db, identifier)

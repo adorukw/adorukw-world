@@ -4,40 +4,28 @@ from fastapi import APIRouter, Query
 
 from app.common.contracts import Page
 from app.common.deps import Database
-from app.common.errors import DomainError
 from app.common.repository import remove, require
 from app.modules import Post
+from app.modules.auth.deps import Viewer, require_admin
 
 from . import crud, service
 from .schema import ArchiveItem, PostCreate, PostQuery, PostResponse, PostStats, PostUpdate
 
 router = APIRouter(prefix="/posts", tags=["文章"])
-legacy = APIRouter(prefix="/posts", tags=["旧版文章统计"])
 
 
 @router.get("", response_model=Page[PostResponse])
-async def list_posts(db: Database, query: Annotated[PostQuery, Query()]):
+async def list_posts(db: Database, viewer: Viewer, query: Annotated[PostQuery, Query()]):
+    if not viewer or viewer.role != "admin":
+        if query.published is False:
+            require_admin(viewer)
+        query.published = True
     return await crud.get_posts(db, query)
 
 
 @router.get("/stats", response_model=PostStats)
 async def statistics(db: Database):
     return await crud.stats(db)
-
-
-@legacy.get("/total-posts-count", response_model=int)
-async def total_posts(db: Database):
-    return (await crud.stats(db)).posts
-
-
-@legacy.get("/total-words", response_model=int)
-async def total_words(db: Database):
-    return (await crud.stats(db)).words
-
-
-@legacy.get("/total-views", response_model=int)
-async def total_views(db: Database):
-    return (await crud.stats(db)).views
 
 
 @router.get("/archives", response_model=list[ArchiveItem])
@@ -73,9 +61,3 @@ async def update_post(item_id: str, data: PostUpdate, db: Database):
 @router.delete("/{item_id}", status_code=204)
 async def delete_post(item_id: str, db: Database):
     await remove(db, await require(db, Post, id=item_id))
-
-
-@legacy.post("/increment-views/{item_id}", status_code=204)
-async def increment_views(item_id: str, db: Database):
-    if not await crud.increment_views(db, Post.id == item_id):
-        raise DomainError("文章不存在", 404)
