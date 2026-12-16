@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import { ref, computed, onMounted } from "vue";
 import Layout from "@/components/layout/Layout.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
@@ -296,11 +297,7 @@ function reloadPage() {
                             <span class="t"
                                 >{{ timeAgo(repo.pushed_at) }}</span
                             >
-                            <span
-                                v-if="repo.archived"
-                                class="px-2 py-0.5 border border-black/30 bg-gray-100 text-xs t"
-                                >已归档</span
-                            >
+                            <PixelBadge v-if="repo.archived" kind="status" status="archived" name="已归档" />
                         </div>
 
                         <!-- Topics -->
@@ -308,13 +305,7 @@ function reloadPage() {
                             v-if="repo.topics && repo.topics.length"
                             class="flex flex-wrap gap-1.5 mt-3"
                         >
-                            <span
-                                v-for="topic in repo.topics.slice(0, 4)"
-                                :key="topic"
-                                class="tag"
-                            >
-                                {{ topic }}
-                            </span>
+                            <PixelBadge v-for="topic in repo.topics.slice(0, 4)" :key="topic" :name="topic" />
                             <span
                                 v-if="repo.topics.length > 4"
                                 class="px-2 py-0.5 text-[10px] leading-none t"

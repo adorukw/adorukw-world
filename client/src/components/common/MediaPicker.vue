@@ -75,17 +75,17 @@ async function handleUpload(event: Event) {
             <button
                 type="button"
                 @click="emit('update:modelValue', '')"
-                class="absolute top-1 right-1 bg-red-500 text-white px-2 py-1 text-xs pixel-text"
+                class="absolute top-1 right-1 pixel-btn-small pixel-btn-red"
             >
-                ✕ 移除
+                移除
             </button>
         </div>
         <button
             type="button"
             @click="openPicker"
-            class="pixel-btn bg-sky text-sm"
+            class="pixel-btn pixel-btn-blue gap-1"
         >
-            🖼️ {{ modelValue ? "更换封面" : "选择封面" }}
+            <i class="sprite folder" aria-hidden="true"></i>{{ modelValue ? "更换封面" : "选择封面" }}
         </button>
     </div>
 
@@ -101,15 +101,15 @@ async function handleUpload(event: Event) {
             >
                 <!-- 头部 -->
                 <div
-                    class="p-4 border-b-4 border-black flex items-center justify-between"
+                    class="p-4 border-b-4 border-black flex flex-wrap gap-2 items-center justify-between"
                 >
-                    <h2 class="pixel-text text-lg">🖼️ 选择封面图片</h2>
+                    <h2 class="pixel-text text-lg">选择封面图片</h2>
                     <div class="flex items-center gap-3">
                         <!-- 上传新图片 -->
                         <label
-                            class="pixel-btn bg-green-400 text-sm cursor-pointer"
+                            class="pixel-btn pixel-btn-green text-sm cursor-pointer"
                         >
-                            📤 上传新图片
+                            上传新图片
                             <input
                                 type="file"
                                 accept=".jpg,.jpeg,.png,.gif,.webp"
@@ -119,7 +119,7 @@ async function handleUpload(event: Event) {
                             />
                         </label>
                         <span v-if="uploading" class="text-sm text-blue-600"
-                            >⏳ 上传中...</span
+                            >上传中…</span
                         >
                     </div>
                 </div>
@@ -130,7 +130,7 @@ async function handleUpload(event: Event) {
                         v-if="mediaList.length === 0"
                         class="text-center py-10 text-gray-400 pixel-text"
                     >
-                        媒体库中还没有图片，请先上传 🖼️
+                        媒体库中还没有图片，请先上传
                     </div>
                     <div
                         class="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3"
@@ -166,14 +166,14 @@ async function handleUpload(event: Event) {
                     <button
                         type="button"
                         @click="showPicker = false"
-                        class="pixel-btn bg-gray-300"
+                        class="pixel-btn"
                     >
                         取消
                     </button>
                     <button
                         type="button"
                         @click="confirm"
-                        class="pixel-btn bg-sky"
+                        class="pixel-btn pixel-btn-blue"
                     >
                         确认选择
                     </button>

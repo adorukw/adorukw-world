@@ -64,7 +64,7 @@ const clearFilters = () => {
                         <span class="text-sm">搜索条件：</span>
                         <span
                             v-if="route.query.keyword"
-                            class="tag bg-sky text-white"
+                            class="tag tag-label"
                         >
                             关键词: {{ route.query.keyword }}
                             <button
@@ -73,13 +73,13 @@ const clearFilters = () => {
                                         query: { keyword: undefined },
                                     })
                                 "
-                                class="right-20 w-6 h-6 flex items-center justify-center bg-gray-200 hover:bg-gray-300 border-2 border-black"
+                                class="clear"
                                 title="清空"
                             >
-                                ✕
+                                ×
                             </button>
                         </span>
-                        <span v-if="route.query.category">
+                        <span v-if="route.query.category" class="tag tag-category">
                             分类: {{ route.query.category }}
                             <button
                                 @click="
@@ -87,22 +87,22 @@ const clearFilters = () => {
                                         query: { category: undefined },
                                     })
                                 "
-                                class="right-20 w-6 h-6 flex items-center justify-center bg-gray-200 hover:bg-gray-300 border-2 border-black"
+                                class="clear"
                                 title="清空"
                             >
-                                ✕
+                                ×
                             </button>
                         </span>
-                        <span v-if="route.query.tag" class="tag bg-sky-light">
+                        <span v-if="route.query.tag" class="tag tag-label">
                             标签: {{ route.query.tag }}
                             <button
                                 @click="
                                     router.push({ query: { tag: undefined } })
                                 "
-                                class="right-20 w-6 h-6 flex items-center justify-center bg-gray-200 hover:bg-gray-300 border-2 border-black"
+                                class="clear"
                                 title="清空"
                             >
-                                ✕
+                                ×
                             </button>
                         </span>
                         <button
@@ -131,8 +131,8 @@ const clearFilters = () => {
                             <PostCard
                                 :title="post.title"
                                 :cover-image="post.coverImage"
-                                :tags="post.tags.map((t) => t.name)"
-                                :category="post.category.name"
+                                :tags="post.tags"
+                                :category="post.category"
                                 :date="post.createdAt"
                                 :reading-time="post.readingTime"
                                 :views="post.views"
@@ -148,13 +148,13 @@ const clearFilters = () => {
                     <div class="flex justify-center gap-4">
                         <router-link
                             to="/categories"
-                            class="pixel-btn bg-sky text-white hover:bg-sky-dark"
+                            class="pixel-btn pixel-btn-blue"
                         >
                             浏览分类
                         </router-link>
                         <router-link
                             to="/archives"
-                            class="pixel-btn bg-gold hover:bg-gold-dark"
+                            class="pixel-btn pixel-btn-yellow"
                         >
                             浏览归档
                         </router-link>

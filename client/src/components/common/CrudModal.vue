@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, watch, computed } from "vue";
 import type { FormConfig, FormField } from "@/types";
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import MediaPicker from "@/components/common/MediaPicker.vue";
 import {
     postCreateConfig,
@@ -316,14 +317,15 @@ async function handleFileUpload(field: FormField, event: Event) {
                         <label
                             v-for="opt in optionsMap[field.key]"
                             :key="opt.value"
-                            class="flex items-center gap-2 px-3 py-2 border-2 border-black cursor-pointer hover:bg-gray-50"
+                            class="badge-choice"
                         >
                             <input
                                 type="checkbox"
                                 :value="opt.value"
                                 v-model="form[field.key]"
+                                class="sr-only"
                             />
-                            {{ opt.label }}
+                            <PixelBadge :name="opt.label" :color="opt.color" />
                         </label>
                     </div>
 
@@ -335,11 +337,10 @@ async function handleFileUpload(field: FormField, event: Event) {
                         <input
                             type="checkbox"
                             v-model="form[field.key]"
-                            class="w-5 h-5 border-2 border-black"
+                            class="badge-switch" :aria-label="field.label"
                         />
-                        <span class="ml-2 pixel-text text-sm">
-                            {{ form[field.key] ? "True" : "False" }}
-                        </span>
+                        <PixelBadge class="ml-2" kind="status" :status="form[field.key] ? 'published' : 'draft'"
+                            :name="form[field.key] ? '开启' : '关闭'" />
                     </label>
 
                     <div v-else-if="field.type === 'file'" class="space-y-2">
@@ -388,14 +389,14 @@ async function handleFileUpload(field: FormField, event: Event) {
                     <button
                         type="button"
                         @click="emit('close')"
-                        class="pixel-btn bg-gray-300"
+                        class="pixel-btn"
                     >
                         取消
                     </button>
                     <button
                         type="submit"
                         :disabled="loading"
-                        class="pixel-btn bg-sky"
+                        class="pixel-btn pixel-btn-blue"
                     >
                         {{ loading ? "保存中..." : "保存" }}
                     </button>

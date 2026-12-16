@@ -227,7 +227,7 @@ const monthNames = [
                                 "
                             >
                                 <PixelBadge
-                                    :name="cat.name"
+                                    kind="category" :name="cat.name"
                                     :color="cat.color"
                                     :active="selectedCategory === cat.slug"
                                 ></PixelBadge>
@@ -429,16 +429,8 @@ const monthNames = [
                                             {{ post.title }}
                                         </h4>
                                         <div class="flex flex-wrap gap-2 mt-2">
-                                            <span
-                                                v-for="tag in post.tags.slice(
-                                                    0,
-                                                    3,
-                                                )"
-                                                :key="tag.id"
-                                                class="px-2 py-0.5 bg-sky-light/50 rounded"
-                                            >
-                                                #{{ tag.name }}
-                                            </span>
+                                            <PixelBadge v-for="tag in post.tags.slice(0, 3)" :key="tag.id"
+                                                :name="tag.name" :color="tag.color" />
                                         </div>
                                     </div>
                                     <div class="text-right">

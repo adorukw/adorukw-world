@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { usePostStore } from "@/store";
 import CrudModal from "@/components/common/CrudModal.vue";
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 import type { PostResponse } from "@/types";
 import { useInfiniteList } from "@/composables";
@@ -91,42 +92,30 @@ async function handleDelete(item: any) {
                             {{ item.title }}
                         </td>
                         <td class="p-4">
-                            <span
-                                class="px-2 py-1 border-2 border-black text-xs"
-                            >
-                                {{ item.category.name }}
-                            </span>
+                            <PixelBadge kind="category" :name="item.category?.name ?? '未分类'" :color="item.category?.color" />
                         </td>
                         <td class="p-4">
-                            <div class="flex flex-wrap gap-1">
-                                <span
-                                    v-for="tag in item.tags"
-                                    :key="tag.id"
-                                    class="px-2 py-0.5 bg-gold-light border border-black text-xs"
-                                >
-                                    {{ tag.name }}
-                                </span>
+                            <div class="tags">
+                                <PixelBadge v-for="tag in item.tags" :key="tag.id"
+                                    :name="tag.name" :color="tag.color" />
                             </div>
                         </td>
                         <td class="p-4">{{ item.createdAt }}</td>
                         <td class="p-4">
-                            <span
-                                :class="`px-2 py-1 border-2 border-black  text-xs pixel-text`"
-                            >
-                                {{ item.published ? "已发布" : "未发布" }}
-                            </span>
+                            <PixelBadge kind="status" :status="item.published ? 'published' : 'draft'"
+                                :name="item.published ? '已发布' : '未发布'" />
                         </td>
                         <td class="p-4">
                             <div class="flex gap-2">
                                 <button
                                     @click="openEditModal(item)"
-                                    class="pixel-btn-small bg-blue-500 text-white"
+                                    class="pixel-btn-small pixel-btn-blue"
                                 >
                                     编辑
                                 </button>
                                 <button
                                     @click="handleDelete(item)"
-                                    class="pixel-btn-small bg-red-500 text-white"
+                                    class="pixel-btn-small pixel-btn-red"
                                 >
                                     删除
                                 </button>

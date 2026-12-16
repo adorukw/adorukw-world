@@ -9,25 +9,25 @@
     --pale: #ffe7ce;
     --ball-index: 0;
 }
-.dex-page [data-category="anime"], .dex-page[data-category="anime"] {
+.dex-page [data-category="anime"], :is(.dex-page,.tag-category)[data-category="anime"] {
     --tone: #ef6373; --deep: #b53152; --pale: #ffdee7; --ball-index: 0;
 }
-.dex-page [data-category="movie"], .dex-page[data-category="movie"] {
+.dex-page [data-category="movie"], :is(.dex-page,.tag-category)[data-category="movie"] {
     --tone: #9473de; --deep: #6339a5; --pale: #e7deff; --ball-index: 3;
 }
-.dex-page [data-category="tv"], .dex-page[data-category="tv"] {
+.dex-page [data-category="tv"], :is(.dex-page,.tag-category)[data-category="tv"] {
     --tone: #528cde; --deep: #315aad; --pale: #d6efff; --ball-index: 1;
 }
-.dex-page [data-category="game"], .dex-page[data-category="game"] {
+.dex-page [data-category="game"], :is(.dex-page,.tag-category)[data-category="game"] {
     --tone: #f79c31; --deep: #a54a19; --pale: #ffedbd; --ball-index: 2;
 }
-.dex-page [data-category="book"], .dex-page[data-category="book"] {
+.dex-page [data-category="book"], :is(.dex-page,.tag-category)[data-category="book"] {
     --tone: #73b54a; --deep: #397339; --pale: #def7ce; --ball-index: 4;
 }
-.dex-page [data-category="music"], .dex-page[data-category="music"] {
+.dex-page [data-category="music"], :is(.dex-page,.tag-category)[data-category="music"] {
     --tone: #31bdad; --deep: #08736b; --pale: #c6f7ef; --ball-index: 9;
 }
-.dex-page [data-category="other"], .dex-page[data-category="other"] {
+.dex-page [data-category="other"], :is(.dex-page,.tag-category)[data-category="other"] {
     --tone: #8c9cb5; --deep: #526384; --pale: #e7eff7; --ball-index: 11;
 }
 
@@ -97,7 +97,7 @@
 .dex-type[aria-pressed=true] span { background: var(--deep); color: white; border-color: var(--deep) }
 .dex-type[aria-pressed=true] span::before { content: ""; display: inline-block; border: 6px solid transparent; border-left: 8px solid #ffff73 }
 .dex-tools { margin: 0 0 24px; gap: 12px }
-.dex-tools .key { font-size: 16px; gap: 6px }
+.dex-tools .key { font-size: 16px; gap: 6px; padding: 10px 12px 12px; white-space: nowrap }
 .dex-modes i { width: 16px; height: 16px }
 .dex-list-icon { background: repeating-linear-gradient(currentColor 0 4px, transparent 4px 6px) }
 .dex-grid-icon { background: linear-gradient(currentColor 0 0) top left / 6px 6px space }

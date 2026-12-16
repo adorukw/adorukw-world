@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import type { SearchResultItem } from "@/types";
 import { computed } from "vue";
 import { dexCategories } from "@/constants";
@@ -62,17 +63,10 @@ const typeLabel = computed(() => {
                 <div class="flex-1 min-w-0">
                     <!-- 类型徽章 + 分类 -->
                     <div class="flex flex-wrap items-center gap-2 mb-2">
-                        <span
-                            class="tag"
-                        >
-                            {{ typeLabel }}
-                        </span>
-                        <span
-                            v-if="categoryName"
-                            class="text-xs px-2 py-0.5 bg-gray-100 border-2 border-black"
-                        >
-                            {{ categoryName }}
-                        </span>
+                        <PixelBadge kind="category" :name="typeLabel" />
+                        <PixelBadge v-if="categoryName" kind="category" :name="categoryName"
+                            :data-category="item.type === 'dex' ? item.entityData?.category : undefined"
+                            :color="item.entityData?.category?.color" />
                     </div>
 
                     <!-- 标题 -->
@@ -104,13 +98,8 @@ const typeLabel = computed(() => {
 
                     <!-- 标签行 -->
                     <div v-if="tags.length > 0" class="flex flex-wrap gap-1">
-                        <span
-                            v-for="t in tags.slice(0, 4)"
-                            :key="t.id || t.name"
-                            class="text-xs px-1.5 py-0.5 bg-gray-50 border border-gray-300"
-                        >
-                            #{{ t.name }}
-                        </span>
+                        <PixelBadge v-for="t in tags.slice(0, 4)" :key="t.id || t.name"
+                            :name="t.name" :color="t.color" />
                         <span
                             v-if="tags.length > 4"
                             class="text-xs text-gray-500"

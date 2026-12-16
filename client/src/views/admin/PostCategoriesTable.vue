@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { usePostCategoryStore } from "@/store";
 import CrudModal from "@/components/common/CrudModal.vue";
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 import type { PostCategoryResponse } from "@/types";
 
@@ -73,27 +74,25 @@ async function handleDelete(item: any) {
                         :key="item.id"
                         class="border-b-2 border-gray-200 hover:bg-gray-50"
                     >
-                        <td class="p-4 font-medium">{{ item.name }}</td>
+                        <td class="p-4">
+                            <PixelBadge kind="category" :name="item.name" :color="item.color" />
+                        </td>
                         <td class="p-4 text-gray-600">{{ item.slug }}</td>
                         <td class="p-4">{{ item.icon }}</td>
                         <td class="p-4">
-                            <span
-                                class="px-2 py-1 bg-grass-light border-2 border-black text-xs"
-                            >
-                                {{ item.count }} 篇
-                            </span>
+                            <span class="tag-count">{{ item.count }} 篇</span>
                         </td>
                         <td class="p-4">
                             <div class="flex gap-2">
                                 <button
                                     @click="openEditModal(item)"
-                                    class="pixel-btn-small bg-blue-500 text-white"
+                                    class="pixel-btn-small pixel-btn-blue"
                                 >
                                     编辑
                                 </button>
                                 <button
                                     @click="handleDelete(item)"
-                                    class="pixel-btn-small bg-red-500 text-white"
+                                    class="pixel-btn-small pixel-btn-red"
                                 >
                                     删除
                                 </button>

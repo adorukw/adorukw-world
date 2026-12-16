@@ -121,28 +121,47 @@ button:disabled { opacity: .55; cursor: not-allowed }
     top: 50%;
     transform: translateY(-50%);
 }
-.switches button:hover, a.tag:hover { color: var(--bar) }
+.switches button:hover { color: var(--bar) }
 .ribbon { padding: 4px 12px; color: var(--text); text-shadow: var(--letter); font-size: 24px }
+/* 小按钮用连续的实线轮廓。悬浮和选中时只替换色板，尺寸保持不变。 */
 .pixel-btn, .pixel-btn-small, .retry-btn, .key {
+    --key-rim: #4a526b;
+    --key-edge: #a5adbd;
+    --key-face: #f7f7ef;
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    line-height: 1.25;
-    color: var(--ink);
-    border: 8px solid transparent;
-    border-image: var(--window) 8 fill;
-    padding: 4px 12px;
-    font-size: 18px;
-    image-rendering: pixelated;
-    text-shadow: 1px 1px var(--shadow);
+    vertical-align: middle;
+    font: 18px/22px var(--pixel);
+    color: #293952;
+    text-shadow: 1px 1px #fff;
+    border: 2px solid var(--key-rim);
+    border-radius: 6px;
+    background: var(--key-face);
+    padding: 9px 16px 11px;
+    box-shadow: inset 0 2px white, inset 0 -4px var(--key-edge), inset 0 0 0 2px var(--key-edge);
+    max-width: 100%;
+    image-rendering: auto;
 }
-.pixel-btn-red, .pixel-btn-small.bg-red-500 { --window: url("../assets/firered/frame-red.png") }
-.pixel-btn-green, .pixel-btn-small.bg-blue-500, .pixel-btn.bg-sky { --window: url("../assets/firered/frame-blue.png") }
-.pixel-btn-sm,.pixel-btn-small { padding: 2px 6px; font-size: 16px }
-.pixel-btn-lg { font-size: 24px }
-.key { padding: 6px }
-:is(.pixel-btn,.key,.retry-btn,.pixel-btn-small):not(:disabled):hover, .key[aria-pressed=true] { --window: url("../assets/firered/frame-gold.png") }
-:is(.pixel-btn,.key,.retry-btn,.pixel-btn-small):not(:disabled):active { transform: translateY(2px) }
+.pixel-btn-blue { --key-edge: #84b5de; --key-face: #e7f7ff; color: #204a84 }
+.pixel-btn-green { --key-edge: #84c6a5; --key-face: #e7f7e7; color: #185a52 }
+.pixel-btn-red { --key-edge: #ef9c8c; --key-face: #ffefde; color: #9c3129 }
+.pixel-btn-yellow { --key-edge: #e7bd63; --key-face: #fff7d6 }
+.pixel-btn-sm, .pixel-btn-small { padding: 5px 11px 7px; font-size: 16px; line-height: 20px }
+.pixel-btn-lg { font-size: 24px; line-height: 30px }
+.key { padding: 11px 12px 13px }
+:is(.pixel-btn,.key,.retry-btn,.pixel-btn-small):not(:disabled):is(:hover,:focus-visible),
+.key[aria-pressed=true] {
+    --key-rim: #84521d;
+    --key-edge: #efa539;
+    --key-face: #fff7ad;
+    color: #593910;
+}
+:is(.pixel-btn,.key,.retry-btn,.pixel-btn-small):focus-visible { outline: 2px solid var(--bar); outline-offset: 2px }
+:is(.pixel-btn,.key,.retry-btn,.pixel-btn-small):not(:disabled):active {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px var(--key-edge), inset 0 -2px white, inset 0 0 0 2px var(--key-edge);
+}
 .pixel-input, .pixel-dropdown, form :is(input:not([type=checkbox]), textarea, select) {
     min-width: 0;
     color: var(--ink);
@@ -159,19 +178,89 @@ button:disabled { opacity: .55; cursor: not-allowed }
 .query { position: relative; gap: 8px }
 .query input { flex: 1; width: 100%; padding: 8px 32px 8px 12px; font-size: 18px }
 .query .clear { position: absolute; right: 110px; font-size: 24px }
-.query .pixel-btn { width: 100px; padding: 2px; --size: 24px }
+.query .pixel-btn { width: 100px; padding: 8px 2px 10px; --size: 24px }
 .tags,.meta { gap: 8px; font-size: 16px; color: var(--text) }
+/* 参考火红的属性牌和状态栏。自定义颜色用于色带，正文单独保持对比度。 */
 .tag {
-    display: inline-block;
-    background: #f8f0d8;
-    border: 2px solid #c6b58c;
-    color: #594529;
-    padding: 0 6px;
-    font-size: 16px;
+    --marker: #c69431;
+    --shade: color-mix(in srgb, var(--marker) 45%, #182139);
+    --tint: color-mix(in srgb, var(--marker) 17%, white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    max-width: 100%;
+    gap: 6px;
+    padding: 3px 8px 5px;
+    min-height: 28px;
+    font: 16px/1.25 var(--pixel);
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--marker) 30%, #182139);
+    background: var(--tint);
     text-shadow: 1px 1px white;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--marker) 60%, #526373),
+                inset 0 3px #ffffffc9, inset 0 -3px #29395226;
 }
-.filters [aria-pressed=true] .tag, .tag.active { color: white; background: var(--bar); text-shadow: var(--light-letter); border-color: #394a7b }
-.filters [aria-pressed=false]:hover .tag { background: var(--bag) }
+.tag-category {
+    --marker: var(--tone, #4284ce);
+    min-width: 4em;
+    color: white;
+    padding-inline: 10px;
+    background: color-mix(in srgb, var(--marker) 64%, #182139);
+    background-color: oklch(from var(--marker) min(l, .51) c h);
+    text-shadow: 1px 2px #182139;
+    box-shadow: inset 0 0 0 1px var(--shade), inset 0 4px #ffffff54, inset 0 -4px var(--shade);
+}
+.tag-label::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex: none;
+    background: linear-gradient(135deg, #ffffffad 32%, transparent 32% 66%, #18213942 66%), var(--marker);
+    box-shadow: inset 0 0 0 2px var(--shade);
+    clip-path: polygon(2px 0, 10px 0, 10px 2px, 100% 2px, 100% 10px, 10px 10px,
+        10px 100%, 2px 100%, 2px 10px, 0 10px, 0 2px, 2px 2px);
+}
+.tag-status { --marker: #528cde; --ball-index: 1; --ball-size: 16px; white-space: nowrap }
+.tag-status:is([data-status="completed"], [data-status="published"]) { --marker: #42ad73; --ball-index: 4 }
+.tag-status:is([data-status="draft"], [data-status="archived"]) { --marker: #8c94a5; --ball-index: 11 }
+.tag-status[data-status="planned"] { --marker: #efad31; --ball-index: 2 }
+.tag-status[data-status="dropped"] { --marker: #e76352; --ball-index: 0 }
+.tag-count {
+    background: #394a63;
+    color: white;
+    font-size: 14px;
+    text-shadow: 1px 1px #182139;
+    line-height: 18px;
+    padding: 0 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+:is(a,button,label):is(:hover,:focus-visible) > .tag, .badge-choice:focus-within .tag {
+    outline: 2px solid #bd7318;
+    outline-offset: 1px;
+}
+.tag.active, .badge-choice input:checked + .tag {
+    color: #fff;
+    background: #315a9c;
+    text-shadow: 1px 2px #182139;
+    box-shadow: inset 0 0 0 2px #39425a, inset 0 4px #73ade7, inset 0 -4px #294273;
+}
+.filters .tag-category { position: relative; padding-inline: 18px }
+.filters .tag-category.active::before { position: absolute; left: 5px }
+.tag.active::before, .badge-choice input:checked + .tag::before {
+    content: "";
+    width: 12px;
+    height: 15px;
+    clip-path: none;
+    flex: none;
+    background: var(--cursor) center / contain no-repeat;
+    image-rendering: pixelated;
+    filter: brightness(0) invert(1);
+    box-shadow: none;
+    border: none;
+}
 @media(max-width:640px){
     :root { --gap: 16px; --unit: 1px; --letter: 1px 1px var(--shadow); --light-letter: 1px 1px #394a7b }
     body { font-size: 18px }

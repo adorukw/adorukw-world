@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
+import { dexCategories, dexStatuses } from "@/constants";
 import { useDexStore } from "@/store";
 import CrudModal from "@/components/common/CrudModal.vue";
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 import type { DexResponse } from "@/types";
 import { useInfiniteList } from "@/composables";
@@ -75,7 +77,7 @@ async function handleDelete(item: any) {
                         <th class="p-4 text-left pixel-text">标题</th>
                         <th class="p-4 text-left pixel-text">类别</th>
                         <th class="p-4 text-left pixel-text">状态</th>
-                        <th class="p-4 text-left pixel-text">评分</th>
+                        <th class="p-4 text-left pixel-text">题材</th>
                         <th class="p-4 text-left pixel-text text-sm">操作</th>
                     </tr>
                 </thead>
@@ -87,41 +89,30 @@ async function handleDelete(item: any) {
                     >
                         <td class="p-4 font-medium">{{ item.title }}</td>
                         <td class="p-4">
-                            <span
-                                class="px-2 py-1 bg-purple-200 border-2 border-black text-xs"
-                            >
-                                {{ item.category }}
-                            </span>
+                            <PixelBadge kind="category" :data-category="item.category"
+                                :name="dexCategories.find(c => c.id === item.category)?.name ?? item.category" />
                         </td>
                         <td class="p-4">
-                            <span
-                                :class="`px-2 py-1 border-2 border-black  text-xs pixel-text`"
-                            >
-                                {{ item.status }}
-                            </span>
+                            <PixelBadge kind="status" :status="item.status"
+                                :name="dexStatuses.find(s => s.id === item.status)?.name ?? item.status" />
                         </td>
                         <td class="p-4">
-                            <div class="flex flex-wrap gap-1">
-                                <span
-                                    v-for="genre in item.genres"
-                                    :key="genre.id"
-                                    class="px-2 py-0.5 bg-gold-light border border-black text-xs"
-                                >
-                                    {{ genre.name }}
-                                </span>
+                            <div class="tags">
+                                <PixelBadge v-for="genre in item.genres" :key="genre.id"
+                                    :name="genre.name" :color="genre.color" />
                             </div>
                         </td>
                         <td class="p-4">
                             <div class="flex gap-2">
                                 <button
                                     @click="openEditModal(item)"
-                                    class="pixel-btn-small bg-blue-500 text-white"
+                                    class="pixel-btn-small pixel-btn-blue"
                                 >
                                     编辑
                                 </button>
                                 <button
                                     @click="handleDelete(item)"
-                                    class="pixel-btn-small bg-red-500 text-white"
+                                    class="pixel-btn-small pixel-btn-red"
                                 >
                                     删除
                                 </button>

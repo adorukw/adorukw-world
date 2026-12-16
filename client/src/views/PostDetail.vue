@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { marked } from "marked";
@@ -232,15 +233,8 @@ watch(
                                     <div
                                         class="flex flex-wrap gap-2 mb-8 border-b-2 border-gray-100 pb-6"
                                     >
-                                        <span
-                                            v-for="tag in post.tags.map(
-                                                (tag) => tag.name,
-                                            )"
-                                            :key="tag"
-                                            class="tag"
-                                        >
-                                            #{{ tag }}
-                                        </span>
+                                        <PixelBadge v-for="tag in post.tags" :key="tag.id"
+                                            :name="tag.name" :color="tag.color" />
                                     </div>
 
                                     <div
@@ -356,9 +350,9 @@ watch(
                     </p>
                     <router-link
                         to="/"
-                        class="pixel-btn bg-sky text-white border-4 border-black px-6 py-2 hover:bg-sky-600 transition-all"
+                        class="pixel-btn pixel-btn-blue"
                     >
-                        <PixelButton> 返回首页 </PixelButton>
+                        返回首页
                     </router-link>
                 </div>
             </div>

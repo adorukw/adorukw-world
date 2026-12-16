@@ -12,7 +12,7 @@ export interface FormField {
     | "mediaPicker";
   required?: boolean;
   rows?: number;
-  optionsGetter?: () => Promise<{ label: string; value: any }[]>;
+  optionsGetter?: () => Promise<{ label: string; value: any; color?: string }[]>;
   placeholder?: string;
   uploadApi?: (file: File) => Promise<any>;
   accept?: string;

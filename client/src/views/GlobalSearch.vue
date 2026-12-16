@@ -143,7 +143,7 @@ watch(
                         <button
                             @click="store.loadMore()"
                             :disabled="store.loading"
-                            class="pixel-btn px-6 py-2 bg-gray-800 text-white border-2 border-black"
+                            class="pixel-btn"
                         >
                             {{ store.loading ? "加载中…" : "加载更多" }}
                         </button>

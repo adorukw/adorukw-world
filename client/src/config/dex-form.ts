@@ -116,7 +116,8 @@ export const dexCreateConfig: FormConfig<DexCreate> = {
                 await store.getDexGenres?.()
                 return store.dexGenres.map(g => ({
                     label: g.name,
-                    value: g.id
+                    value: g.id,
+                    color: g.color
                 }))
             },
         }
@@ -238,7 +239,8 @@ export const dexUpdateConfig: FormConfig<DexUpdate> = {
                 await store.getDexGenres?.()
                 return store.dexGenres.map(g => ({
                     label: g.name,
-                    value: g.id
+                    value: g.id,
+                    color: g.color
                 }))
             },
         }

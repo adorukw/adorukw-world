@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { useDexGenreStore } from "@/store";
 import CrudModal from "@/components/common/CrudModal.vue";
+import PixelBadge from "@/components/ui/PixelBadge.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 import type { DexGenreResponse } from "@/types";
 
@@ -75,11 +76,13 @@ async function handleDelete(item: any) {
                         :key="item.id"
                         class="border-b-2 border-gray-200 hover:bg-gray-50"
                     >
-                        <td class="p-4 font-medium">{{ item.name }}</td>
+                        <td class="p-4">
+                            <PixelBadge :name="item.name" :color="item.color" />
+                        </td>
                         <td class="p-4">
                             <div class="flex items-center gap-2">
                                 <div
-                                    class="w-6 h-6 border-2 border-black"
+                                    class="badge-swatch"
                                     :style="{ backgroundColor: item.color }"
                                 ></div>
                                 <span class="font-mono">{{ item.color }}</span>
@@ -89,13 +92,13 @@ async function handleDelete(item: any) {
                             <div class="flex gap-2">
                                 <button
                                     @click="openEditModal(item)"
-                                    class="pixel-btn-small bg-blue-500 text-white"
+                                    class="pixel-btn-small pixel-btn-blue"
                                 >
                                     编辑
                                 </button>
                                 <button
                                     @click="handleDelete(item)"
-                                    class="pixel-btn-small bg-red-500 text-white"
+                                    class="pixel-btn-small pixel-btn-red"
                                 >
                                     删除
                                 </button>

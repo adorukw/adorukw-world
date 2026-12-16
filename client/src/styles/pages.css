@@ -95,3 +95,36 @@ form label { color: #39526b }
 @media(max-width:640px) {
     .reading-head .meta { gap: 6px }
 }
+
+/* 管理表格内的徽标可换行，状态和操作保持为完整的一组。 */
+.world[data-page="Admin"] :is(th, .pixel-btn-small) { white-space: nowrap }
+.world[data-page="Admin"] td > .tag { min-width: max-content }
+.world[data-page="Admin"] td .tags { gap: 5px }
+.badge-link, .badge-choice { display: inline-flex; max-width: 100%; cursor: pointer }
+.badge-swatch {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #52637b;
+    border-radius: 4px;
+    box-shadow: inset 2px 2px #ffffff99, inset -2px -2px #29395240;
+}
+.badge-switch {
+    appearance: none;
+    width: 36px;
+    height: 20px;
+    border: 2px solid #4a526b;
+    border-radius: 4px;
+    background: #a5adbd;
+    cursor: pointer;
+}
+.badge-switch::before {
+    content: "";
+    display: block;
+    margin: 2px;
+    width: 12px;
+    height: 12px;
+    background: white;
+    box-shadow: inset 0 -3px #d6d6ce;
+}
+.badge-switch:checked { background: #29946b }
+.badge-switch:checked::before { transform: translateX(16px) }

@@ -76,7 +76,8 @@ export const postCreateConfig: FormConfig<PostCreate> = {
                 await store.getPostTags?.()
                 return store.postTags.map(t => ({
                     label: t.name,
-                    value: t.id
+                    value: t.id,
+                    color: t.color
                 }))
             }
         }
@@ -159,7 +160,8 @@ export const postUpdateConfig: FormConfig<PostUpdate> = {
                 await store.getPostTags?.()
                 return store.postTags.map(t => ({
                     label: t.name,
-                    value: t.id
+                    value: t.id,
+                    color: t.color
                 }))
             }
         }

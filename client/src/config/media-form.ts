@@ -39,7 +39,8 @@ export const mediaCreateConfig: FormConfig<MediaCreate> = {
                 await store.getMediaTags?.()
                 return store.mediaTags.map(t => ({
                     label: t.name,
-                    value: t.id
+                    value: t.id,
+                    color: t.color
                 }))
             }
         }
@@ -92,7 +93,8 @@ export const mediaUpdateConfig: FormConfig<MediaUpdate> = {
                 await store.getMediaTags?.()
                 return store.mediaTags.map(t => ({
                     label: t.name,
-                    value: t.id
+                    value: t.id,
+                    color: t.color
                 }))
             }
         }
