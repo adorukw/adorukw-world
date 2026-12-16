@@ -1,9 +1,0 @@
-fastapi
-uvicorn[standard]
-sqlalchemy[asyncio]
-aiosqlite
-pydantic
-python-multipart
-pillow
-mutagen
-alembic

@@ -1,80 +1,58 @@
 from typing import Annotated
 
-from app.core.database import get_db
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, Query
 
-from . import crud
-from .schema import DexArchiveResponse, DexCreate, DexResponse, DexStats, DexUpdate
+from app.common.contracts import Page
+from app.common.deps import Database
+from app.common.repository import remove, require
+from app.modules import Dex
 
-router = APIRouter(prefix="/dexs", tags=["dex"])
+from . import crud, service
+from .schema import DexArchiveResponse, DexCreate, DexQuery, DexResponse, DexStats, DexUpdate
 
-
-@router.get("", response_model=list[DexResponse])
-async def list_dex(
-    db: Annotated[AsyncSession, Depends(get_db)],
-    category: str | None = None,
-    status: str | None = None,
-    skip: int = 0,
-    limit: int = 20,
-):
-    return await crud.get_dex(db, category, status, skip, limit)
+router = APIRouter(prefix="/dex", tags=["图鉴"])
 
 
-@router.get("/archives", response_model=list[DexArchiveResponse])
-async def list_archives(db: Annotated[AsyncSession, Depends(get_db)]):
-    return await crud.get_archive_dex(db)
+@router.get("", response_model=Page[DexResponse])
+async def list_dex(db: Database, query: Annotated[DexQuery, Query()]):
+    return await crud.get_dex(db, query)
 
 
 @router.get("/stats", response_model=DexStats)
-async def get_dex_stats(db: Annotated[AsyncSession, Depends(get_db)]):
-    return await crud.get_dex_stats(db)
+async def statistics(db: Database):
+    return await service.stats(db)
+
+
+@router.get("/archives", response_model=list[DexArchiveResponse])
+async def list_archives(db: Database):
+    return await crud.get_archive_dex(db)
 
 
 @router.get("/slug/{slug}", response_model=DexResponse)
-async def get_dex_by_slug(slug: str, db: Annotated[AsyncSession, Depends(get_db)]):
-    entry = await crud.get_dex_by_slug(db, slug)
-    if not entry:
-        raise HTTPException(status_code=404, detail="图鉴未找到")
-    return entry
+async def get_dex_by_slug(slug: str, db: Database):
+    return await require(db, Dex, slug=slug)
 
 
 @router.get("/slug/{slug}/related", response_model=list[DexResponse])
-async def get_related_dex(slug: str, db: Annotated[AsyncSession, Depends(get_db)]):
-    dex = await crud.get_dex_by_slug(db, slug)
-    if not dex:
-        raise HTTPException(status_code=404, detail="图鉴未找到")
-    related_dexs = await crud.get_related_dexs(db, dex, limit=3)
-    return related_dexs
+async def get_related_dex(slug: str, db: Database):
+    return await service.recommendations(db, slug)
 
 
-@router.get("/{entry_id}", response_model=DexResponse)
-async def get_dex_by_id(entry_id: str, db: Annotated[AsyncSession, Depends(get_db)]):
-    entry = await crud.get_dex_by_id(db, entry_id)
-    if not entry:
-        raise HTTPException(status_code=404, detail="图鉴未找到")
-    return entry
+@router.get("/{item_id}", response_model=DexResponse)
+async def get_dex(item_id: str, db: Database):
+    return await require(db, Dex, id=item_id)
 
 
 @router.post("", response_model=DexResponse, status_code=201)
-async def create_dex(data: DexCreate, db: Annotated[AsyncSession, Depends(get_db)]):
-    return await crud.create_dex(db, data)
+async def create_dex(data: DexCreate, db: Database):
+    return await service.write(db, data)
 
 
-@router.put("/{entry_id}", response_model=DexResponse)
-async def update_dex(
-    entry_id: str, data: DexUpdate, db: Annotated[AsyncSession, Depends(get_db)]
-):
-    entry = await crud.get_dex_by_id(db, entry_id)
-    if not entry:
-        raise HTTPException(status_code=404, detail="图鉴未找到")
-    entry = await crud.update_dex(db, entry, data)
-    return entry
+@router.put("/{item_id}", response_model=DexResponse)
+async def update_dex(item_id: str, data: DexUpdate, db: Database):
+    return await service.write(db, data, await require(db, Dex, id=item_id))
 
 
-@router.delete("/{entry_id}", status_code=204)
-async def delete_dex(entry_id: str, db: Annotated[AsyncSession, Depends(get_db)]):
-    entry = await crud.get_dex_by_id(db, entry_id)
-    if not entry:
-        raise HTTPException(status_code=404, detail="图鉴未找到")
-    await crud.delete_dex(db, entry)
+@router.delete("/{item_id}", status_code=204)
+async def delete_dex(item_id: str, db: Database):
+    await remove(db, await require(db, Dex, id=item_id))

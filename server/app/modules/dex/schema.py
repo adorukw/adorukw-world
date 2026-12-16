@@ -1,107 +1,83 @@
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal
 
-from app.modules.dex_genre.schema import DexGenreResponse
-from pydantic import BaseModel, Field
+from pydantic import Field, field_validator
 
-DexCategoryType = str
-DexStatusType = str
+from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage
+from app.common.taxonomy import Term
+
+from .enums import Category, Status
 
 
-class DexCreate(BaseModel):
-    slug: str
-    title: str
-    original_title: str | None = Field(None, alias="originalTitle")
-    cover_image: str = Field(..., alias="coverImage")
-    category: DexCategoryType
-    status: DexStatusType
-    rating: float = 0.0
-    start_date: str | None = Field(None, alias="startDate")
-    finish_date: str | None = Field(None, alias="finishDate")
+class DexQuery(SortedPage):
+    category: Category | None = None
+    status: Status | None = None
+    sort: Literal["title", "rating", "year", "createdAt"] = "title"
+    order: Literal["asc", "desc"] = "asc"
+
+
+class DexFields(Input):
+    original_title: str | None = None
+    start_date: str | None = None
+    finish_date: str | None = None
     comment: str | None = None
     summary: str | None = None
     creator: str | None = None
-    year: int | None = None
-    genre_ids: list[str] = Field(default_factory=list, alias="genreIds")
+    year: int | None = Field(None, ge=1, le=9999)
+    genre_ids: Identifiers = Field(default_factory=list)
 
-    model_config = {"populate_by_name": True}
-
-
-class DexUpdate(BaseModel):
-    slug: str | None = None
-    title: str | None = None
-    original_title: str | None = Field(None, alias="originalTitle")
-    cover_image: str | None = Field(..., alias="coverImage")
-    category: DexCategoryType | None = None
-    status: DexStatusType | None = None
-    rating: float | None = None
-    start_date: str | None = Field(None, alias="startDate")
-    finish_date: str | None = Field(None, alias="finishDate")
-    comment: str | None = None
-    creator: str | None = None
-    year: int | None = None
-    genre_ids: list[str] | None = Field(None, alias="genreIds")
-
-    model_config = {"populate_by_name": True}
+    @field_validator("start_date", "finish_date")
+    @classmethod
+    def iso_date(cls, value):
+        return date.fromisoformat(value).isoformat() if value else None
 
 
-class DexResponse(BaseModel):
+class DexCreate(DexFields):
+    slug: Slug
+    title: Label
+    cover_image: str
+    category: Category
+    status: Status
+    rating: float = Field(0, ge=0, le=10)
+
+
+class DexUpdate(DexFields):
+    required_values = {"slug", "title", "cover_image", "category", "status", "rating"}
+    slug: Slug | None = None
+    title: Label | None = None
+    cover_image: str | None = None
+    category: Category | None = None
+    status: Status | None = None
+    rating: float | None = Field(None, ge=0, le=10)
+
+
+class DexCard(Output):
     id: str
     slug: str
     title: str
-    original_title: str | None = Field(None, alias="originalTitle")
-    cover_image: str = Field(..., alias="coverImage")
-    category: DexCategoryType
-    status: DexStatusType
-    rating: float = 0.0
-    start_date: str | None = Field(None, alias="startDate")
-    finish_date: str | None = Field(None, alias="finishDate")
-    comment: str | None = None
-    summary: str | None = None
-    creator: str | None = None
-    year: int | None = None
-    genres: list[DexGenreResponse] = Field(default_factory=list)
-
-    model_config = {"from_attributes": True, "populate_by_name": True}
-
-
-class DexArchiveResponse(BaseModel):
-    id: str
-    slug: str
-    title: str
-    category: DexCategoryType
-    status: DexStatusType
-    original_title: str | None = Field(alias="originalTitle")
-    cover_image: str = Field(alias="coverImage")
+    original_title: str | None
+    cover_image: str
+    category: Category
+    status: Status
+    rating: float
+    start_date: str | None
+    finish_date: str | None
     creator: str | None
     year: int | None
-    rating: float
-    created_at: datetime | None = Field(alias="createdAt")
-    start_date: str | None = Field(alias="startDate")
-    finish_date: str | None = Field(alias="finishDate")
-    genres: list[DexGenreResponse]
-
-    model_config = {"from_attributes": True, "populate_by_name": True}
+    genres: list[Term]
 
 
-class DexCategoryInfo(BaseModel):
-    id: str
-    name: str
-    slug: str
-    icon: str
-    color: str
-    bgColor: str
+class DexResponse(DexCard):
+    comment: str | None
+    summary: str | None
 
 
-class DexStatusInfo(BaseModel):
-    id: str
-    name: str
-    slug: str
-    icon: str
-    color: str
+class DexArchiveResponse(DexCard):
+    created_at: datetime | None
 
 
-class DexStats(BaseModel):
+class DexStats(Output):
     total: int
-    byCategory: dict[str, int]
-    byStatus: dict[str, int]
-    averageRating: float
+    by_category: dict[str, int]
+    by_status: dict[str, int]
+    average_rating: float

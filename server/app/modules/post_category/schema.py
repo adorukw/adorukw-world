@@ -1,30 +1,18 @@
-from pydantic import BaseModel
+from app.common.taxonomy import CountedTerm, TermCreate, TermUpdate
 
 
-class PostCategoryCreate(BaseModel):
-    name: str
-    slug: str
+class CategoryFields:
     description: str | None = None
     icon: str | None = None
-    color: str | None = None
 
 
-class PostCategoryUpdate(BaseModel):
-    name: str | None = None
-    slug: str | None = None
-    description: str | None = None
-    icon: str | None = None
-    color: str | None = None
+class PostCategoryCreate(CategoryFields, TermCreate):
+    pass
 
 
-class PostCategoryResponse(BaseModel):
-    id: str
-    count: int = 0
+class PostCategoryUpdate(CategoryFields, TermUpdate):
+    pass
 
-    name: str
-    slug: str
-    description: str | None = None
-    icon: str | None = None
-    color: str | None = None
 
-    model_config = {"from_attributes": True}
+class PostCategoryResponse(CategoryFields, CountedTerm):
+    pass

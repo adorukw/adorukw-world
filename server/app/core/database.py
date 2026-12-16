@@ -1,14 +1,32 @@
 import asyncio
-from pathlib import Path
+from datetime import datetime, timezone
+from uuid import uuid4
 
-from alembic import command
 from alembic.config import Config
-from app.core.config import BASE_DIR, DATABASE_URL
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
+from alembic import command
+from app.core.config import BASE_DIR, DATABASE_URL
+
 engine = create_async_engine(DATABASE_URL, echo=False)
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+
+if engine.dialect.name == "sqlite":
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def enable_constraints(connection, _):
+        connection.execute("PRAGMA foreign_keys=ON")
+
+
+def new_id() -> str:
+    return str(uuid4())
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
 
 
 class Base(DeclarativeBase):
@@ -22,13 +40,8 @@ def _run_migrations():
 
 async def get_db():
     async with async_session() as session:
-        try:
-            yield session
-        finally:
-            await session.close()
+        yield session
 
 
 async def init_db():
     await asyncio.to_thread(_run_migrations)
-    # async with engine.begin() as conn:
-    #     await conn.run_sync(Base.metadata.create_all)

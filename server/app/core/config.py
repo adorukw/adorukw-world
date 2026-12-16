@@ -1,34 +1,32 @@
+"""启动时读取配置。进程环境优先于本地 .env 文件。"""
+
 import os
+import tomllib
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
 
-DATABASE_URL: str = os.getenv(
-    "DATABASE_URL", f"sqlite+aiosqlite:///{BASE_DIR}/adoruworld.db"
+BASE_DIR = Path(__file__).resolve().parents[2]
+load_dotenv(BASE_DIR / ".env")
+VERSION = tomllib.loads((BASE_DIR / "pyproject.toml").read_text())["project"]["version"]
+API_PREFIX = "/api/v2"
+LEGACY_PREFIX = "/api/v1"
+PROJECT_NAME = "AdoruWorld"
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{BASE_DIR}/adoruworld.db")
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", BASE_DIR / "uploads")).resolve()
+UPLOAD_URL_PREFIX = os.getenv("UPLOAD_URL_PREFIX", "/adoru-world").rstrip("/")
+CORS_ORIGINS = [s.strip() for s in os.getenv("CORS_ORIGINS", "").split(",") if s.strip()]
+
+
+class Settings(BaseModel):
+    docs: bool = True
+    legacy_api: bool = True
+    auto_migrate: bool = True
+    uploads: bool = True
+    max_upload_bytes: int = Field(64 * 1024 * 1024, gt=0)
+
+
+settings = Settings.model_validate(
+    {key: os.environ[key.upper()] for key in Settings.model_fields if key.upper() in os.environ}
 )
-
-SITE_START_DATE: str = os.getenv("SITE_START_DATE", "2025-01-01")
-
-API_PREFIX: str = "/api/v1"
-
-PROJECT_NAME: str = "AdoruKWorld Server"
-VERSION: str = "1.0.0"
-DESCRIPTION: str = "AdoruKWorld personal site backend API"
-
-# 上传文件 URL 前缀
-#
-# 为什么需要这个？
-# 前端页面通过 nginx 反向代理访问，前端存储的图片路径（如
-# /uploads/media/image/xxx.jpg）直接给 <img src> 使用时，
-# 浏览器会请求 http://domain/uploads/...
-# 但为了与前端路由 /adoru-world/ 保持路径层级一致，nginx 代理
-# location 配置需统一前缀更清晰。
-#
-# 加上此前缀后，存储路径变为 /adoru-world/uploads/...，
-# 浏览器请求 http://domain/adoru-world/uploads/...
-# → nginx 的 location /adoru-world/uploads/ 匹配
-# → rewrite 去掉 /adoru-world 前缀
-# → proxy_pass 到后端实际文件
-#
-# 如果 nginx 的 uploads location 不需要前缀，设为空字符串 "" 即可
-UPLOAD_URL_PREFIX: str = "/adoru-world"

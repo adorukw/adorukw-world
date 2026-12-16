@@ -1,24 +1,36 @@
-from pydantic import BaseModel, Field
+import re
+from datetime import datetime
+from typing import Literal
+
+from pydantic import Field, field_validator
+
+from app.common.contracts import Output, Pagination
+
+Kind = Literal["post", "dex", "media"]
 
 
-class SearchResultItem(BaseModel):
-    """搜索结果的统一条目格式。"""
+class SearchQuery(Pagination):
+    q: str = Field(
+        min_length=1, max_length=200, description="多个词用空格或逗号分隔，每个词都须命中"
+    )
+    type: Kind | None = None
+
+    @field_validator("q")
+    @classmethod
+    def normalize(cls, text):
+        words = list(dict.fromkeys(w for w in re.split(r"[\s,，]+", text) if w))
+        if not 1 <= len(words) <= 12:
+            raise ValueError("请输入 1 至 12 个关键词")
+        return " ".join(words)
+
+
+class SearchResultItem(Output):
     id: str
-    type: str  # "post" | "dex" | "media"
+    type: Kind
     title: str
     slug: str
-    description: str | None = None
-    cover_image: str | None = Field(None, alias="coverImage")
-    created_at: str | None = Field(None, alias="createdAt")
-    matched_fields: list[str] = Field(
-        default_factory=list, alias="matchedFields")
-    entity_data: dict = Field(default_factory=dict, alias="entityData")
-
-    model_config = {"populate_by_name": True, "from_attributes": True}
-
-
-class SearchResponse(BaseModel):
-    items: list[SearchResultItem]
-    total: int
-    skip: int
-    limit: int
+    description: str | None
+    cover_image: str | None
+    created_at: datetime | None
+    matched_fields: list[str]
+    entity_data: dict

@@ -1,78 +1,82 @@
+from datetime import datetime
+from typing import Literal
+
+from pydantic import Field
+
+from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage
+from app.common.taxonomy import CountedTerm
 from app.modules.post_category.schema import PostCategoryResponse
-from app.modules.post_tag.schema import PostTagResponse
-from pydantic import BaseModel, Field
 
 
-class PostCreate(BaseModel):
-    title: str
-    slug: str
-    description: str | None = None
-    content: str
-    cover_image: str | None = Field(None, alias="coverImage")
-    published: bool = False
-    featured: bool = False
-    category_id: str = Field(..., alias="categoryId")
-    tag_ids: list[str] = Field(default_factory=list, alias="tagIds")
-
-    model_config = {"populate_by_name": True}
-
-
-class PostUpdate(BaseModel):
-    slug: str | None = None
-    title: str | None = None
-    description: str | None = None
-    content: str | None = None
-    cover_image: str | None = Field(None, alias="coverImage")
+class PostQuery(SortedPage):
     published: bool | None = None
     featured: bool | None = None
-    category_id: str | None = Field(..., alias="categoryId")
-    tag_ids: list[str] | None = Field(default_factory=list, alias="tagIds")
+    category: str | None = None
+    tag: str | None = None
+    sort: Literal["createdAt", "title", "views", "readingTime"] = "createdAt"
 
-    model_config = {"populate_by_name": True}
 
-
-class PostResponse(BaseModel):
-    id: str
-    slug: str
-    title: str
+class PostCreate(Input):
+    title: Label
+    slug: Slug
     description: str | None = None
     content: str
-    cover_image: str | None = Field(None, alias="coverImage")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
-    published: bool
-    category: PostCategoryResponse | None = None
-    tags: list[PostTagResponse] = Field(default_factory=list)
-    reading_time: int = Field(default=0, alias="readingTime")
-    word_count: int = Field(default=0, alias="wordCount")
-    views: int
-    featured: bool
-
-    model_config = {"from_attributes": True, "populate_by_name": True}
+    cover_image: str | None = None
+    published: bool = False
+    featured: bool = False
+    category_id: Label
+    tag_ids: Identifiers = Field(default_factory=list)
 
 
-class PostArchiveResponse(BaseModel):
-    """归档列表用的轻量版，不含 content"""
+class PostUpdate(Input):
+    required_values = {
+        "slug",
+        "title",
+        "content",
+        "published",
+        "featured",
+        "category_id",
+        "tag_ids",
+    }
+    slug: Slug | None = None
+    title: Label | None = None
+    description: str | None = None
+    content: str | None = None
+    cover_image: str | None = None
+    published: bool | None = None
+    featured: bool | None = None
+    category_id: Label | None = None
+    tag_ids: Identifiers | None = None
 
+
+class PostArchiveResponse(Output):
     id: str
     slug: str
     title: str
-    description: str | None = None
-    cover_image: str | None = Field(None, alias="coverImage")
-    created_at: str = Field(..., alias="createdAt")
-    updated_at: str = Field(..., alias="updatedAt")
+    description: str | None
+    cover_image: str | None
+    created_at: datetime
+    updated_at: datetime
     published: bool
-    category: PostCategoryResponse | None = None
-    tags: list[PostTagResponse] = Field(default_factory=list)
-    reading_time: int = Field(default=0, alias="readingTime")
-    word_count: int = Field(default=0, alias="wordCount")
+    category: PostCategoryResponse | None
+    tags: list[CountedTerm]
+    reading_time: int
+    word_count: int
     views: int
     featured: bool
 
-    model_config = {"from_attributes": True, "populate_by_name": True}
+
+class PostResponse(PostArchiveResponse):
+    content: str
 
 
-class ArchiveItem(BaseModel):
+class ArchiveItem(Output):
     year: int
     month: int
     posts: list[PostArchiveResponse]
+
+
+class PostStats(Output):
+    posts: int
+    words: int
+    views: int

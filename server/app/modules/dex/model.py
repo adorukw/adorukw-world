@@ -1,32 +1,17 @@
-import uuid
-from datetime import datetime, timezone
+from datetime import datetime
+from typing import get_args
 
-from app.core.database import Base
-from app.modules.dex_genre.model import DexGenre
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Table, Text
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Index, Integer, String, Table, Text
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.database import Base, new_id, utcnow
+from app.modules.dex_genre.model import DexGenre
 
-def _uuid():
-    return str(uuid.uuid4())
+from .enums import Category, Status
 
-
-DexCategoryEnum = SAEnum(
-    "anime", "movie", "tv", "game", "book", "music", "other", name="dex_category_enum"
-)
-
-DexStatusEnum = SAEnum(
-    "completed",
-    "watching",
-    "playing",
-    "reading",
-    "listening",
-    "doing",
-    "dropped",
-    "planned",
-    name="dex_status_enum",
-)
+DexCategoryEnum = SAEnum(*get_args(Category), name="dex_category_enum")
+DexStatusEnum = SAEnum(*get_args(Status), name="dex_status_enum")
 
 dex_to_dex_genres = Table(
     "dex_to_dex_genres",
@@ -39,7 +24,7 @@ dex_to_dex_genres = Table(
 class Dex(Base):
     __tablename__ = "dex"
 
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=new_id)
     slug: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     title: Mapped[str] = mapped_column(String, nullable=False)
     original_title: Mapped[str | None] = mapped_column(String, nullable=True)
@@ -47,9 +32,7 @@ class Dex(Base):
     category: Mapped[str] = mapped_column(DexCategoryEnum, nullable=False)
     status: Mapped[str] = mapped_column(DexStatusEnum, nullable=False)
     rating: Mapped[float] = mapped_column(Float, default=0.0)
-    created_at: Mapped[datetime | None] = mapped_column(
-        DateTime, default=lambda: datetime.now(timezone.utc)
-    )
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, default=utcnow)
     start_date: Mapped[str | None] = mapped_column(String, nullable=True)
     finish_date: Mapped[str | None] = mapped_column(String, nullable=True)
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -60,3 +43,11 @@ class Dex(Base):
     genres: Mapped[list[DexGenre]] = relationship(
         "DexGenre", secondary=dex_to_dex_genres, back_populates="dexs", lazy="selectin"
     )
+
+
+Index("ix_dex_title", Dex.title)
+Index(
+    "ix_dex_to_dex_genres_dex_genre_id",
+    dex_to_dex_genres.c.dex_genre_id,
+    dex_to_dex_genres.c.dex_id,
+)

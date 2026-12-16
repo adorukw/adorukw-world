@@ -1,9 +1,15 @@
 import asyncio
-import os
 import random
-import re
 import uuid
+import wave
 from datetime import datetime, timedelta, timezone
+from io import BytesIO
+from typing import get_args
+
+from faker import Faker
+from PIL import Image
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import async_session, init_db
 from app.modules import (
@@ -14,12 +20,10 @@ from app.modules import (
     Post,
     PostCategory,
     PostTag,
-    dex_to_dex_genres,
-    media_to_media_tags,
-    post_to_post_tags,
 )
-from faker import Faker
-from sqlalchemy.ext.asyncio import AsyncSession
+from app.modules.dex.enums import Category, Status
+from app.modules.media.storage import store
+from app.modules.post.service import calculate_reading_time
 
 fake = Faker("zh_CN")
 
@@ -85,19 +89,9 @@ DEX_GENRES = [
     {"name": "纪录片", "slug": "documentary", "color": "#2E8B57"},
 ]
 
-DEX_CATEGORIES = ["anime", "movie", "tv", "game", "book", "music", "other"]
-DEX_STATUSES = [
-    "completed",
-    "watching",
-    "playing",
-    "reading",
-    "listening",
-    "doing",
-    "dropped",
-    "planned",
-]
-
-MEDIA_TYPES = ["book", "audio", "image", "video"]
+DEX_CATEGORIES = get_args(Category)
+DEX_STATUSES = get_args(Status)
+MEDIA_FORMATS = {".pdf": "application/pdf", ".wav": "audio/wav", ".png": "image/png"}
 
 MEDIA_TAGS = [
     {"name": "风景", "slug": "landscape", "color": "#4CAF50"},
@@ -129,11 +123,10 @@ def random_date(start_year: int = 2023, end_year: int = 2026) -> str:
     return (start + timedelta(days=random_days)).strftime("%Y-%m-%d")
 
 
-def generate_slug(text: str) -> str:
-    """从中文标题生成英文 slug"""
-    # 用 faker 生成英文词组的 slug，避免依赖 pypinyin
+def generate_slug() -> str:
+    """生成独立的示例地址。"""
     words = fake.words(nb=random.randint(2, 5), unique=True)
-    return "-".join(words).lower() + f"-{random.randint(100, 999)}"
+    return "-".join(words).lower() + "-" + uuid.uuid4().hex[:10]
 
 
 def generate_markdown_content(min_sections: int = 3, max_sections: int = 6) -> str:
@@ -162,14 +155,11 @@ def generate_markdown_content(min_sections: int = 3, max_sections: int = 6) -> s
                 ]
             )
             code = "\n".join(
-                " ".join(fake.words(nb=random.randint(3, 8)))
-                for _ in range(random.randint(3, 6))
+                " ".join(fake.words(nb=random.randint(3, 8))) for _ in range(random.randint(3, 6))
             )
             extra = f"\n\n```{lang}\n{code}\n```\n"
         elif roll < 0.5:
-            items = "\n".join(
-                f"- {fake.sentence(nb_words=4)}" for _ in range(random.randint(3, 6))
-            )
+            items = "\n".join(f"- {fake.sentence(nb_words=4)}" for _ in range(random.randint(3, 6)))
             extra = f"\n\n{items}\n"
         elif roll < 0.6:
             extra = f"\n\n> {fake.paragraph(nb_sentences=2)}\n"
@@ -180,61 +170,21 @@ def generate_markdown_content(min_sections: int = 3, max_sections: int = 6) -> s
 
     # 可选：加一张随机图片
     if random.random() < 0.4:
-        result += (
-            f"\n\n![{fake.word()}](https://picsum.photos/seed/{fake.word()}/800/400)\n"
-        )
+        result += f"\n\n![{fake.word()}](https://picsum.photos/seed/{fake.word()}/800/400)\n"
 
     return result
 
 
-def calculate_reading_time(content: str) -> int:
-    """估算阅读时间（分钟）"""
-    if not content:
-        return 0
-    content_without_code = re.sub(r"```[\s\S]*?```", "", content)
-    text = re.sub(r"[#*`\[\]>\-]", "", content_without_code)
-    char_count = len(text.strip())
-    return max(1, round(char_count / 300) + content.count("![") // 2)
+def seed_terms(db, model, rows):
+    terms = [model(**row) for row in rows]
+    db.add_all(terms)
+    return terms
 
 
-# ============================================================
-# 播种函数
-# ============================================================
-
-
-async def seed_categories(db: AsyncSession) -> dict[str, str]:
-    cat_map = {}
-    for c in CATEGORIES:
-        obj = PostCategory(
-            name=c["name"], slug=c["slug"], icon=c.get("icon"), color=c.get("color")
-        )
-        db.add(obj)
-        await db.flush()
-        cat_map[c["name"]] = obj.id
-    await db.commit()
-    print(f"✅ 导入 {len(CATEGORIES)} 个文章分类")
-    return cat_map
-
-
-async def seed_tags(db: AsyncSession) -> dict[str, str]:
-    tag_map = {}
-    for t in TAGS:
-        obj = PostTag(name=t["name"], slug=t["slug"], color=t.get("color"))
-        db.add(obj)
-        await db.flush()
-        tag_map[t["name"]] = obj.id
-    await db.commit()
-    print(f"✅ 导入 {len(TAGS)} 个文章标签")
-    return tag_map
-
-
-async def seed_posts(
-    db: AsyncSession, cat_map: dict[str, str], tag_map: dict[str, str], count: int = 100
-):
-    tag_names = list(tag_map.keys())
+def seed_posts(db: AsyncSession, categories: list[PostCategory], tags: list[PostTag], count=100):
     post_titles = set()
 
-    for i in range(count):
+    for _ in range(count):
         # 生成不重复标题
         while True:
             title = fake.sentence(nb_words=random.randint(4, 10)).rstrip(".")
@@ -242,7 +192,7 @@ async def seed_posts(
                 post_titles.add(title)
                 break
 
-        slug = generate_slug(title)
+        slug = generate_slug()
         description = fake.paragraph(nb_sentences=2)
         content = generate_markdown_content()
         reading_time = calculate_reading_time(content)
@@ -252,64 +202,30 @@ async def seed_posts(
         published = random.random() < 0.85
         featured = published and random.random() < 0.15
         views = random.randint(0, 5000)
-        category_name = random.choice(list(cat_map.keys()))
-        post_tags = random.sample(tag_names, k=random.randint(1, 5))
-
         post = Post(
             slug=slug,
             title=title,
             description=description,
             content=content,
             cover_image=f"https://picsum.photos/seed/{slug}/800/400",
-            created_at=datetime.strptime(created, "%Y-%m-%d").replace(
-                tzinfo=timezone.utc
-            ),
+            created_at=datetime.strptime(created, "%Y-%m-%d").replace(tzinfo=timezone.utc),
             published=published,
             featured=featured,
             reading_time=reading_time,
             word_count=word_count,
             views=views,
-            category_id=cat_map[category_name],
+            category=random.choice(categories),
+            tags=random.sample(tags, k=random.randint(1, 5)),
         )
         db.add(post)
-        await db.flush()
-
-        for tag_name in post_tags:
-            await db.execute(
-                post_to_post_tags.insert().values(
-                    post_id=post.id, post_tag_id=tag_map[tag_name]
-                )
-            )
-
-        if (i + 1) % 20 == 0:
-            await db.commit()
-            print(f"  ⏳ 已导入 {i + 1}/{count} 篇文章...")
-
-    await db.commit()
-    print(f"✅ 导入 {count} 篇文章")
 
 
-async def seed_dex_genres(db: AsyncSession) -> dict[str, str]:
-    genre_map = {}
-    for g in DEX_GENRES:
-        obj = DexGenre(name=g["name"], slug=g["slug"], color=g["color"])
-        db.add(obj)
-        await db.flush()
-        genre_map[g["name"]] = obj.id
-    await db.commit()
-    print(f"✅ 导入 {len(DEX_GENRES)} 个图鉴题材")
-    return genre_map
-
-
-async def seed_dex_entries(
-    db: AsyncSession, genre_map: dict[str, str], count: int = 50
-):
-    genre_names = list(genre_map.keys())
+def seed_dex_entries(db: AsyncSession, genres: list[DexGenre], count=700):
     titles = set()
 
     fake_en = Faker("en_US")
 
-    for i in range(count):
+    for _ in range(count):
         while True:
             name = fake.last_name() if random.random() < 0.5 else fake.word()
             title = name.title()
@@ -318,13 +234,16 @@ async def seed_dex_entries(
                 break
 
         category = random.choice(DEX_CATEGORIES)
-        slug = generate_slug(title)
+        slug = generate_slug()
         status = random.choice(DEX_STATUSES)
         rating = 0 if status in ("dropped", "planned") else random.randint(1, 10)
         year = random.randint(1990, 2026)
 
         start = random_date(max(2000, year), 2026)
         finish = random_date(max(2000, year), 2026) if status == "completed" else None
+
+        if finish and finish < start:
+            start, finish = finish, start
 
         entry = Dex(
             slug=slug,
@@ -340,192 +259,61 @@ async def seed_dex_entries(
             creator=fake.name() if random.random() < 0.8 else None,
             year=year,
             summary=fake.paragraph(nb_sentences=3) if random.random() < 0.5 else None,
+            genres=random.sample(genres, k=random.randint(1, 3)),
         )
         db.add(entry)
-        await db.flush()
-
-        # 随机挂题材
-        entry_genres = random.sample(genre_names, k=random.randint(1, 3))
-        for gn in entry_genres:
-            await db.execute(
-                dex_to_dex_genres.insert().values(
-                    dex_id=entry.id, dex_genre_id=genre_map[gn]
-                )
-            )
-
-        if (i + 1) % 20 == 0:
-            await db.commit()
-            print(f"  ⏳ 已导入 {i + 1}/{count} 个图鉴...")
-
-    await db.commit()
-    print(f"✅ 导入 {count} 个图鉴条目")
 
 
-async def seed_media_tags(db: AsyncSession) -> dict[str, str]:
-    tag_map = {}
-    for t in MEDIA_TAGS:
-        obj = MediaTag(name=t["name"], slug=t["slug"], color=t.get("color"))
-        db.add(obj)
-        await db.flush()
-        tag_map[t["name"]] = obj.id
-    await db.commit()
-    print(f"✅ 导入 {len(MEDIA_TAGS)} 个媒体标签")
-    return tag_map
+def placeholder(ext: str):
+    """用与在线上传相同的存储流程生成可读取的示例文件。"""
+    data = BytesIO()
+    if ext == ".wav":
+        with wave.open(data, "wb") as output:
+            output.setnchannels(1)
+            output.setsampwidth(2)
+            output.setframerate(44100)
+            output.writeframes(bytes(44100 * 2))
+    else:
+        color = random.choice(["#EE1515", "#3B4CCA", "#FFDE00", "#4CAF50"])
+        with Image.new("RGB", (200, 150), color) as image:
+            image.save(data, format="PNG" if ext == ".png" else "PDF")
+    data.seek(0)
+    return store(data, "sample" + ext, MEDIA_FORMATS[ext])
 
 
-def _generate_placeholder_file(mtype: str, ext: str) -> tuple[str, int, str, dict]:
-    """生成占位文件，返回 (相对路径, 文件大小, mime类型, 元数据)"""
-    from PIL import Image
-
-    year_dir = str(random.randint(2023, 2026))
-    filename = f"{uuid.uuid4().hex}{ext}"
-    rel_dir = f"uploads/media/{mtype}/{year_dir}"
-    os.makedirs(rel_dir, exist_ok=True)
-    save_path = os.path.join(rel_dir, filename)
-
-    mime_map = {
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-        ".png": "image/png",
-        ".webp": "image/webp",
-        ".gif": "image/gif",
-        ".mp3": "audio/mpeg",
-        ".wav": "audio/wav",
-        ".ogg": "audio/ogg",
-        ".flac": "audio/flac",
-        ".mp4": "video/mp4",
-        ".webm": "video/webm",
-        ".mov": "video/quicktime",
-        ".pdf": "application/pdf",
-    }
-    mime = mime_map.get(ext, "application/octet-stream")
-    metadata = {}
-
-    if mtype == "image":
-        # 生成 200×150 的随机颜色占位图
-        color = random.choice(
-            ["#EE1515", "#3B4CCA", "#FFDE00", "#4CAF50", "#FF7300", "#9CBB0F"]
-        )
-        img = Image.new("RGB", (200, 150), color)
-        img.save(save_path)
-        metadata = {
-            "width": 200,
-            "height": 150,
-            "format": ext.lstrip(".").upper(),
-            "mode": "RGB",
-        }
-
-    elif mtype == "audio":
-        # 生成极简 WAV 占位（1秒静音）
-        import struct
-        import wave
-
-        sample_rate = 44100
-        duration = 1
-        num_samples = sample_rate * duration
-        # 生成极小幅度的白噪声
-        samples = [random.randint(-100, 100) for _ in range(num_samples)]
-        with wave.open(save_path, "w") as wf:
-            wf.setnchannels(1)
-            wf.setsampwidth(2)
-            wf.setframerate(sample_rate)
-            for s in samples:
-                wf.writeframes(struct.pack("<h", s))
-        metadata = {"duration": duration, "bitrate": sample_rate * 16, "channels": 1}
-
-    elif mtype == "video":
-        # 视频占位就生成一张图片（无法真正生成视频）
-        color = random.choice(["#333333", "#555555", "#777777"])
-        img = Image.new("RGB", (320, 240), color)
-        img.save(save_path)
-        metadata = {"width": 320, "height": 240, "duration": 0}
-
-    else:  # book — 生成空白 PDF
-        pdf_content = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>>endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n190\n%%EOF"
-        with open(save_path, "wb") as f:
-            f.write(pdf_content)
-        metadata = {"pages": 1}
-
-    file_size = os.path.getsize(save_path)
-    return f"/{save_path}", file_size, mime, metadata
-
-
-async def seed_media(db: AsyncSession, tag_map: dict[str, str], count: int = 30):
-    tag_names = list(tag_map.keys())
-
-    for i in range(count):
-        mtype = random.choice(MEDIA_TYPES)
-        ext_map = {
-            "image": random.choice([".jpg", ".png", ".webp", ".gif"]),
-            "audio": random.choice([".wav"]),  # 只用 wav，其他格式需要编码器
-            "video": random.choice([".jpg"]),  # 假装视频，实际是图
-            "book": ".pdf",
-        }
-        ext = ext_map[mtype]
-
+def seed_media(db: AsyncSession, tags: list[MediaTag], count=30):
+    for _ in range(count):
+        ext = random.choice(tuple(MEDIA_FORMATS))
+        info = placeholder(ext)
         title = f"{fake.word()}_{uuid.uuid4().hex[:8]}{ext}"
-        file_path, file_size, mime_type, metadata = _generate_placeholder_file(
-            mtype, ext
-        )
-
         media = Media(
-            slug=generate_slug(title),
+            slug=generate_slug(),
             title=title,
-            file_path=file_path,
-            file_size=file_size,
-            mime_type=mime_type,
-            media_type=mtype,
+            file_path=info.file_path,
+            file_size=info.file_size,
+            mime_type=info.mime_type,
+            media_type=info.media_type,
             extension=ext,
-            meta_data=metadata,
+            meta_data=info.metadata,
+            tags=random.sample(tags, k=random.randint(0, 3)),
         )
         db.add(media)
-        await db.flush()
-
-        # 随机挂标签
-        for tag_name in random.sample(tag_names, k=random.randint(0, 3)):
-            await db.execute(
-                media_to_media_tags.insert().values(
-                    media_id=media.id, media_tag_id=tag_map[tag_name]
-                )
-            )
-
-        if (i + 1) % 20 == 0:
-            await db.commit()
-            print(f"  ⏳ 已导入 {i + 1}/{count} 个媒体文件...")
-
-    await db.commit()
-    print(f"✅ 导入 {count} 个媒体文件（含磁盘占位文件）")
-
-
-# ============================================================
-# 主入口
-# ============================================================
 
 
 async def seed():
     await init_db()
     async with async_session() as db:
-        # --- 清空 ---
-        print("🧹 清空现有数据...")
-        await db.execute(post_to_post_tags.delete())
-        await db.execute(dex_to_dex_genres.delete())
-        await db.execute(media_to_media_tags.delete())
-        for tbl in [Post, PostTag, PostCategory, Dex, DexGenre, Media, MediaTag]:
-            await db.execute(tbl.__table__.delete())
+        for model in [Post, PostTag, PostCategory, Dex, DexGenre, Media, MediaTag]:
+            if await db.scalar(select(model.id).limit(1)):
+                raise SystemExit("种子脚本仅适用于空库，请指定独立的 DATABASE_URL。")
+        categories = seed_terms(db, PostCategory, CATEGORIES)
+        tags = seed_terms(db, PostTag, TAGS)
+        genres = seed_terms(db, DexGenre, DEX_GENRES)
+        media_tags = seed_terms(db, MediaTag, MEDIA_TAGS)
+        seed_posts(db, categories, tags)
+        seed_dex_entries(db, genres)
+        seed_media(db, media_tags)
         await db.commit()
-        print("✅ 数据清空完成\n")
-
-        # --- 播种 ---
-        cat_map = await seed_categories(db)
-        tag_map = await seed_tags(db)
-        await seed_posts(db, cat_map, tag_map, count=100)  # ← 改这里控制文章数量
-
-        genre_map = await seed_dex_genres(db)
-        await seed_dex_entries(db, genre_map, count=700)  # ← 改这里控制图鉴数量
-
-        mt_map = await seed_media_tags(db)
-        await seed_media(db, mt_map, count=30)  # ← 改这里控制媒体数量
-
         print("\n🎉 所有种子数据导入完成！")
 
 

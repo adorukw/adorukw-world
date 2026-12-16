@@ -1,63 +1,56 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
-from app.modules.media_tag.schema import MediaTagResponse
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from app.common.contracts import MAX_LIMIT, Identifiers, Input, Label, Output, Slug, SortedPage
+from app.common.taxonomy import Term
 
-class MediaCreate(BaseModel):
-    """
-    创建媒体
-    - file_path 由上传接口返回
-    - metadata_ 按媒体类型动态填写
-    """
-
-    slug: str
-    title: str
-    file_path: str = Field(..., alias="filePath")
-    file_size: int = Field(..., alias="fileSize")
-    mime_type: str = Field(..., alias="mimeType")
-    media_type: str = Field(..., alias="mediaType")
-    meta_data: dict[str, Any] = Field(default_factory=dict, alias="metaData")
-    tag_ids: list[str] = Field(default_factory=list, alias="tagIds")
-
-    model_config = {"populate_by_name": True}
+from .enums import MediaType
 
 
-class MediaUpdate(BaseModel):
-    """更新媒体（全字段可选）"""
-
-    title: str | None = None
-    meta_data: dict[str, Any] | None = Field(None, alias="metaData")
-    tag_ids: list[str] | None = Field(None, alias="tagIds")
-
-    model_config = {"populate_by_name": True}
+class MediaQuery(SortedPage):
+    media_type: MediaType | None = None
+    tag_slug: str | None = None
+    sort: Literal["title", "fileSize", "uploadedAt"] = "uploadedAt"
+    limit: int = Field(MAX_LIMIT, ge=1, le=MAX_LIMIT)
 
 
-class MediaResponse(BaseModel):
-    """媒体详情响应"""
+class MediaCreate(Input):
+    slug: Slug
+    title: Label
+    file_path: str = Field(min_length=1)
+    file_size: int = Field(ge=0)
+    mime_type: Label
+    media_type: MediaType
+    meta_data: dict[str, Any] = Field(default_factory=dict)
+    tag_ids: Identifiers = Field(default_factory=list)
 
+
+class MediaUpdate(Input):
+    required_values = {"slug", "title", "meta_data", "tag_ids"}
+    slug: Slug | None = None
+    title: Label | None = None
+    meta_data: dict[str, Any] | None = None
+    tag_ids: Identifiers | None = None
+
+
+class MediaFile(Output):
+    file_path: str
+    file_size: int
+    media_type: MediaType
+    mime_type: str
+    extension: str
+
+
+class MediaResponse(MediaFile):
     id: str
     slug: str
     title: str
-    file_path: str = Field(..., alias="filePath")
-    file_size: int = Field(..., alias="fileSize")
-    media_type: str = Field(..., alias="mediaType")
-    mime_type: str = Field(..., alias="mimeType")
-    extension: str
-    meta_data: dict[str, Any] = Field(default_factory=dict, alias="metaData")
-    uploaded_at: datetime = Field(..., alias="uploadedAt")
-    tags: list["MediaTagResponse"]
-
-    model_config = {"from_attributes": True, "populate_by_name": True}
+    meta_data: dict[str, Any]
+    uploaded_at: datetime
+    tags: list[Term]
 
 
-class MediaUploadResponse(BaseModel):
-    file_path: str = Field(..., alias="filePath")
-    file_size: int = Field(..., alias="fileSize")
-    mime_type: str = Field(..., alias="mimeType")
-    extension: str
-    media_type: str = Field(..., alias="mediaType")
-    metadata: dict = {}
-
-    model_config = {"populate_by_name": True}
+class MediaUploadResponse(MediaFile):
+    metadata: dict[str, Any]

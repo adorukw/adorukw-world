@@ -1,30 +1,23 @@
-import uuid
-from datetime import datetime, timezone
+from datetime import datetime
+from typing import get_args
 
-from app.core.database import Base
-from app.modules.media_tag.model import MediaTag
-from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Table
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Index, Integer, String, Table
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-MediaTypeEnum = SAEnum("image", "audio", "book", "video", name="media_type_enum")
+from app.core.database import Base, new_id, utcnow
+from app.modules.media_tag.model import MediaTag
 
+from .enums import MediaType
 
-def _uuid():
-    return str(uuid.uuid4())
-
-
-def _utcnow():
-    return datetime.now(timezone.utc)
+MediaTypeEnum = SAEnum(*get_args(MediaType), name="media_type_enum")
 
 
 # ---------- 多对多关联表 ----------
 media_to_media_tags = Table(
     "media_to_media_tags",
     Base.metadata,
-    Column(
-        "media_id", String, ForeignKey("media.id", ondelete="CASCADE"), primary_key=True
-    ),
+    Column("media_id", String, ForeignKey("media.id", ondelete="CASCADE"), primary_key=True),
     Column(
         "media_tag_id",
         String,
@@ -37,7 +30,7 @@ media_to_media_tags = Table(
 class Media(Base):
     __tablename__ = "media"
 
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=new_id)
     slug: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     title: Mapped[str] = mapped_column(String, nullable=False)
 
@@ -46,15 +39,13 @@ class Media(Base):
     file_size: Mapped[int] = mapped_column(Integer, nullable=False)
     media_type: Mapped[str] = mapped_column(MediaTypeEnum, nullable=False)
     mime_type: Mapped[str] = mapped_column(String, nullable=False)
-    extension: Mapped[str] = mapped_column(
-        String, nullable=False
-    )  # e.g. .jpg, .mp3, .pdf, .avi
+    extension: Mapped[str] = mapped_column(String, nullable=False)  # e.g. .jpg, .mp3, .pdf, .avi
 
     # 扩展元数据（按类型自由扩展）
     meta_data: Mapped[dict] = mapped_column(JSON, default=dict)
 
     # 时间
-    uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     # 关联标签
     tags: Mapped[list["MediaTag"]] = relationship(
@@ -63,3 +54,11 @@ class Media(Base):
         back_populates="medias",
         lazy="selectin",
     )
+
+
+Index("ix_media_uploaded_at", Media.uploaded_at)
+Index(
+    "ix_media_to_media_tags_media_tag_id",
+    media_to_media_tags.c.media_tag_id,
+    media_to_media_tags.c.media_id,
+)

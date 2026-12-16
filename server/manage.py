@@ -13,13 +13,14 @@ AdoruWorld 管理工具
 """
 
 import subprocess
+import sys
 from pathlib import Path
 
 SCRIPTS = {
-    "1": ("🚀  启动服务器", ["python", "-m", "scripts.run"]),
-    "2": ("🌱  导入种子数据", ["python", "-m", "scripts.seed_data"]),
-    "3": ("📦  导出全部数据", ["python", "-m", "scripts.export_all"]),
-    "4": ("📥  导入全部数据", ["python", "-m", "scripts.import_all"]),
+    "1": ("🚀  启动服务器", [sys.executable, "-m", "scripts.run"]),
+    "2": ("🌱  导入种子数据", [sys.executable, "-m", "scripts.seed_data"]),
+    "3": ("📦  导出全部数据", [sys.executable, "-m", "scripts.export_all"]),
+    "4": ("📥  导入全部数据", [sys.executable, "-m", "scripts.import_all"]),
 }
 
 
@@ -50,7 +51,7 @@ def main():
 
         if choice == "4":
             path = input("请输入导入文件路径: ").strip()
-            cmd = ["python", "-m", "scripts.import_all", path]
+            cmd = [sys.executable, "-m", "scripts.import_all", path]
 
         print(f"\n{desc} ...\n")
         result = subprocess.run(cmd, cwd=Path(__file__).parent, check=False)
