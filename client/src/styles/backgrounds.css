@@ -13,9 +13,11 @@
                          calc(100% * 25 / (var(--sheet-h) - var(--map-h) + 2));
     image-rendering: pixelated;
 }
-[data-town="celadon"] {
-    --sheet: url("../assets/firered/celadon-city.png");
-    --sheet-w: 1472; --sheet-h: 1344; --map-w: 960;
+/* 真新镇直接复用首页已经裁好的 384 × 320 地图。 */
+[data-town="pallet"] {
+    --sheet: url("../assets/firered/pallet.png");
+    background-size: 100% 100%;
+    background-position: center;
 }
 [data-town="vermilion"] {
     --sheet: url("../assets/firered/vermilion-city.png");
@@ -66,30 +68,6 @@
     top: 50%;
     transform: translate(-50%, -50%);
     opacity: .77;
-}
-@media(max-aspect-ratio: 3/4) {
-    .city-backdrop [data-town="celadon"] { transform: translate(-26%, -50%) }
-}
-
-/* 首页尽量展示城市全貌，竖屏才将百货大楼东侧路口移到菜单左边。 */
-.map-stage.town-map {
-    width: max(100%, 150svh, 960px);
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-}
-.town-map .actor { width: calc(100% * 16 / (var(--map-w) - 2)) }
-.town-map .actor::after { content: ""; position: absolute; inset: -6px -2px }
-.town-map .red { left: 34.25%; top: 34.5% }
-.town-map .partner { left: 32.25%; top: 34.5% }
-.town-map .neighbor { left: 41%; top: 33% }
-@media(max-width: 700px), (max-aspect-ratio: 4/5) {
-    .map-stage.town-map {
-        width: max(201svh, 1250px);
-        left: calc((100% - 144px) / 2);
-        top: 48%;
-        transform: translate(-35%, -36%);
-    }
 }
 
 /* 为直接叠在街景上的文字加底，保留已有窗口的像素边框。 */

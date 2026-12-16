@@ -3,12 +3,8 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import SpriteStrip from "@/components/ui/SpriteStrip.vue";
 import { navItems } from "@/constants";
 import { townForRoute } from "@/config/towns";
-import { useSettingsStore } from "@/store";
 
-const settings = useSettingsStore();
 const home = townForRoute("Home");
-const inCity = computed(() => settings.background === "town");
-const townName = computed(() => inCity.value ? home.name : "真新镇");
 
 const descriptions: Record<string, string> = {
     "/posts": "按分类和标签翻阅文章。",
@@ -83,9 +79,9 @@ onUnmounted(() => window.removeEventListener("keydown", move));
 </script>
 
 <template>
-    <section class="town" ref="scene" :aria-label="townName">
-        <div class="map-stage" :class="{ 'town-map': inCity }" :data-town="inCity ? home.id : undefined">
-            <SpriteStrip v-if="!inCity" class="flower-bed" name="flowers" />
+    <section class="town" ref="scene" :aria-label="home.name">
+        <div class="map-stage">
+            <SpriteStrip class="flower-bed" name="flowers" />
             <button class="actor red" aria-label="打开训练家卡" @click="openSection('#trainer')">
                 <SpriteStrip name="walk" />
             </button>
@@ -107,7 +103,7 @@ onUnmounted(() => window.removeEventListener("keydown", move));
             </template>
         </nav>
         <button class="speech" @click="tip >= 0 ? select(current) : nav?.querySelectorAll('a')[current]?.click()">
-            <span class="dialog-line welcome-line" style="--letters: 8">欢迎来到{{ townName }}！</span>
+            <span class="dialog-line welcome-line" style="--letters: 8">欢迎来到{{ home.name }}！</span>
             <span aria-live="polite" aria-atomic="true">
                 <span class="dialog-line" :class="{ opening }" :key="hint" :style="{ '--letters': hint.length + 1 }">
                     {{ hint }}<i class="caret"></i>

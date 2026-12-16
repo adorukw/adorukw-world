@@ -225,7 +225,7 @@
 .entry:hover h3 { color: var(--bar) }
 
 @media (min-aspect-ratio: 5/3) {
-    .map-stage { top: -4vw }
+    .map-stage { min-width: 816px; top: -4vw }
 }
 @media (min-aspect-ratio: 19/10) {
     .town { height: max(53vw, 640px) }
@@ -267,7 +267,7 @@
 }
 @media (max-width: 700px), (max-aspect-ratio: 4/5) {
     .town { --inset: 12px; --unit: 2px; min-height: 560px }
-    .map-stage { left: 0; transform: translateX(min(-14%, calc(100vw - 176px - 34%))) }
+    .map-stage { min-width: max(117vw, 816px); left: 0; transform: translateX(min(-14%, calc(100vw - 176px - 34%))) }
     .neighbor { display: none }
     .red { left: 25%; top: 41% }
     .partner { left: 29.5%; top: 41% }
