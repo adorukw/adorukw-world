@@ -1,30 +1,28 @@
 # 用 uv 启动后端
 
-先[安装 uv](https://docs.astral.sh/uv/getting-started/installation/)，用 `uv --version` 确认命令可用。项目要求 Python 3.11 或更高版本，uv 默认可以自动下载缺少的解释器。
+安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，用 `uv --version` 确认命令可用。项目要求 Python 3.11 或更高版本。以下命令从仓库根目录执行。
 
-## 日常开发
-
-从仓库根目录执行下列命令。启动时 Alembic 会自动迁移数据库，默认使用 `server/adoruworld.db`。如果只想试运行，请先看下一节。
+## 本地开发
 
 ```bash
-uv run --directory server --locked uvicorn app.main:app --reload
+uv sync --directory server --locked
+uv run --directory server --locked python -m scripts.run
 ```
 
-首次运行会根据 `server/uv.lock` 创建并同步 `server/.venv`，无需手动激活。首次下载依赖需要联网。`--directory server` 让应用从正确的目录加载模块和上传文件。
+日常可以直接运行 `make api`。uv 使用 `server/.venv`，开发入口监视 `server/app/` 的代码变化。按 Ctrl+C 停止。启动时默认执行 Alembic 迁移，使用 `server/adoruworld.db` 和 `server/uploads/`。已有重要数据时先保存数据库和上传目录的副本。
 
-打开 [服务首页](http://127.0.0.1:8000/) 检查名称和版本，访问 [Swagger UI](http://127.0.0.1:8000/docs) 调试接口。修改 Python 文件后服务会自动重载。按 Ctrl+C 停止。端口占用时在命令末尾加 `--port 8001`，并同步调整访问地址和前端代理。
+打开 [系统信息](http://127.0.0.1:8000/api/v2/system/info) 或 [Swagger UI](http://127.0.0.1:8000/docs) 验证。需要更换端口时，在 `server/.env` 中设置 `UVICORN_PORT=8001`，并修改前端的 `DEV_PROXY_TARGET`。完整示例见 [server/.env.example](../server/.env.example)。进程环境变量优先，修改配置后重启服务。
 
-## 用临时数据库试运行
+## 隔离试运行
 
-在 Linux 或 macOS 的仓库根目录执行。这里的环境变量只对本次启动生效。
+以下命令在 Linux 或 macOS 创建临时目录，数据库和上传文件都存放在其中。系统清理临时目录后这些数据可能丢失。
 
 ```bash
-DATABASE_URL="sqlite+aiosqlite:///$(mktemp -d)/dev.db" \
-  uv run --directory server --locked uvicorn app.main:app --reload
+workdir="$(mktemp -d)"
+DATABASE_URL="sqlite+aiosqlite:///$workdir/dev.db" UPLOAD_DIR="$workdir/uploads" \
+  uv run --directory server --locked python -m scripts.run
 ```
 
-临时数据库不会自动删除。上传操作仍会写入 `server/uploads/`。
+## 依赖与检查
 
-## 维护依赖
-
-从仓库根目录运行 `uv sync --directory server --locked` 可以只安装依赖。若提示锁文件过期，先确认 `server/pyproject.toml` 的变更，再运行 `uv lock --directory server` 并提交更新后的锁文件。新增运行依赖时使用 `uv add --directory server 包名`，同时更新保留给 pip 用户的 `server/requirements.txt`。
+使用 `uv add --directory server 包名` 添加运行依赖，开发工具加 `--dev`。提交 `pyproject.toml` 和 `uv.lock`。生产安装用 `uv sync --directory server --locked --no-dev`。仓库根目录运行 `make test-api` 执行 Ruff 和 pytest，测试自动使用独立的临时库。迁移、备份和发布见[系统架构与部署](8_系统架构与部署.md)。
