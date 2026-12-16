@@ -2,10 +2,11 @@ import { defineStore } from "pinia";
 import { onScopeDispose, ref } from "vue";
 
 const key = "adoru-world:background";
-export type Background = "classic" | "celadon";
+export type Background = "classic" | "town";
 
 function parseBackground(value: string | null): Background {
-  return value === "celadon" ? "celadon" : "classic";
+  // 兼容旧版只提供玉虹市时保存的偏好。
+  return value === "town" || value === "celadon" ? "town" : "classic";
 }
 
 export const useSettingsStore = defineStore("settings", () => {

@@ -5,10 +5,15 @@ import soundtrack from "./assets/audio/未白镇.mp3";
 const player = ref<HTMLAudioElement>();
 const music = reactive({
     playing: false,
+    failed: false,
     toggle() {
         const audio = player.value;
         if (!audio) return;
-        if (audio.paused) audio.play().catch(() => { music.playing = false; });
+        music.failed = false;
+        if (audio.error) audio.load();
+        if (audio.paused) audio.play().catch(error => {
+            if (error.name !== "AbortError") music.failed = true;
+        });
         else audio.pause();
     },
 });
@@ -17,6 +22,7 @@ provide("music", music);
 
 <template>
     <audio ref="player" loop preload="none" :src="soundtrack"
-        @playing="music.playing = true" @pause="music.playing = false" />
+        @playing="music.playing = true; music.failed = false" @pause="music.playing = false"
+        @error="music.playing = false; music.failed = true" />
     <router-view />
 </template>

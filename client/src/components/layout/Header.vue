@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, inject } from "vue";
+import { ref } from "vue";
 import { navItems } from "@/constants";
+import MusicToggle from "@/components/ui/MusicToggle.vue";
 const open = ref(false);
-const music = inject<{ playing: boolean; toggle: () => void }>("music");
 </script>
 
 <template>
@@ -15,9 +15,7 @@ const music = inject<{ playing: boolean; toggle: () => void }>("music");
                 </router-link>
                 <router-link to="/search" @click="open = false">搜索</router-link>
             </nav>
-            <button v-if="music" class="sound" :aria-pressed="music.playing" @click="music.toggle">
-                音乐 {{ music.playing ? '开' : '关' }}
-            </button>
+            <MusicToggle class="sound" />
             <button class="menu" aria-label="导航菜单" aria-controls="routes" :aria-expanded="open" @click="open = !open">START</button>
         </div>
     </header>

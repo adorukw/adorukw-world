@@ -2,11 +2,13 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import SpriteStrip from "@/components/ui/SpriteStrip.vue";
 import { navItems } from "@/constants";
+import { townForRoute } from "@/config/towns";
 import { useSettingsStore } from "@/store";
 
 const settings = useSettingsStore();
-const inCity = computed(() => settings.background === "celadon");
-const townName = computed(() => inCity.value ? "玉虹市" : "真新镇");
+const home = townForRoute("Home");
+const inCity = computed(() => settings.background === "town");
+const townName = computed(() => inCity.value ? home.name : "真新镇");
 
 const descriptions: Record<string, string> = {
     "/posts": "按分类和标签翻阅文章。",
@@ -82,7 +84,7 @@ onUnmounted(() => window.removeEventListener("keydown", move));
 
 <template>
     <section class="town" ref="scene" :aria-label="townName">
-        <div class="map-stage" :class="{ 'celadon-map': inCity }">
+        <div class="map-stage" :class="{ 'town-map': inCity }" :data-town="inCity ? home.id : undefined">
             <SpriteStrip v-if="!inCity" class="flower-bed" name="flowers" />
             <button class="actor red" aria-label="打开训练家卡" @click="openSection('#trainer')">
                 <SpriteStrip name="walk" />

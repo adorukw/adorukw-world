@@ -1,14 +1,56 @@
-/* Celadon City.png 的室外地图从 (8,24) 开始，尺寸 960 × 640。
-   每侧少取几个像素，避免缩放时露出图集边缘。 */
-.celadon-map {
-    aspect-ratio: 3 / 2;
-    background: #73cda4 url("../assets/firered/celadon-city.png") no-repeat;
-    background-size: calc(100% * 1472 / 954) calc(100% * 1344 / 636);
-    background-position: calc(100% * 11 / (1472 - 954)) calc(100% * 26 / (1344 - 636));
+/* 图集左上角为室外全景，起点均为 (8, 24)。按原图尺寸计算取景，
+   四边各留 1px，避免缩放时带入室内地图和标题。 */
+.town-map {
+    --map-w: 768;
+    --map-h: 640;
+    --sheet-h: 672;
+    --ratio: calc(var(--map-w) / var(--map-h));
+    aspect-ratio: var(--ratio);
+    background: #73cda4 var(--sheet) no-repeat;
+    background-size: calc(100% * var(--sheet-w) / (var(--map-w) - 2))
+                     calc(100% * var(--sheet-h) / (var(--map-h) - 2));
+    background-position: calc(100% * 9 / (var(--sheet-w) - var(--map-w) + 2))
+                         calc(100% * 25 / (var(--sheet-h) - var(--map-h) + 2));
     image-rendering: pixelated;
 }
-[data-background="celadon"] { isolation: isolate }
-[data-background="celadon"] .world { background: transparent }
+[data-town="celadon"] {
+    --sheet: url("../assets/firered/celadon-city.png");
+    --sheet-w: 1472; --sheet-h: 1344; --map-w: 960;
+}
+[data-town="vermilion"] {
+    --sheet: url("../assets/firered/vermilion-city.png");
+    --sheet-w: 1216;
+}
+[data-town="cerulean"] {
+    --sheet: url("../assets/firered/cerulean-city.png");
+    --sheet-w: 1496;
+}
+[data-town="fuchsia"] {
+    --sheet: url("../assets/firered/fuchsia-city.png");
+    --sheet-w: 1496;
+}
+[data-town="lavender"] {
+    --sheet: url("../assets/firered/lavender-town.png");
+    --sheet-w: 848; --sheet-h: 360; --map-w: 384; --map-h: 320;
+}
+[data-town="saffron"] {
+    --sheet: url("../assets/firered/saffron-city.png");
+    --sheet-w: 2320; --sheet-h: 912; --map-w: 1056; --map-h: 880;
+}
+[data-town="pewter"] {
+    --sheet: url("../assets/firered/pewter-city.png");
+    --sheet-w: 1032; --sheet-h: 872;
+}
+[data-town="viridian"] {
+    --sheet: url("../assets/firered/viridian-city.png");
+    --sheet-w: 1360;
+}
+[data-town="cinnabar"] {
+    --sheet: url("../assets/firered/cinnabar-island.png");
+    --sheet-w: 1205; --sheet-h: 632; --map-w: 384; --map-h: 320;
+}
+[data-background="town"] { isolation: isolate }
+[data-background="town"] .world { background: transparent }
 .city-backdrop {
     position: fixed;
     inset: 0;
@@ -17,44 +59,50 @@
     pointer-events: none;
     background: #193c52;
 }
-.city-backdrop .celadon-map {
+.city-backdrop .town-map {
     position: absolute;
-    width: max(100%, 150lvh);
+    width: max(100%, calc(100lvh * var(--ratio)));
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
     opacity: .77;
 }
 @media(max-aspect-ratio: 3/4) {
-    .city-backdrop .celadon-map { left: 50%; transform: translate(-26%, -50%) }
+    .city-backdrop [data-town="celadon"] { transform: translate(-26%, -50%) }
 }
 
-/* 首页以百货大楼东侧路口为中心，人物与地图同步缩放。 */
-.map-stage.celadon-map {
-    width: max(160%, 225svh, 1360px);
-    left: 44%;
-    top: 48%;
-    transform: translate(-35%, -36%);
+/* 首页尽量展示城市全貌，竖屏才将百货大楼东侧路口移到菜单左边。 */
+.map-stage.town-map {
+    width: max(100%, 150svh, 960px);
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
 }
-.celadon-map .actor { width: calc(100% * 16 / 954) }
-.celadon-map .red { left: 34.25%; top: 34.5% }
-.celadon-map .partner { left: 32.25%; top: 34.5% }
-.celadon-map .neighbor { left: 41%; top: 33% }
+.town-map .actor { width: calc(100% * 16 / (var(--map-w) - 2)) }
+.town-map .actor::after { content: ""; position: absolute; inset: -6px -2px }
+.town-map .red { left: 34.25%; top: 34.5% }
+.town-map .partner { left: 32.25%; top: 34.5% }
+.town-map .neighbor { left: 41%; top: 33% }
 @media(max-width: 700px), (max-aspect-ratio: 4/5) {
-    .map-stage.celadon-map { left: calc((100% - 144px) / 2) }
+    .map-stage.town-map {
+        width: max(201svh, 1250px);
+        left: calc((100% - 144px) / 2);
+        top: 48%;
+        transform: translate(-35%, -36%);
+    }
 }
 
 /* 为直接叠在街景上的文字加底，保留已有窗口的像素边框。 */
-[data-background="celadon"] :is(.reading-head, .archive-year h2, .dex-end > span, .catalog-pager, .map-caption),
-[data-background="celadon"] .world[data-page="Admin"] .justify-between:has(+ .pixel-card) {
+[data-background="town"] :is(.reading-head, .archive-year h2, .dex-end > span, .catalog-pager, .map-caption),
+[data-background="town"] .world[data-page="Admin"] .justify-between:has(+ .pixel-card) {
     padding: 8px 14px;
     background: #f7ffff;
     border-block: 3px solid #4a73a5;
     color: #394a63;
     text-shadow: var(--letter);
 }
-[data-background="celadon"] .archive-year h2::after { display: none }
-[data-background="celadon"] .catalog-pager { justify-self: center }
-[data-background="celadon"] .dex-type { background-color: var(--pale) }
+[data-background="town"] .archive-year h2::after { display: none }
+[data-background="town"] .catalog-pager { justify-self: center }
+[data-background="town"] .dex-type { background-color: var(--pale) }
 
 .world[data-page="Settings"] { display: grid; align-items: center; padding-block: 20px }
