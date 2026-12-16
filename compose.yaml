@@ -1,0 +1,30 @@
+name: adoru-world
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/server.Dockerfile
+    environment:
+      DOCS: ${DOCS:-false}
+      LEGACY_API: ${LEGACY_API:-true}
+      UPLOADS: ${UPLOADS:-true}
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v2/system/info', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    restart: unless-stopped
+volumes:
+  data:
