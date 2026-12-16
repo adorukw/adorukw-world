@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../client/src/styles/system.css">
 <link rel="stylesheet" href="../client/src/styles/world.css">
 <link rel="stylesheet" href="../client/src/styles/dex.css">
+<link rel="stylesheet" href="../client/src/styles/motion.css">
 <style>
 /* 图册排版。原版切片与交互控件使用前端实际样式。 */
 :root { --width: 1152px }
@@ -75,7 +76,16 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
 .preview span:first-child { background: var(--bag) }
 .preview span:last-child { background: var(--blue); color: white; grid-column: 1/-1 }
 .preview.narrow { width: 320px; grid-template-columns: 100% }
-.motion.off .caret { animation: none }
+.motion.off *, .motion.off *::before { animation: none !important }
+.motion .speech { font-size: clamp(18px, 2vw, 24px) }
+.motion .demo-meter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 12px }
+.motion .dex-meter { width: min(204px, 50vw); height: 18px }
+.motion .demo-actions { display: flex; gap: 8px; flex-wrap: wrap }
+.motion .switches { padding-inline: 0 }
+@media (prefers-reduced-motion: no-preference) {
+    .motion .speech { animation: window-open 160ms steps(5) }
+    .motion .dialog-line { animation-delay: 130ms }
+}
 .origin { color: #fff; background: #005273; padding: 20px 24px }
 .origin a { text-decoration: underline }
 .origin p { font-size: 15px }
@@ -245,16 +255,35 @@ code { font: 15px/1.5 monospace; color: #39526b; overflow-wrap: anywhere }
 <section id="motion">
     <h2><span>06</span>动效</h2>
     <div class="motion">
-        <div class="speech">现在要打开背包吗？<i class="caret"></i></div>
-        <button id="toggle" class="pixel-btn" aria-pressed="false">暂停示例动效</button>
+        <div class="switches" id="demo-select" role="group" aria-label="动效示例">
+            <button aria-pressed="true">冒险日志</button>
+            <button aria-pressed="false">图鉴</button>
+            <button aria-pressed="false">训练家卡</button>
+        </div>
+        <div id="demo-screen" aria-live="polite">
+            <div class="speech"><span class="dialog-line" style="--letters:11">阅读最新和精选文章。<i class="caret"></i></span></div>
+            <div class="demo-meter dex-page" data-category="anime">
+                <i class="loading-spinner" aria-hidden="true"></i>
+                <span>评分</span><span class="dex-meter"><span style="width:80%"></span></span>8
+            </div>
+        </div>
+        <div class="demo-actions">
+            <button id="replay" class="pixel-btn">重播动效</button>
+            <button id="toggle" class="pixel-btn" aria-pressed="false">暂停示例动效</button>
+        </div>
     </div>
-    <p>主菜单光标直接跳到下一行。对话箭头按 800 ms 周期切换两个位置，按键按下移动 2 px。系统启用减少动态效果时停用箭头动画和按键位移。</p>
-    <p>在首页使用 ↑ ↓ 或指针选择菜单，按 Enter 或点击确认。触屏可直接点选。菜单、标题和正文保留可读文本。</p>
+    <p>试着切换上方菜单或重播示例。对话框先从中线展开，再以每字 28 毫秒的节奏显示说明。光标每 720 毫秒走完一轮，评分条在 400 毫秒内分十步填充。进入新页面时，黑场在 160 毫秒内向上下两侧打开，期间仍可操作。</p>
+    <h3>真新镇和背包</h3>
+    <p>在真新镇按 ↑ ↓ 移动光标，按 Enter 确认。点皮卡丘可轮换提示，再点对话框回到菜单说明。点训练家打开卡片，点右侧住宅前的人物进入图鉴。窄屏会隐藏右侧人物，图鉴仍在菜单中。</p>
+    <p>切换“最新文章”和“精选文章”时，背包播放开合帧。从主菜单进入日志后，按 ↓ 选中第一篇文章，按 ↑ 跳到全部归档。在列表中用方向键切换预览，按 Enter 阅读。焦点在日志或训练家卡区域时，按 Esc 回到主菜单。</p>
+    <h3>图鉴和笔记</h3>
+    <p>用 Tab 将焦点移到图鉴分类或作品，再用方向键选择，按 Enter 打开。状态下拉菜单中按 Esc 收起。在笔记目录中，↑ ↓ 移动，← 收起文件夹，→ 展开，Enter 打开笔记。</p>
+    <p>系统启用“减少动态效果”后，页面直接显示文字和最终状态。分类、操作提示和键盘导航仍可使用，示例也遵守系统设置。</p>
 </section>
 <footer class="origin">
     <p>图集来自用户提供的 client/assets/firered.zip。人物取自 Overworld NPCs.png、Pokémon (Overworld).png 和 Player Sprites.png。对话窗来自 Fame Checker.png，光标来自 Professor Oak's Opening Lecture.png，提示箭头来自 HP Bars &amp; In-battle Menu.png。物品取自 Items.png。图鉴栖息地取自 Pokédex.png，分类精灵球取自 Pokémon Summary Menu.png（pietje500）。</p>
-    <p>图集署名见原文件。Menu Frames 署名 EternalLight，Fonts 署名 Agrs，Pokémon (Overworld) 署名 null。使用时保留原图集出处。</p>
-    <a href="../client/src/styles/system.css">基础规范</a>　<a href="../client/src/styles/world.css">场景布局</a>　<a href="../client/src/styles/pages.css">内容页</a>　<a href="../client/src/styles/dex.css">图鉴样式</a>　<a href="#top">回到顶部</a>
+    <p>主角、伙伴、花丛和背包分别使用 Player Sprites.png、Pokémon (Overworld).png、Animated Tiles.png（Kepler27）和 Interface &amp; Bag Screens.png 的原始帧。图集署名见原文件。Menu Frames 署名 EternalLight，Fonts 署名 Agrs，Pokémon (Overworld) 署名 null。使用时保留原图集出处。</p>
+    <a href="../client/src/styles/system.css">基础规范</a>　<a href="../client/src/styles/world.css">场景布局</a>　<a href="../client/src/styles/pages.css">内容页</a>　<a href="../client/src/styles/dex.css">图鉴样式</a>　<a href="../client/src/styles/motion.css">动效样式</a>　<a href="#top">回到顶部</a>
 </footer>
 </main>
 </div>
@@ -325,8 +354,22 @@ choose('#sizes',(_,i)=>{
     $('.preview').classList.toggle('narrow',!!i);
     $('#size-note').textContent=i?'手机把背包入口放到列表上方，日期收起，文章标题优先。':desktop;
 });
+function replayMotion() {
+    const screen=$('#demo-screen');
+    screen.replaceWith(screen.cloneNode(true));
+}
+choose('#demo-select',(_,i)=>{
+    const hint=['阅读最新和精选文章。','看看我收藏的作品。','查看训练家和站点记录。'][i];
+    const line=$('#demo-screen .dialog-line');
+    line.firstChild.textContent=hint;
+    line.style.setProperty('--letters',hint.length+1);
+    $('.demo-meter').dataset.category=['anime','movie','music'][i];
+    replayMotion();
+});
+$('#replay').onclick=replayMotion;
 $('#toggle').onclick=()=>{
     const off=$('.motion').classList.toggle('off');
+    $('#replay').disabled=off;
     $('#toggle').setAttribute('aria-pressed',String(off));
     $('#toggle').textContent=off?'播放示例动效':'暂停示例动效';
 };
