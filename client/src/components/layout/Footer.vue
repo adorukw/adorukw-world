@@ -9,34 +9,21 @@
 </template>
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from "vue";
-import { systemApi } from "@/api";
+import { useSystemStore } from "@/store/system";
 import { socialLinks } from "@/constants/index";
 
-const launchDate = ref<Date>(new Date("2026-01-01T00:00:00Z"));
+const system = useSystemStore();
+const now = ref(Date.now());
+let timer: number | undefined;
 
-const getLaunchDate = async () => {
-    const response = await systemApi.systemInfo();
-    launchDate.value = new Date(response.launch_date);
-};
-
-onMounted(async () => {
-    await getLaunchDate();
+onMounted(() => {
+    timer = window.setInterval(() => { now.value = Date.now(); }, 1000);
 });
-
-const uptimeSeconds = ref(0);
-let uptimeTimer: number | null = null;
-
-const calculateUptime = () => {
-    const now = new Date();
-    const diffInSeconds = Math.floor(
-        (now.getTime() - launchDate.value.getTime()) / 1000,
-    );
-    uptimeSeconds.value = diffInSeconds;
-};
+onUnmounted(() => window.clearInterval(timer));
 
 const formattedUptime = computed(() => {
-    const seconds = uptimeSeconds.value;
-
+    if (!system.launchDate) return "—";
+    const seconds = Math.max(0, Math.floor((now.value - system.launchDate) / 1000));
     const days = Math.floor(seconds / (24 * 60 * 60));
     const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
     const minutes = Math.floor((seconds % (60 * 60)) / 60);
@@ -53,17 +40,4 @@ const formattedUptime = computed(() => {
     }
 });
 
-onMounted(() => {
-    calculateUptime();
-    uptimeTimer = window.setInterval(() => {
-        calculateUptime();
-    }, 1000);
-});
-
-onUnmounted(() => {
-    if (uptimeTimer) {
-        clearInterval(uptimeTimer);
-        uptimeTimer = null;
-    }
-});
 </script>

@@ -1,43 +1,15 @@
-import { request } from "@/utils";
-import type { DexArchiveResponse, DexResponse, DexCreate, DexUpdate, DexStats } from "@/types";
+import type { DexArchiveResponse, DexResponse, DexCreate, DexUpdate, DexStats, DexStatus, DexCategory } from "@/types";
+import { request, collection } from "./resource";
+
+type Filters = {
+  category?: DexCategory;
+  status?: DexStatus;
+  sort?: "title" | "createdAt" | "rating" | "year";
+};
 
 export const dexApi = {
-  archives: () => request<DexArchiveResponse[]>("/dexs/archives"),
-  list: (params?: {
-    category?: string;
-    status?: string;
-    skip?: number;
-    limit?: number;
-  }) => {
-    const query = params
-      ? "?" +
-        new URLSearchParams(
-          Object.fromEntries(
-            Object.entries(params)
-              .filter(([_, v]) => v !== undefined)
-              .map(([k, v]) => [k, String(v)]),
-          ),
-        ).toString()
-      : "";
-    return request<DexResponse[]>(`/dexs${query}`);
-  },
-  getBySlug: (slug: string) => request<DexResponse>(`/dexs/slug/${slug}`),
-  getRelated: (slug: string) =>
-    request<DexResponse[]>(`/dexs/slug/${slug}/related`),
-  getById: (id: string) => request<DexResponse>(`/dexs/${id}`),
-  create: (data: DexCreate) =>
-    request<DexResponse>("/dexs", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
-  update: (id: string, data: DexUpdate) =>
-    request<DexResponse>(`/dexs/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(data),
-    }),
-  delete: (id: string) =>
-    request<void>(`/dexs/${id}`, {
-      method: "DELETE",
-    }),
-  stats: () => request<DexStats>(`/dexs/stats`),
+  ...collection<DexResponse, DexCreate, DexUpdate, Filters>("/dex"),
+  archives: () => request<DexArchiveResponse[]>("/dex/archives"),
+  getRelated: (slug: string) => request<DexResponse[]>("/dex/slug/" + encodeURIComponent(slug) + "/related"),
+  stats: () => request<DexStats>("/dex/stats"),
 };

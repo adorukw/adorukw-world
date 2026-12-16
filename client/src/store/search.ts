@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from "@/config/runtime";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { searchApi as api } from "@/api";
@@ -11,7 +12,7 @@ export const useSearchStore = defineStore("search", () => {
   const loading = ref(false);
   const error = ref<string | null>(null);
   const skip = ref(0);
-  const limit = ref(20);
+  const limit = ref(PAGE_SIZE.search);
 
   let requestId = 0;
 

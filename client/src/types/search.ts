@@ -3,16 +3,9 @@ export interface SearchResultItem {
   type: "post" | "dex" | "media";
   title: string;
   slug: string;
-  description: string;
-  coverImage: string;
-  createdAt: string;
+  description: string | null;
+  coverImage: string | null;
+  createdAt: string | null;
   matchedFields: string[];
   entityData: Record<string, any>;
-}
-
-export interface SearchResponse {
-  items: SearchResultItem[];
-  total: number;
-  skip: number;
-  limit: number;
 }

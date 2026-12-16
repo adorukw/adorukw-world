@@ -22,6 +22,7 @@ export interface MediaCreate {
 }
 
 export interface MediaUpdate {
+  slug?: string;
   title?: string;
   metaData?: Record<string, any>;
   tagIds?: string[];
@@ -42,6 +43,7 @@ export interface MediaResponse {
 }
 
 export interface MediaUploadResponse {
+  metadata: Record<string, unknown>;
   filePath: string;
   fileSize: number;
   mimeType: string;

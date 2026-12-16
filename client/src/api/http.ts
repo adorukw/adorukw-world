@@ -1,0 +1,42 @@
+export type Query = Record<string, string | number | boolean | undefined>;
+export type PageRequest = { skip?: number; limit?: number; order?: "asc" | "desc" };
+export type Page<T> = { items: T[]; total: number; skip: number; limit: number };
+
+export function queryString(query: Query = {}) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  return params.size ? "?" + params : "";
+}
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function createRequest(base: string, send: typeof fetch = fetch) {
+  return async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    const headers = new Headers(options.headers);
+    if (typeof options.body === "string") headers.set("Content-Type", "application/json");
+    const response = await send(base + path, { ...options, headers });
+    if (response.status === 204) return undefined as T;
+    const body = await response.json().catch(() => null);
+    if (!response.ok) {
+      const error = body?.error;
+      const issue = error?.details?.[0];
+      const message = issue ? [issue.field, issue.message].join(" ") : error?.message;
+      throw new ApiError(response.status, error?.code || "HTTP_ERROR", message || "请求失败 " + response.status);
+    }
+    if (!body || typeof body !== "object" || !("data" in body)) {
+      throw new ApiError(response.status, "INVALID_RESPONSE", "接口响应格式错误，请检查 API 版本");
+    }
+    return body.data;
+  };
+}

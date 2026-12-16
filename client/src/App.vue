@@ -2,6 +2,9 @@
 import { provide, reactive, ref } from "vue";
 import soundtrack from "./assets/audio/未白镇.mp3";
 
+import { useSystemStore } from "@/store/system";
+
+void useSystemStore().load();
 const player = ref<HTMLAudioElement>();
 const music = reactive({
     playing: false,

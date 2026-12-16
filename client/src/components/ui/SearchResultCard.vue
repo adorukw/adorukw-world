@@ -8,13 +8,6 @@ const props = defineProps<{
     item: SearchResultItem;
 }>();
 
-// const routerLink = computed(() => {
-//     const { type, slug } = props.item
-//     if (type === 'post') return `/posts/${slug}`
-//     if (type === 'dex') return `/dexes/${slug}`
-//     return '/admin/medias'
-// })
-
 // 从 entityData 里提取分类/标签用于展示
 const categoryName = computed(() => {
     if (props.item.type === "post")

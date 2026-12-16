@@ -1,174 +1,21 @@
 <script setup lang="ts">
 import PixelBadge from "@/components/ui/PixelBadge.vue";
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useRoute } from "vue-router";
-import { marked } from "marked";
-import hljs from "highlight.js";
-import "highlight.js/styles/atom-one-dark.css";
+import { renderMarkdown, handleContentClick } from "@/utils/markdown";
 import Layout from "@/components/layout/Layout.vue";
 import PostCard from "@/components/ui/PostCard.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 import TocTree from "@/components/ui/TocTree.vue";
-import { usePostStore } from "@/store";
-import type { PostResponse } from "@/types";
-import type { TocItem } from "@/types";
-
-const postStore = usePostStore();
+import { postApi } from "@/api";
+import { useDetail } from "@/composables/useDetail";
 
 const route = useRoute();
-
 const readingProgress = ref(0);
-
-const post = ref<PostResponse | null>(null);
-const relatedPosts = ref<PostResponse[]>([]);
-
-watch(
-    () => route.params.slug,
-    async (newSlug) => {
-        if (!newSlug) return;
-        const slug = newSlug as string;
-
-        postStore.loading = true;
-
-        await postStore.getPostBySlug(slug);
-        post.value = postStore.currentPost;
-
-        await postStore.getRelatedPosts(route.params.slug as string);
-        relatedPosts.value = postStore.relatedPosts;
-    },
-    { immediate: true },
-);
-
-const slugify = (text: string) => {
-    return text
-        .toLowerCase()
-        .replace(/[^\w\u4e00-\u9fa5]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-};
-
-marked.use({
-    breaks: true,
-    gfm: true,
-    renderer: {
-        heading({ text, depth }) {
-            const id = slugify(text);
-            return `<h${depth} id="${id}" style="scroll-margin-top: 130px">${text}</h${depth}>`;
-        },
-        code({ text, lang }) {
-            const language = lang || "";
-            const validLang = !!(language && hljs.getLanguage(language));
-            const highlighted = validLang
-                ? hljs.highlight(text, { language }).value
-                : hljs.highlightAuto(text).value;
-
-            const encodedCode = encodeURIComponent(text);
-            const langText = language ? language.toUpperCase() : "CODE";
-
-            return `
-                <div class="code-wrapper">
-                    <div class="code-header">
-                        <span class="code-lang">${langText}</span>
-                        <button class="copy-btn pixel-btn-small" data-code="${encodedCode}">
-                            复制
-                        </button>
-                    </div>
-                    <pre><code class="hljs ${language}">${highlighted}</code></pre>
-                </div>
-            `;
-        },
-    },
-});
-
-function buildTree(items: TocItem[]): TocItem[] {
-    const root: TocItem[] = [];
-    const stack: { level: number; list: TocItem[] }[] = [
-        { level: 0, list: root },
-    ];
-
-    for (const item of items) {
-        // 弹出层级 >= 当前项层级的栈顶
-        while (
-            stack.length > 0 &&
-            stack[stack.length - 1].level >= item.level
-        ) {
-            stack.pop();
-        }
-
-        const parent = stack[stack.length - 1];
-        const newNode: TocItem = { ...item, children: [] };
-        parent.list.push(newNode);
-        stack.push({ level: item.level, list: newNode.children });
-    }
-
-    return root;
-}
-
-const tocItems = computed<TocItem[]>(() => {
-    if (!post.value) return [];
-
-    // 注意：content 里的 \n 有被转义的问题，先处理
-    const rawContent = post.value.content.replace(/\\n/g, "\n");
-    const lines = rawContent.split("\n");
-
-    const items: TocItem[] = [];
-    const headingRegex = /^(#{1,6})\s+(.+)$/;
-    let insideCodeBlock = false;
-
-    for (const line of lines) {
-        // 跳过代码块内部的标题（防止 ``` 里的 # 被误抓）
-        if (line.trimStart().startsWith("```")) {
-            insideCodeBlock = !insideCodeBlock;
-            continue;
-        }
-        if (insideCodeBlock) continue;
-
-        const match = line.match(headingRegex);
-        if (match) {
-            items.push({
-                id: slugify(match[2]),
-                text: match[2].trim(),
-                level: match[1].length,
-                children: [],
-            });
-        }
-    }
-
-    return buildTree(items);
-});
-
-const renderedContent = computed(() => {
-    if (!post.value) return "";
-
-    const safeContent = post.value.content.replace(/\\n/g, "\n");
-
-    return marked.parse(safeContent) as string;
-});
-
-const handleContentClick = async (e: MouseEvent) => {
-    const target = e.target as HTMLElement;
-
-    if (target.classList.contains("copy-btn")) {
-        const encodedCode = target.getAttribute("data-code");
-        if (encodedCode) {
-            try {
-                const code = decodeURIComponent(encodedCode);
-                await navigator.clipboard.writeText(code);
-
-                const originalText = target.innerText;
-                target.innerText = "已复制!";
-                target.classList.add("copied");
-
-                setTimeout(() => {
-                    target.innerText = originalText;
-                    target.classList.remove("copied");
-                }, 2000);
-            } catch (err) {
-                console.error("复制失败:", err);
-                target.innerText = "失败";
-            }
-        }
-    }
-};
+const { record: post, related: relatedPosts, loading } = useDetail(postApi);
+const documentView = computed(() => renderMarkdown(post.value?.content.replace(/\\n/g, "\n") ?? ""));
+const tocItems = computed(() => documentView.value.toc);
+const renderedContent = computed(() => documentView.value.html);
 
 const handleScroll = () => {
     const scrollTop = window.scrollY;
@@ -176,7 +23,7 @@ const handleScroll = () => {
         document.documentElement.scrollHeight - window.innerHeight;
     readingProgress.value = Math.min(
         100,
-        Math.round((scrollTop / docHeight) * 100),
+        Math.round((scrollTop / Math.max(1, docHeight)) * 100),
     );
 };
 
@@ -187,6 +34,8 @@ const scrollToTop = () => {
 onMounted(() => {
     window.addEventListener("scroll", handleScroll);
 });
+
+onUnmounted(() => window.removeEventListener("scroll", handleScroll));
 
 watch(
     () => route.params.slug,
@@ -315,7 +164,7 @@ watch(
             </article>
         </template>
 
-        <template v-else-if="postStore.loading">
+        <template v-else-if="loading">
             <div
                 class="min-h-[60vh] flex items-center justify-center bg-gray-50"
             >

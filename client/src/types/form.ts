@@ -1,3 +1,5 @@
+import type { MediaUploadResponse } from "./media";
+
 export interface FormField {
   key: string;
   label: string;
@@ -8,17 +10,13 @@ export interface FormField {
     | "multiSelect"
     | "switch"
     | "number"
+    | "date"
     | "file"
     | "mediaPicker";
   required?: boolean;
   rows?: number;
-  optionsGetter?: () => Promise<{ label: string; value: any; color?: string }[]>;
+  optionsGetter?: () => Promise<{ label: string; value: string; color?: string }[]>;
   placeholder?: string;
-  uploadApi?: (file: File) => Promise<any>;
+  uploadApi?: (file: File) => Promise<MediaUploadResponse>;
   accept?: string;
-}
-
-export interface FormConfig<TData> {
-  fields: FormField[];
-  saveApi: (data: TData, id?: string) => Promise<any>;
 }

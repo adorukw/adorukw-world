@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGE_SIZE } from "@/config/runtime";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import Layout from "@/components/layout/Layout.vue";
@@ -27,7 +28,7 @@ const posts = computed(() => filtered.value.flatMap(item => "post" in item ? [it
         }
     }));
 
-const pageSize = 12;
+const pageSize: number = PAGE_SIZE.catalog;
 const pages = computed(() => Math.max(1, Math.ceil(posts.value.length / pageSize)));
 const page = computed(() => Math.min(pages.value, Math.max(1, Math.floor(Number(route.query.page) || 1))));
 const visible = computed(() => posts.value.slice((page.value - 1) * pageSize, page.value * pageSize));

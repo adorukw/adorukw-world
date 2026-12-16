@@ -77,22 +77,7 @@ export interface DexCreate {
   genreIds?: string[];
 }
 
-export interface DexUpdate {
-  slug?: string;
-  title?: string;
-  originalTitle?: string;
-  coverImage?: string;
-  category?: DexCategory;
-  status?: DexStatus;
-  rating?: number;
-  startDate?: string;
-  finishDate?: string;
-  comment?: string;
-  summary?: string;
-  creator?: string;
-  year?: number;
-  genreIds?: string[];
-}
+export type DexUpdate = Partial<DexCreate>;
 
 export interface DexStats {
   total: number;

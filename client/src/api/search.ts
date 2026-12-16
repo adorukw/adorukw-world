@@ -1,17 +1,8 @@
-import { request } from "@/utils";
-import type { SearchResponse } from "@/types";
+import type { SearchResultItem } from "@/types";
+import { queryString, type Page } from "./http";
+import { request } from "./resource";
 
 export const searchApi = {
-  search: async (
-    q: string,
-    type?: "post" | "dex" | "media",
-    skip = 0,
-    limit = 20,
-  ) => {
-    const params = new URLSearchParams({ q });
-    if (type) params.set("type", type);
-    params.set("skip", String(skip));
-    params.set("limit", String(limit));
-    return request<SearchResponse>(`/search?${params.toString()}`);
-  },
+  search: (q: string, type: SearchResultItem["type"] | undefined, skip: number, limit: number) =>
+    request<Page<SearchResultItem>>("/search" + queryString({ q, type, skip, limit })),
 };

@@ -1,22 +1,24 @@
 <script setup lang="ts">
 import PixelBadge from "@/components/ui/PixelBadge.vue";
-import { computed, onMounted } from "vue";
-import { usePostStore, usePostTagStore, usePostCategoryStore } from "@/store";
+import { computed, onMounted, ref } from "vue";
+import { postApi, postTagApi, postCategoryApi } from "@/api";
+import type { PostTagResponse, PostCategoryResponse } from "@/types";
 
-const posts = usePostStore();
-const tags = usePostTagStore();
-const categories = usePostCategoryStore();
-onMounted(() => {
-    posts.getTotalPostsCount();
-    posts.getTotalWords();
-    posts.getTotalViews();
-    tags.getPostTags();
-    categories.getPostCategories();
+const stats = ref({ posts: 0, words: 0, views: 0 });
+const tags = ref<PostTagResponse[]>([]);
+const categories = ref<PostCategoryResponse[]>([]);
+onMounted(async () => {
+    const [counts, labels, groups] = await Promise.allSettled([
+        postApi.stats(), postTagApi.list(), postCategoryApi.list(),
+    ]);
+    if (counts.status === "fulfilled") stats.value = counts.value;
+    if (labels.status === "fulfilled") tags.value = labels.value;
+    if (groups.status === "fulfilled") categories.value = groups.value;
 });
 const popular = <T extends { count: number }>(items: T[]) =>
     [...items].sort((a, b) => b.count - a.count).slice(0, 10);
-const sortedCategories = computed(() => popular(categories.postCategories));
-const sortedTags = computed(() => popular(tags.postTags));
+const sortedCategories = computed(() => popular(categories.value));
+const sortedTags = computed(() => popular(tags.value));
 </script>
 
 <template>
@@ -25,9 +27,9 @@ const sortedTags = computed(() => popular(tags.postTags));
             <h2><span>TRAINER CARD</span><b>AdoruKW</b></h2>
             <div class="trainer-data">
                 <dl>
-                    <div><dt>文章</dt><dd>{{ posts.totalPostsCount }}</dd></div>
-                    <div><dt>总字数</dt><dd>{{ posts.totalWordCount }}</dd></div>
-                    <div><dt>浏览</dt><dd>{{ posts.totalViewsCount }}</dd></div>
+                    <div><dt>文章</dt><dd>{{ stats.posts }}</dd></div>
+                    <div><dt>总字数</dt><dd>{{ stats.words }}</dd></div>
+                    <div><dt>浏览</dt><dd>{{ stats.views }}</dd></div>
                 </dl>
                 <i class="trainer-art"></i>
             </div>

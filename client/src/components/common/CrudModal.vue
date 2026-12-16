@@ -1,205 +1,56 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, watch, computed } from "vue";
-import type { FormConfig, FormField } from "@/types";
+import type { FormField } from "@/types";
 import PixelBadge from "@/components/ui/PixelBadge.vue";
 import MediaPicker from "@/components/common/MediaPicker.vue";
-import {
-    postCreateConfig,
-    postUpdateConfig,
-    postCategoryCreateConfig,
-    postCategoryUpdateConfig,
-    postTagCreateConfig,
-    postTagUpdateConfig,
-    dexCreateConfig,
-    dexUpdateConfig,
-    dexGenreCreateConfig,
-    dexGenreUpdateConfig,
-    mediaTagCreateConfig,
-    mediaTagUpdateConfig,
-    mediaCreateConfig,
-    mediaUpdateConfig,
-} from "@/config";
+import { forms } from "@/config/forms";
+import { initialValues, validateForm } from "@/utils/form";
 
+import { useSystemStore } from "@/store/system";
+
+const system = useSystemStore();
 const props = defineProps<{
-    module: string;
+    module: keyof typeof forms;
+    label: string;
     mode: "create" | "update";
     initialData?: any;
 }>();
-
 const emit = defineEmits(["success", "close"]);
-
-// 根据 module 和 mode 获取对应配置
-const config = computed<FormConfig<any>>(() => {
-    const configMap: Record<
-        string,
-        Record<"create" | "update", FormConfig<any>>
-    > = {
-        posts: {
-            create: postCreateConfig,
-            update: postUpdateConfig,
-        },
-        postCategories: {
-            create: postCategoryCreateConfig,
-            update: postCategoryUpdateConfig,
-        },
-        postTags: {
-            create: postTagCreateConfig,
-            update: postTagUpdateConfig,
-        },
-        dexs: {
-            create: dexCreateConfig,
-            update: dexUpdateConfig,
-        },
-        dexGenres: {
-            create: dexGenreCreateConfig,
-            update: dexGenreUpdateConfig,
-        },
-        mediaTags: {
-            create: mediaTagCreateConfig,
-            update: mediaTagUpdateConfig,
-        },
-        medias: {
-            create: mediaCreateConfig,
-            update: mediaUpdateConfig,
-        },
-    };
-
-    // 安全检查
-    const moduleConfig = configMap[props.module];
-    if (!moduleConfig) {
-        throw new Error(`找不到模块配置: ${props.module}`);
-    }
-
-    return moduleConfig[props.mode];
-});
-
+const config = computed(() => forms[props.module][props.mode]);
 const loading = ref(false);
 const errorMsg = ref("");
+const form = reactive<Record<string, any>>({});
+const optionsMap = ref<Record<string, {label: string; value: string; color?: string}[]>>({});
 
-// 表单数据
-const form = reactive<any>({});
-
-// 选项缓存
-const optionsMap = ref<Record<string, any[]>>({});
-
-// 初始化表单
-function initForm() {
-    // 清空表单
-    Object.keys(form).forEach((key) => delete form[key]);
-
-    if (props.mode === "update" && props.initialData) {
-        Object.assign(form, props.initialData);
-
-        // ✅ 关键修复：手动映射关联字段
-        // if (props.module === 'posts') {
-        //     if (props.initialData.category && !form.categoryId) {
-        //         form.categoryId = props.initialData.category.id
-        //     }
-        //     if (props.initialData.tags && !form.tagIds) {
-        //         form.tagIds = props.initialData.tags.map((t: any) => t.id)
-        //     }
-        // }
-
-        // if (props.module === 'dexs') {
-        //     if (props.initialData.genres && !form.genreIds) {
-        //         form.genreIds = props.initialData.genres.map((g: any) => g.id)
-        //     }
-        // }
-
-        // 原有类型修正逻辑
-        config.value.fields.forEach((field) => {
-            if (field.type === "select" || field.type === "multiSelect") {
-                if (field.type === "multiSelect") {
-                    if (!Array.isArray(form[field.key])) {
-                        form[field.key] = form[field.key]
-                            ? [form[field.key]]
-                            : [];
-                    }
-                } else if (field.type === "select" && !form[field.key]) {
-                    form[field.key] = "";
-                }
-            } else if (field.type === "switch") {
-                form[field.key] = Boolean(form[field.key]);
-            }
-        });
-    } else {
-        // 创建模式：设置默认值（根据字段类型）
-        config.value.fields.forEach((field) => {
-            if (field.type === "switch") {
-                form[field.key] = false;
-            } else if (field.type === "multiSelect") {
-                form[field.key] = [];
-            } else if (field.type === "number") {
-                form[field.key] = 0;
-            } else {
-                form[field.key] = "";
-            }
-        });
-    }
-}
-
-// 加载选项
-async function loadOptions() {
-    for (const field of config.value.fields) {
-        if (field.optionsGetter) {
-            try {
-                optionsMap.value[field.key] = await field.optionsGetter();
-            } catch (error) {
-                console.error(`加载 ${field.label} 选项失败:`, error);
-                optionsMap.value[field.key] = [];
-            }
-        }
-    }
-}
+watch(() => props.initialData, row => {
+    for (const key of Object.keys(form)) delete form[key];
+    Object.assign(form, initialValues(config.value.fields, row ?? {}));
+}, { immediate: true });
 
 onMounted(async () => {
-    await loadOptions(); // 先加载选项
-    initForm(); // 再初始化表单
+    try {
+        await Promise.all(config.value.fields.map(async field => {
+            if (field.optionsGetter) optionsMap.value[field.key] = await field.optionsGetter();
+        }));
+    } catch (error) {
+        errorMsg.value = error instanceof Error ? error.message : "选项加载失败";
+    }
 });
 
-// 监听 initialData 变化，重新初始化表单
-watch(
-    () => props.initialData,
-    () => {
-        initForm();
-    },
-    { deep: true },
-);
-
-// 提交
 async function handleSubmit() {
+    if (loading.value || Object.values(uploadingFiles).some(Boolean)) return;
+    errorMsg.value = validateForm(config.value.fields, form);
+    if (errorMsg.value) return;
     loading.value = true;
-    errorMsg.value = "";
-
+    const data: any = { ...form };
     for (const field of config.value.fields) {
-        if (field.required) {
-            const val = form[field.key];
-            let isEmpty = false;
-
-            if (val === null || val === undefined) {
-                isEmpty = true;
-            } else if (typeof val === "string") {
-                isEmpty = val.trim() === "";
-            } else if (Array.isArray(val)) {
-                isEmpty = val.length === 0;
-            }
-
-            if (isEmpty) {
-                errorMsg.value = `${field.label} 不能为空`;
-                loading.value = false;
-                return; // ← 直接返回，不提交
-            }
-        }
+        if (!field.required && data[field.key] === "" && field.type !== "mediaPicker") data[field.key] = null;
     }
     try {
-        if (props.mode === "create") {
-            await config.value.saveApi(form);
-        } else {
-            await config.value.saveApi(form, props.initialData.id);
-        }
+        await config.value.saveApi(data, props.initialData?.id);
         emit("success");
-    } catch (err: any) {
-        errorMsg.value = err.message || "操作失败";
+    } catch (err) {
+        errorMsg.value = err instanceof Error ? err.message : "操作失败";
     } finally {
         loading.value = false;
     }
@@ -213,7 +64,7 @@ async function handleFileUpload(field: FormField, event: Event) {
 
     const file = input.files[0];
     if (!field.uploadApi) {
-        console.error("缺少上传API");
+        errorMsg.value = "无法上传文件";
         return;
     }
 
@@ -221,28 +72,13 @@ async function handleFileUpload(field: FormField, event: Event) {
     errorMsg.value = "";
 
     try {
-        const res = await field.uploadApi(file);
-
-        if (typeof res === "string") {
-            form[field.key] = res;
-        } else if (res && typeof res === "object") {
-            // 填充文件路径
-            form[field.key] = res.filePath;
-
-            // 自动填充其他字段（这些是后端自动分析的，不需要用户填写）
-            form["filePath"] = res.filePath;
-            form["fileSize"] = res.fileSize;
-            form["mimeType"] = res.mimeType;
-            form["mediaType"] = res.mediaType;
-            form["extension"] = res.extension;
-
-            // 自动填充元数据（如果有的话）
-            if (res.metadata && Object.keys(res.metadata).length > 0) {
-                form["metaData"] = res.metadata;
-            }
-        }
-    } catch (err: any) {
-        errorMsg.value = err.message || "文件上传失败";
+        const { filePath, fileSize, mimeType, mediaType, metadata } = await field.uploadApi(file);
+        Object.assign(form, {
+            [field.key]: filePath, filePath, fileSize, mimeType, mediaType, metaData: metadata,
+        });
+    } catch (err) {
+        form[field.key] = "";
+        errorMsg.value = err instanceof Error ? err.message : "文件上传失败";
     } finally {
         uploadingFiles[field.key] = false;
     }
@@ -259,7 +95,7 @@ async function handleFileUpload(field: FormField, event: Event) {
             <!-- Header -->
             <div class="p-6 border-b-4 border-black">
                 <h2 class="pixel-text text-xl">
-                    {{ mode === "create" ? "➕ 新建" : "✏️ 编辑" }} {{ module }}
+                    {{ mode === "create" ? "➕ 新建" : "✏️ 编辑" }} {{ label }}
                 </h2>
             </div>
 
@@ -275,10 +111,11 @@ async function handleFileUpload(field: FormField, event: Event) {
 
                     <!-- Text / Number -->
                     <input
-                        v-if="['text', 'number'].includes(field.type)"
+                        v-if="['text', 'number', 'date'].includes(field.type)"
                         v-model="form[field.key]"
                         class="w-full p-3 border-4 border-black focus:outline-none focus:ring-2 focus:ring-sky"
                         :type="field.type"
+                        :step="field.key === 'rating' ? 0.1 : undefined"
                         :placeholder="field.placeholder"
                     />
 
@@ -344,12 +181,13 @@ async function handleFileUpload(field: FormField, event: Event) {
                     </label>
 
                     <div v-else-if="field.type === 'file'" class="space-y-2">
+                        <p v-if="!system.uploads">当前站点已关闭文件上传</p>
                         <input
                             type="file"
                             :accept="field.accept"
                             @change="(e) => handleFileUpload(field, e)"
                             class="w-full p-3 border-4 border-black focus:outline-none focus:ring-2 focus:ring-sky"
-                            :disabled="uploadingFiles[field.key]"
+                            :disabled="!system.uploads || uploadingFiles[field.key]"
                         />
 
                         <!-- 上传进度/状态 -->
@@ -395,7 +233,7 @@ async function handleFileUpload(field: FormField, event: Event) {
                     </button>
                     <button
                         type="submit"
-                        :disabled="loading"
+                        :disabled="loading || Object.values(uploadingFiles).some(Boolean)"
                         class="pixel-btn pixel-btn-blue"
                     >
                         {{ loading ? "保存中..." : "保存" }}

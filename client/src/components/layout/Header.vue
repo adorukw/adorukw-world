@@ -9,7 +9,7 @@ const open = ref(false);
 const keyword = ref("");
 
 watch(() => route.query.q, q => {
-    if (route.name === "Search" || route.name === "PostSearch") {
+    if (route.name === "Search") {
         keyword.value = typeof q === "string" ? q : "";
     }
 }, { immediate: true });

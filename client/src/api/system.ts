@@ -1,4 +1,7 @@
-import { request } from "@/utils";
+import { request } from "./resource";
+
+type SystemInfo = { launchDate: string; version: string; uploads: boolean };
+
 export const systemApi = {
-  systemInfo: () => request<any>("/system/info"),
+  systemInfo: () => request<SystemInfo>("/system/info"),
 };

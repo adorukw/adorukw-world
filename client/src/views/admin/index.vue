@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import PostsTable from "./PostsTable.vue";
-import PostCategoriesTable from "./PostCategoriesTable.vue";
-import PostTagsTable from "./PostTagsTable.vue";
 import DexsTable from "./DexsTable.vue";
-import DexGenresTable from "./DexGenresTable.vue";
 import MediasTable from "./MediasTable.vue";
-import MediaTagsTable from "./MediaTagsTable.vue";
+import TermTable from "./TermTable.vue";
+
 type TabId =
     | "posts"
     | "postCategories"
@@ -22,7 +21,12 @@ interface TabItem {
     label: string;
 }
 
-const activeTab = ref<TabId>("posts");
+const route = useRoute();
+const router = useRouter();
+const activeTab = computed({
+    get: () => tabs.find(t => t.id === route.query.tab)?.id ?? "posts",
+    set: (tab: TabId) => { router.replace({ query: { tab } }); },
+});
 const tabs: TabItem[] = [
     { id: "posts", label: "文章" },
     { id: "postCategories", label: "文章分类" },
@@ -60,27 +64,10 @@ const tabs: TabItem[] = [
 
         <section class="py-8">
             <div class="max-w-6xl mx-auto px-4">
-                <div v-show="activeTab === 'posts'">
-                    <PostsTable />
-                </div>
-                <div v-show="activeTab === 'postCategories'">
-                    <PostCategoriesTable />
-                </div>
-                <div v-show="activeTab === 'postTags'">
-                    <PostTagsTable />
-                </div>
-                <div v-show="activeTab === 'dexs'">
-                    <DexsTable />
-                </div>
-                <div v-show="activeTab === 'dexGenres'">
-                    <DexGenresTable />
-                </div>
-                <div v-show="activeTab === 'medias'">
-                    <MediasTable />
-                </div>
-                <div v-show="activeTab === 'mediaTags'">
-                    <MediaTagsTable />
-                </div>
+                <PostsTable v-if="activeTab === 'posts'" />
+                <DexsTable v-else-if="activeTab === 'dexs'" />
+                <MediasTable v-else-if="activeTab === 'medias'" />
+                <TermTable v-else :key="activeTab" :module="activeTab" />
             </div>
         </section>
     </Layout>

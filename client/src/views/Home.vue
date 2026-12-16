@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGE_SIZE } from "@/config/runtime";
 import SpriteStrip from "@/components/ui/SpriteStrip.vue";
 import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
@@ -24,8 +25,8 @@ async function load() {
     error.value = false;
     try {
         lists.value = await Promise.all([
-            postApi.list({ published: true, limit: 6 }),
-            postApi.list({ published: true, featured: true, limit: 6 }),
+            postApi.list({ published: true, limit: PAGE_SIZE.home }),
+            postApi.list({ published: true, featured: true, limit: PAGE_SIZE.home }),
         ]);
     } catch {
         error.value = true;

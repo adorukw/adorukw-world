@@ -22,9 +22,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: "/post-search",
-    name: "PostSearch",
-    component: () => import("@/views/GlobalSearch.vue"),
-    meta: { title: "搜索" },
+    redirect: to => ({ name: "Search", query: to.query }),
   },
   {
     path: "/dex",
@@ -83,7 +81,7 @@ const routes: RouteRecordRaw[] = [
 ];
 
 const router = createRouter({
-  history: createWebHistory("/adoru-world/"),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;

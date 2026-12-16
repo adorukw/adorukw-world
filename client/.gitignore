@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 本地运行配置和原始素材包
+.env
+/assets/*.zip

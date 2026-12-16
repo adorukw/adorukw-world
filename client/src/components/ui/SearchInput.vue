@@ -1,4 +1,3 @@
-<!-- SearchInput.vue -->
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 
@@ -57,7 +56,7 @@ const clearSearch = () => {
 
 // 回车键触发搜索
 const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && !event.isComposing) {
         handleSearch();
     }
 };

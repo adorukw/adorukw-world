@@ -1,9 +1,6 @@
 export { systemApi } from "./system.ts";
 export { postApi } from "./post.ts";
-export { postTagApi } from "./post-tag.ts";
-export { postCategoryApi } from "./post-category.ts";
 export { dexApi } from "./dex.ts";
-export { dexGenreApi } from "./dex-genre.ts";
 export { mediaApi } from "./media.ts";
-export { mediaTagApi } from "./media-tag.ts";
 export { searchApi } from "./search.ts";
+export * from "./terms";

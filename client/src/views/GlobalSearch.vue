@@ -34,7 +34,7 @@ function doSearch() {
 
 // 顶部搜索、结果页筛选和浏览器前进后退都以当前地址为准。
 watch(() => route.query, ({ q, type }) => {
-    if (route.name !== "Search" && route.name !== "PostSearch") return;
+    if (route.name !== "Search") return;
     keyword.value = typeof q === "string" ? q.trim() : "";
     selectedType.value = typeOptions.find(option => option.value === type)?.value;
     store.search(keyword.value, selectedType.value);
@@ -44,7 +44,7 @@ const getRouterLink = (item: SearchResultItem) => {
     const { type, slug } = item;
     if (type === "post") return `/post/${slug}`;
     if (type === "dex") return `/dex/${slug}`;
-    return "/admin/medias";
+    return "/admin?tab=medias";
 };
 
 const switchType = (type: SearchResultItem["type"] | undefined) => {

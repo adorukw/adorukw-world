@@ -4,33 +4,9 @@ import { ref, computed, onMounted } from "vue";
 import Layout from "@/components/layout/Layout.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 
-interface GitHubRepo {
-    id: number;
-    name: string;
-    full_name: string;
-    description: string | null;
-    html_url: string;
-    homepage: string | null;
-    language: string | null;
-    stargazers_count: number;
-    forks_count: number;
-    topics: string[];
-    updated_at: string;
-    pushed_at: string;
-    fork: boolean;
-    archived: boolean;
-}
+import { getProfile, type GitHubRepo, type GitHubUser } from "@/api/github";
+import { GITHUB_USER } from "@/config/runtime";
 
-interface GitHubUser {
-    login: string;
-    avatar_url: string;
-    html_url: string;
-    public_repos: number;
-    followers: number;
-    following: number;
-}
-
-// ── 状态 ──
 const repos = ref<GitHubRepo[]>([]);
 const user = ref<GitHubUser | null>(null);
 const loading = ref(true);
@@ -84,22 +60,11 @@ function langColor(lang: string | null): string {
 }
 onMounted(async () => {
     try {
-        const [userRes, reposRes] = await Promise.all([
-            fetch("https://api.github.com/users/adorukw"),
-            fetch(
-                "https://api.github.com/users/adorukw/repos?sort=updated&per_page=10",
-            ),
-        ]);
-        if (!userRes.ok || !reposRes.ok) {
-            throw new Error(
-                `GitHub API 响应异常 ${userRes.status} / ${reposRes.status}`,
-            );
-        }
-        user.value = await userRes.json();
-        repos.value = await reposRes.json();
+        const profile = await getProfile();
+        user.value = profile.user;
+        repos.value = profile.repos;
     } catch (e) {
         error.value = e instanceof Error ? e.message : "获取 GitHub 数据失败";
-        console.error("GitHub fetch error:", e);
     } finally {
         loading.value = false;
     }
@@ -172,8 +137,8 @@ function reloadPage() {
                         class="overflow-hidden rounded border-2 border-black/20 bg-white/50 p-1"
                     >
                         <img
-                            src="https://ghchart.rshah.org/adorukw"
-                            alt="adorukw's GitHub contribution chart"
+                            :src="`https://ghchart.rshah.org/${GITHUB_USER}`"
+                            alt="GitHub 贡献图"
                             class="w-full h-auto pixelated"
                             style="
                                 image-rendering: pixelated;

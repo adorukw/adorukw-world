@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGE_SIZE } from "@/config/runtime";
 import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { moveFocus } from "@/utils/menuKeys";
@@ -41,7 +42,7 @@ const entries = computed(() => filtered.value.flatMap(item => "dex" in item ? [i
         if (sort.value === "year" && a.year !== b.year) return (b.year ?? 0) - (a.year ?? 0);
         return titleOrder.compare(a.title, b.title);
     }));
-const pageSize = 12;
+const pageSize: number = PAGE_SIZE.catalog;
 const limit = ref(pageSize);
 const visible = computed(() => entries.value.slice(0, limit.value));
 watch(entries, () => { limit.value = pageSize; });

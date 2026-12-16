@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { marked } from "marked";
-import hljs from "highlight.js";
-import "highlight.js/styles/atom-one-dark.css";
+import { renderMarkdown, handleContentClick } from "@/utils/markdown";
 import { moveFocus } from "@/utils/menuKeys";
 import Layout from "@/components/layout/Layout.vue";
 import FileTree from "@/components/ui/FileTree.vue";
@@ -67,51 +65,7 @@ function onFileSelect(filePath: string) {
 // Markdown 渲染
 // ──────────────────────────────────────────
 
-const slugify = (text: string) => {
-    return text
-        .toLowerCase()
-        .replace(/[^\w\u4e00-\u9fa5]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-};
-
-// 配置 marked 渲染器（与 PostDetail 保持一致的风格）
-marked.use({
-    breaks: true,
-    gfm: true,
-    renderer: {
-        heading({ text, depth }) {
-            const id = slugify(text);
-            return `<h${depth} id="${id}" style="scroll-margin-top: 130px">${text}</h${depth}>`;
-        },
-        code({ text, lang }) {
-            const language = lang || "";
-            const validLang = !!(language && hljs.getLanguage(language));
-            const highlighted = validLang
-                ? hljs.highlight(text, { language }).value
-                : hljs.highlightAuto(text).value;
-
-            const encodedCode = encodeURIComponent(text);
-            const langText = language ? language.toUpperCase() : "CODE";
-
-            return `
-        <div class="code-wrapper">
-          <div class="code-header">
-            <span class="code-lang">${langText}</span>
-            <button class="copy-btn pixel-btn-small" data-code="${encodedCode}">
-              复制
-            </button>
-          </div>
-          <pre><code class="hljs ${language}">${highlighted}</code></pre>
-        </div>
-      `;
-        },
-    },
-});
-
-const renderedContent = computed(() => {
-    if (!noteContent.value) return "";
-    return marked.parse(noteContent.value) as string;
-});
+const renderedContent = computed(() => renderMarkdown(noteContent.value ?? "").html);
 
 /** 文件名（不含后缀），显示在面包屑里 */
 const currentFileName = computed(() => {
@@ -140,32 +94,6 @@ function countFiles(nodes: NoteTreeNode[]): number {
     return count;
 }
 
-/** 复制按钮点击处理 */
-async function handleContentClick(e: MouseEvent) {
-    const target = e.target as HTMLElement;
-
-    if (target.classList.contains("copy-btn")) {
-        const encodedCode = target.getAttribute("data-code");
-        if (encodedCode) {
-            try {
-                const code = decodeURIComponent(encodedCode);
-                await navigator.clipboard.writeText(code);
-
-                const originalText = target.innerText;
-                target.innerText = "已复制!";
-                target.classList.add("copied");
-
-                setTimeout(() => {
-                    target.innerText = originalText;
-                    target.classList.remove("copied");
-                }, 2000);
-            } catch (err) {
-                console.error("复制失败:", err);
-                target.innerText = "失败";
-            }
-        }
-    }
-}
 </script>
 
 <template>

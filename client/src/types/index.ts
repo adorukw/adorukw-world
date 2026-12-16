@@ -26,32 +26,3 @@ export interface SocialLink {
   url: string;
   icon?: string;
 }
-
-export interface SiteStats {
-  totalPosts: number;
-  totalWords: number;
-  totalViews: number;
-  runningDays: number;
-}
-
-export interface Author {
-  name: string;
-  avatar: string;
-  bio: string;
-  location: string;
-  social: {
-    github?: string;
-    email?: string;
-  };
-}
-
-export interface Project {
-  id: string;
-  name: string;
-  description?: string;
-  tech: string[];
-  link?: string;
-  github?: string;
-  image?: string;
-  status: "completed" | "in-progress" | "archived";
-}

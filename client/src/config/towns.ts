@@ -7,7 +7,7 @@ export const towns = [
   { id: "lavender", name: "紫苑镇", routes: ["Archive"] },
   { id: "saffron", name: "金黄市", routes: ["Project"] },
   { id: "pewter", name: "深灰市", routes: ["Admin"] },
-  { id: "viridian", name: "常青市", routes: ["Search", "PostSearch"] },
+  { id: "viridian", name: "常青市", routes: ["Search"] },
   { id: "cinnabar", name: "红莲镇", routes: ["Settings"] },
 ];
 

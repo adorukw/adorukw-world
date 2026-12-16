@@ -8,39 +8,14 @@ import DexCover from "@/components/ui/DexCover.vue";
 import DexRating from "@/components/ui/DexRating.vue";
 import { dexCategories, dexStatuses } from "@/constants";
 import { dexApi } from "@/api";
-import type { DexResponse } from "@/types";
+import { useDetail } from "@/composables/useDetail";
 
 const route = useRoute();
-const dex = ref<DexResponse | null>(null);
-const relatedDexs = ref<DexResponse[]>([]);
-const loading = ref(false);
+const { record: dex, related: relatedDexs, loading } = useDetail(dexApi);
 const dexNumber = ref<string>();
-
-watch(
-    () => route.params.slug,
-    async (slug, _, onCleanup) => {
-        if (typeof slug !== "string") return;
-        let current = true;
-        onCleanup(() => { current = false; });
-        // 编号来自当前列表，直接打开链接时没有对应的列表序号。
-        dexNumber.value = window.history.state?.dexNumber;
-        dex.value = null;
-        relatedDexs.value = [];
-        loading.value = true;
-        try {
-            const record = await dexApi.getBySlug(slug);
-            if (current) dex.value = record;
-        } catch {
-            return;
-        } finally {
-            if (current) loading.value = false;
-        }
-        if (!current) return;
-        const related = await dexApi.getRelated(slug).catch(() => []);
-        if (current) relatedDexs.value = related;
-    },
-    { immediate: true },
-);
+watch(() => route.params.slug, () => {
+    dexNumber.value = window.history.state?.dexNumber;
+}, { immediate: true });
 
 const categoryInfo = computed(() => dexCategories.find(c => c.id === dex.value?.category));
 const statusInfo = computed(() => dexStatuses.find(s => s.id === dex.value?.status));
