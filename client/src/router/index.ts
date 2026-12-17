@@ -108,8 +108,6 @@ router.beforeEach(async (to) => {
       return { name: "Admin", query: { tab: to.query.tab }, replace: true };
     }
   }
-  const title = to.meta.title as string;
-  document.title = title ? `${title} | AdoruWorld` : "AdoruWorld";
 });
 
 export default router;

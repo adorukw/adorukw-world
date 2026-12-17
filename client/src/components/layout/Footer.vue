@@ -1,9 +1,9 @@
 <template>
     <footer class="site-foot">
         <div class="wrap">
-            <span>© 2026 AdoruWorld</span>
+            <span>© {{ new Date(now).getFullYear() }} {{ system.name }}</span>
             <span>已运行 {{ formattedUptime }}</span>
-            <a v-for="link in socialLinks" :key="link.name" :href="link.url" target="_blank" rel="noopener">{{ link.name }} ↗</a>
+            <a v-for="link in links" :key="link.name + link.url" :href="link.url" target="_blank" rel="noopener">{{ link.name }} ↗</a>
         </div>
     </footer>
 </template>
@@ -13,6 +13,10 @@ import { useSystemStore } from "@/store/system";
 import { socialLinks } from "@/constants/index";
 
 const system = useSystemStore();
+const links = computed(() => [
+    ...socialLinks.map(link => link.name === "GitHub" && system.site ? { ...link, url: system.site.githubUrl } : link),
+    ...(system.site?.friends ?? []),
+]);
 const now = ref(Date.now());
 let timer: number | undefined;
 

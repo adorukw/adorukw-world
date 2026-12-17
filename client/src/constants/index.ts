@@ -89,57 +89,21 @@ export const dexCategories: DexCategoryInfo[] = [
 ];
 
 export const dexStatuses: DexStatusInfo[] = [
-  {
-    id: "completed",
-    name: "已完成",
-    slug: "completed",
-    icon: "✅",
-    color: "#4CAF50",
-  },
-  {
-    id: "watching",
-    name: "在看",
-    slug: "watching",
-    icon: "👀",
-    color: "#2196F3",
-  },
-  {
-    id: "playing",
-    name: "在玩",
-    slug: "playing",
-    icon: "🎮",
-    color: "#9C27B0",
-  },
-  {
-    id: "reading",
-    name: "在读",
-    slug: "reading",
-    icon: "📖",
-    color: "#795548",
-  },
-  {
-    id: "listening",
-    name: "在听",
-    slug: "listening",
-    icon: "🎧",
-    color: "#FF9800",
-  },
-  { id: "doing", name: "在做", slug: "doing", icon: "⚙️", color: "#009688" },
-  {
-    id: "dropped",
-    name: "搁置",
-    slug: "dropped",
-    icon: "❌",
-    color: "#9E9E9E",
-  },
-  {
-    id: "planned",
-    name: "计划",
-    slug: "planned",
-    icon: "📋",
-    color: "#607D8B",
-  },
+  { id: "planned", name: "计划中", slug: "planned", icon: "📋", color: "#607D8B" },
+  { id: "in_progress", name: "进行中", slug: "in_progress", icon: "▶", color: "#2196F3" },
+  { id: "paused", name: "暂停", slug: "paused", icon: "⏸", color: "#FF9800" },
+  { id: "completed", name: "已完成", slug: "completed", icon: "✅", color: "#4CAF50" },
+  { id: "dropped", name: "已放弃", slug: "dropped", icon: "❌", color: "#9E9E9E" },
 ];
+
+const verbs: Record<string, string> = { anime: "看", movie: "看", tv: "看", game: "玩", book: "读", music: "听" };
+export function dexStatusName(status: string, category: string) {
+  const verb = verbs[category];
+  if (verb && status === "planned") return "想" + verb;
+  if (verb && status === "in_progress") return "在" + verb;
+  if (verb && status === "completed") return "已" + verb;
+  return dexStatuses.find(s => s.id === status)?.name ?? status;
+}
 
 export const mediaTypes: MediaTypeInfo[] = [
   { id: "book", name: "书籍", slug: "book", icon: "📚", color: "#DDA0DD" },

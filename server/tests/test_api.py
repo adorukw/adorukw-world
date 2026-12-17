@@ -84,7 +84,9 @@ def test_dex_related_and_summary(client):
     )
     first = create(client, "/dex", **data, slug="a", rating=4)
     second = create(client, "/dex", **data, slug="b", rating=10)
-    assert client.get(V2 + "/dex/slug/a/related").json()["data"] == [second]
+    related = client.get(V2 + "/dex/slug/a/related").json()["data"]
+    assert [row["id"] for row in related] == [second["id"]]
+    assert "privateNote" not in related[0]
     page = client.get(V2 + "/dex?sort=rating&order=desc&limit=1").json()["data"]
     assert page["total"] == 2 and page["items"] == [second]
     assert client.get(V2 + "/dex/stats").json()["data"]["averageRating"] == 7

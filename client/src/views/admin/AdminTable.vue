@@ -1,4 +1,7 @@
 <script setup lang="ts" generic="T extends Row">
+import { ref, shallowRef } from "vue";
+import { library, type Kind } from "@/api/library";
+import ItemTools from "./ItemTools.vue";
 import CrudModal from "@/components/common/CrudModal.vue";
 import type { forms } from "@/config/forms";
 import PixelButton from "@/components/ui/PixelButton.vue";
@@ -11,19 +14,44 @@ const props = defineProps<{
     headings: string[];
 }>();
 
+const kinds: Partial<Record<keyof typeof forms, Kind>> = { posts: "posts", dexs: "dex", medias: "media" };
+const kind = kinds[props.module];
+const tools = shallowRef<T>();
+const trash = ref(false);
 const {
     items, total, error, refresh, loading, hasMore, loadMore, showModal, modalMode, editingItem,
     openCreateModal, openEditModal, handleModalSuccess, handleDelete,
-} = useAdminTable(props.api);
+} = useAdminTable<T>({
+    page: params => props.api.page({ ...params, trash: trash.value || undefined }),
+    delete: props.api.delete,
+});
+
+function switchList() {
+    trash.value = !trash.value;
+    items.value = [];
+    total.value = 0;
+    void refresh();
+}
+
+async function restore(id: string) {
+    if (!kind) return;
+    try {
+        await library.restore(kind, id);
+        await refresh();
+    } catch (e) {
+        error.value = e instanceof Error ? e.message : "恢复失败";
+    }
+}
 </script>
 
 <template>
     <p v-if="error" role="alert" class="speech">
         {{ error }} <button class="pixel-btn-small" @click="refresh()">刷新</button>
     </p>
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-wrap gap-3 justify-between items-center mb-6">
         <span>共 {{ total }} 条记录</span>
-        <PixelButton @click="openCreateModal">+ 新增{{ label }}</PixelButton>
+        <button v-if="kind" class="key" :aria-pressed="trash" @click="switchList">{{ trash ? "返回列表" : "回收站" }}</button>
+        <PixelButton v-if="!trash" @click="openCreateModal">+ 新增{{ label }}</PixelButton>
     </div>
 
     <div class="pixel-card">
@@ -45,18 +73,22 @@ const {
                     >
                         <slot :item="item" />
                         <td class="p-4">
-                            <div class="flex gap-2">
+                            <button v-if="trash" class="pixel-btn-small pixel-btn-blue" @click="restore(item.id)">恢复</button>
+                            <div v-else class="flex gap-2">
                                 <button
                                     @click="openEditModal(item)"
                                     class="pixel-btn-small pixel-btn-blue"
                                 >
                                     编辑
                                 </button>
+                                <button v-if="kind" class="pixel-btn-small" @click="tools = item">
+                                    {{ kind === "posts" ? "关联与历史" : kind === "dex" ? "日志" : "引用" }}
+                                </button>
                                 <button
                                     @click="handleDelete(item)"
                                     class="pixel-btn-small pixel-btn-red"
                                 >
-                                    删除
+                                    {{ kind ? "移入回收站" : "删除" }}
                                 </button>
                             </div>
                         </td>
@@ -66,7 +98,7 @@ const {
             <div v-if="!items.length && !loading && !error" class="text-center py-16">
                 <i class="sprite mail mb-4" style="--size: 48px"></i>
                 <h3 class="pixel-text text-lg mb-2">暂无数据</h3>
-                <p class="text-gray-600 mb-6">点击上方按钮添加新内容</p>
+                <p v-if="!trash" class="text-gray-600 mb-6">点击上方按钮添加新内容</p>
             </div>
 
             <div
@@ -88,6 +120,7 @@ const {
             </div>
         </div>
     </div>
+    <ItemTools v-if="tools && kind" :kind="kind" :item="tools" @close="tools = undefined" @changed="refresh()" />
     <CrudModal
         v-if="showModal"
         :module="module"

@@ -2,6 +2,7 @@ import type { DexArchiveResponse, DexResponse, DexCreate, DexUpdate, DexStats, D
 import { request, collection } from "./resource";
 
 type Filters = {
+  favorite?: boolean;
   category?: DexCategory;
   status?: DexStatus;
   sort?: "title" | "createdAt" | "rating" | "year";

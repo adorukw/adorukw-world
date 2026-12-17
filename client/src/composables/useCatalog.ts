@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter, type LocationQueryRaw } from "vue-router";
 import { dexApi, postApi } from "@/api";
-import { dexCategories, dexStatuses } from "@/constants";
+import { dexCategories, dexStatusName } from "@/constants";
 import type { DexArchiveResponse, PostArchiveResponse } from "@/types";
 
 export type Facet = { name: string; slug: string; color?: string };
@@ -42,13 +42,13 @@ function dexRecord(item: DexArchiveResponse) {
         date: date?.[1] ?? "", source: date?.[0] ?? "",
         category: dexCategories.find(c => c.id === item.category),
         tags: item.genres, dex: item,
-        status: dexStatuses.find(s => s.id === item.status),
+        status: { id: item.status, name: dexStatusName(item.status, item.category) },
     };
 }
 
 function postRecord(post: PostArchiveResponse) {
     return {
-        id: post.id, slug: post.slug, title: post.title, date: post.createdAt, source: "",
+        id: post.id, slug: post.slug, title: post.title, date: post.publishedAt ?? post.createdAt, source: "",
         category: post.category, tags: post.tags, post,
     };
 }
@@ -58,6 +58,7 @@ export function useCatalog() {
     const category = field("category");
     const keyword = field("q");
     const status = field("status");
+    const favorite = field("favorite");
     const featured = field("featured");
     const posts = shallowRef<ReturnType<typeof postRecord>[]>();
     const dex = shallowRef<ReturnType<typeof dexRecord>[]>();
@@ -91,9 +92,10 @@ export function useCatalog() {
             if (category.value && category.value !== "all" && category.value !== item.category?.slug) return false;
             if (selectedTags.value.length && !item.tags.some(t => selectedTags.value.includes(t.slug))) return false;
             if ("post" in item && featured.value === "1" && !item.post.featured) return false;
+            if ("dex" in item && favorite.value === "1" && !item.dex.favorite) return false;
             if ("status" in item && status.value && item.status?.id !== status.value) return false;
             return !q || [item.title, item.category?.name, ...item.tags.map(t => t.name),
-                ...("post" in item ? [item.post.description] : [item.status?.name, item.dex.originalTitle, item.dex.creator]),
+                ...("post" in item ? [item.post.description] : [item.status?.name, item.dex.originalTitle, item.dex.creator, item.dex.platform, item.dex.country]),
             ].some(text => text?.toLowerCase().includes(q));
         });
     });

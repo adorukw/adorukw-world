@@ -7,12 +7,14 @@ const failedCover = ref<string>();
 defineProps<{
     slug: string;
     title: string;
+    coverAlt?: string | null;
     coverImage?: string;
     tags: PostTagResponse[];
     category: PostCategoryResponse;
     date?: string;
     readingTime?: number;
     views?: number;
+    pinned?: boolean;
     featured?: boolean;
     description?: string;
 }>();
@@ -22,10 +24,11 @@ defineProps<{
     <router-link class="pixel-card post-card" :to="{ name: 'Post', params: { slug } }"
         :style="{ '--category-color': category?.color || undefined }">
         <article class="entry">
-            <img v-if="coverImage && failedCover !== coverImage" @error="failedCover = coverImage" class="thumb" :src="coverImage" alt="" loading="lazy">
+            <img v-if="coverImage && failedCover !== coverImage" @error="failedCover = coverImage" class="thumb" :src="coverImage" :alt="coverAlt || ''" loading="lazy">
             <div v-else class="thumb"><i class="sprite mail"></i></div>
             <div class="entry-info">
                 <div class="meta"><PixelBadge v-if="category" kind="category" :name="category.name" :color="category.color" />
+                    <strong v-if="pinned">置顶</strong>
                     <time>{{ date?.slice(0,10) }}</time>
                     <i v-if="featured" class="sprite star" role="img" aria-label="精选"></i>
                 </div>

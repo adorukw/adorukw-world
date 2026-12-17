@@ -3,13 +3,14 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
-from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage
+from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage, WebLink
 from app.common.taxonomy import Term
 
 from .enums import Category, Status
 
 
 class DexQuery(SortedPage):
+    favorite: bool | None = None
     category: Category | None = None
     status: Status | None = None
     sort: Literal["title", "rating", "year", "createdAt"] = "title"
@@ -17,6 +18,13 @@ class DexQuery(SortedPage):
 
 
 class DexFields(Input):
+    progress: int | None = Field(None, ge=0)
+    progress_total: int | None = Field(None, ge=1)
+    progress_unit: Label | None = None
+    platform: Label | None = None
+    country: Label | None = None
+    source_url: WebLink | None = None
+    private_note: str | None = None
     original_title: str | None = None
     start_date: str | None = None
     finish_date: str | None = None
@@ -35,17 +43,19 @@ class DexFields(Input):
 class DexCreate(DexFields):
     slug: Slug
     title: Label
-    cover_image: str
+    cover_image: str = Field(min_length=1, max_length=2048)
     category: Category
     status: Status
-    rating: float = Field(0, ge=0, le=10)
+    rating: float | None = Field(None, ge=0, le=10)
+    favorite: bool = False
 
 
 class DexUpdate(DexFields):
-    required_values = {"slug", "title", "cover_image", "category", "status", "rating"}
+    favorite: bool | None = None
+    required_values = {"slug", "title", "cover_image", "category", "status", "favorite"}
     slug: Slug | None = None
     title: Label | None = None
-    cover_image: str | None = None
+    cover_image: str | None = Field(None, min_length=1, max_length=2048)
     category: Category | None = None
     status: Status | None = None
     rating: float | None = Field(None, ge=0, le=10)
@@ -59,7 +69,16 @@ class DexCard(Output):
     cover_image: str
     category: Category
     status: Status
-    rating: float
+    rating: float | None
+    favorite: bool
+    progress: int | None
+    progress_total: int | None
+    progress_unit: str | None
+    platform: str | None
+    country: str | None
+    source_url: str | None
+    cover_media_id: str | None
+    cover_alt: str | None
     start_date: str | None
     finish_date: str | None
     creator: str | None
@@ -72,6 +91,12 @@ class DexResponse(DexCard):
     summary: str | None
 
 
+class DexAdmin(DexResponse):
+    private_note: str | None
+    updated_at: datetime | None
+    created_at: datetime | None
+
+
 class DexArchiveResponse(DexCard):
     created_at: datetime | None
 
@@ -80,4 +105,5 @@ class DexStats(Output):
     total: int
     by_category: dict[str, int]
     by_status: dict[str, int]
-    average_rating: float
+    rated_count: int
+    average_rating: float | None

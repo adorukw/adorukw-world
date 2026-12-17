@@ -15,7 +15,7 @@ def present(kind, item, words):
         description = item.summary or item.comment
         dto = DexCard
     else:
-        description = None
+        description = item.description or item.alt_text
         cover = item.file_path if item.media_type == "image" else None
         dto = MediaResponse
     return SearchResultItem(

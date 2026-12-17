@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import uuid
 from pathlib import Path
@@ -63,6 +64,7 @@ def store(stream: BinaryIO, filename: str, mime: str | None) -> MediaUploadRespo
     relative = f"media/{kind}/{uuid.uuid4().hex}{ext}"
     path = UPLOAD_DIR / relative
     path.parent.mkdir(parents=True, exist_ok=True)
+    hasher = hashlib.sha256()
     size = 0
     try:
         with path.open("xb") as output:
@@ -70,8 +72,11 @@ def store(stream: BinaryIO, filename: str, mime: str | None) -> MediaUploadRespo
                 size += len(chunk)
                 if size > settings.max_upload_bytes:
                     raise DomainError("文件过大", 413)
+                hasher.update(chunk)
                 output.write(chunk)
         return MediaUploadResponse(
+            original_name=Path(filename).name[:255],
+            file_hash=hasher.hexdigest(),
             file_path=f"{UPLOAD_URL_PREFIX}/uploads/{relative}",
             file_size=size,
             mime_type=mime or "application/octet-stream",

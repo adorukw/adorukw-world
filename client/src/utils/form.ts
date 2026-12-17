@@ -17,7 +17,7 @@ export function initialValues(fields: FormField[], row: Initial = {}) {
   return Object.fromEntries(fields.map(field => {
     const fallback = field.type === "switch" ? false : field.type === "multiSelect" ? []
       : field.type === "number" && field.required ? 0 : "";
-    return [field.key, source[field.key] ?? fallback];
+    return [field.key, source[field.key] ?? field.defaultValue ?? fallback];
   }));
 }
 

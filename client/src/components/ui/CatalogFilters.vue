@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useCatalogQuery, type Facet } from "@/composables/useCatalog";
-import { dexStatuses } from "@/constants";
+import { dexStatuses, dexStatusName } from "@/constants";
 import { moveFocus } from "@/utils/menuKeys";
 import PixelBadge from "./PixelBadge.vue";
 
@@ -9,6 +9,7 @@ const props = defineProps<{ records: { category?: Facet | null; tags: Facet[] }[
 const { isDex, selectedTags, field, update, reset } = useCatalogQuery();
 const keyword = field("q");
 const category = field("category");
+const favorite = field("favorite");
 const featured = field("featured");
 const status = field("status");
 
@@ -32,7 +33,7 @@ function toggleTag(slug: string) {
                 :placeholder="isDex ? '查找作品、创作者、分类或流派' : '查找标题、摘要或标签'">
             <select v-if="isDex" class="pixel-input" aria-label="图鉴状态" v-model="status">
                 <option value="">全部状态</option>
-                <option v-for="s in dexStatuses" :key="s.id" :value="s.id">{{ s.name }}</option>
+                <option v-for="s in dexStatuses" :key="s.id" :value="s.id">{{ dexStatusName(s.id, category) }}</option>
             </select>
             <button v-else class="key" :aria-pressed="featured === '1'" @click="featured = featured === '1' ? '' : '1'">
                 <i class="sprite star"></i>只看精选
@@ -40,6 +41,9 @@ function toggleTag(slug: string) {
             <slot name="sort" />
             <button class="pixel-btn-small" @click="reset">重置</button>
         </div>
+        <button v-if="isDex" class="key" :aria-pressed="favorite === '1'" @click="favorite = favorite === '1' ? '' : '1'">
+            <i class="sprite star"></i>只看最爱
+        </button>
         <slot v-if="$slots.categories" name="categories" />
         <div v-else-if="categories.length" class="tags" @keydown="moveFocus($event, 'button')">
             <span>分类</span>

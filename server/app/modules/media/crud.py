@@ -9,7 +9,9 @@ SORTS = {"title": Media.title, "fileSize": Media.file_size, "uploadedAt": Media.
 
 
 async def get_media(db, query: MediaQuery):
-    stmt = select(Media)
+    stmt = select(Media).where(
+        Media.deleted_at.is_not(None) if query.trash else Media.deleted_at.is_(None)
+    )
     if query.media_type:
         stmt = stmt.where(Media.media_type == query.media_type)
     if query.tag_slug:

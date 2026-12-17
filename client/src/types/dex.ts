@@ -3,15 +3,7 @@ import type { DexGenreResponse } from "./dex-genre";
 export type DexCategory =
   "anime" | "movie" | "tv" | "game" | "book" | "music" | "other";
 
-export type DexStatus =
-  | "completed"
-  | "watching"
-  | "playing"
-  | "reading"
-  | "listening"
-  | "doing"
-  | "dropped"
-  | "planned";
+export type DexStatus = "planned" | "in_progress" | "paused" | "completed" | "dropped";
 
 export interface DexCategoryInfo {
   id: DexCategory;
@@ -38,7 +30,16 @@ export interface DexResponse {
   coverImage: string;
   category: DexCategory;
   status: DexStatus;
-  rating: number;
+  rating: number | null;
+  favorite: boolean;
+  coverAlt?: string | null;
+  progress?: number | null;
+  progressTotal?: number | null;
+  progressUnit?: string;
+  platform?: string;
+  country?: string;
+  sourceUrl?: string;
+  privateNote?: string;
   startDate?: string;
   finishDate?: string;
   comment?: string;
@@ -50,7 +51,7 @@ export interface DexResponse {
 
 export type DexCardData = Pick<DexResponse,
   "id" | "slug" | "title" | "category" | "status" | "coverImage" | "rating"
-  | "originalTitle" | "creator" | "year"
+  | "coverAlt" | "favorite" | "progress" | "progressTotal" | "progressUnit" | "platform" | "country" | "originalTitle" | "creator" | "year"
 >;
 
 export type DexArchiveResponse = DexCardData & {
@@ -60,22 +61,11 @@ export type DexArchiveResponse = DexCardData & {
   genres: DexGenreResponse[];
 };
 
-export interface DexCreate {
-  slug: string;
-  title: string;
-  originalTitle?: string;
-  coverImage: string;
-  category: DexCategory;
-  status: DexStatus;
-  rating: number;
-  startDate?: string;
-  finishDate?: string;
-  comment?: string;
-  summary?: string;
-  creator?: string;
-  year?: number;
+export type DexCreate = Omit<DexResponse, "id" | "genres" | "coverAlt" | "favorite" | "rating"> & {
+  favorite?: boolean;
+  rating?: number | null;
   genreIds?: string[];
-}
+};
 
 export type DexUpdate = Partial<DexCreate>;
 
@@ -83,5 +73,6 @@ export interface DexStats {
   total: number;
   byCategory: Record<string, number>;
   byStatus: Record<string, number>;
-  averageRating: number;
+  ratedCount: number;
+  averageRating: number | null;
 }

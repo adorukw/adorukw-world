@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage
+from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage, WebLink
 from app.common.taxonomy import CountedTerm
 from app.modules.post_category.schema import PostCategoryResponse
 
@@ -13,10 +13,13 @@ class PostQuery(SortedPage):
     featured: bool | None = None
     category: str | None = None
     tag: str | None = None
-    sort: Literal["createdAt", "title", "views", "readingTime"] = "createdAt"
+    sort: Literal["createdAt", "publishedAt", "title", "views", "readingTime"] | None = None
 
 
 class PostCreate(Input):
+    visibility: Literal["public", "private"] = "public"
+    pinned: bool = False
+    source_url: WebLink | None = None
     title: Label
     slug: Slug
     description: str | None = None
@@ -29,12 +32,17 @@ class PostCreate(Input):
 
 
 class PostUpdate(Input):
+    visibility: Literal["public", "private"] | None = None
+    pinned: bool | None = None
+    source_url: WebLink | None = None
     required_values = {
         "slug",
         "title",
         "content",
         "published",
         "featured",
+        "pinned",
+        "visibility",
         "category_id",
         "tag_ids",
     }
@@ -50,6 +58,12 @@ class PostUpdate(Input):
 
 
 class PostArchiveResponse(Output):
+    visibility: str
+    published_at: datetime | None
+    pinned: bool
+    cover_media_id: str | None
+    cover_alt: str | None
+    source_url: str | None
     id: str
     slug: str
     title: str

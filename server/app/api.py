@@ -12,6 +12,7 @@ from app.modules.auth import router as auth
 from app.modules.auth.deps import require_admin, verify_write
 from app.modules.dex import router as dex
 from app.modules.dex_genre import router as genres
+from app.modules.library import router as library
 from app.modules.media import router as media
 from app.modules.media_tag import router as media_tags
 from app.modules.post import router as posts
@@ -32,9 +33,14 @@ RESOURCES = (
     system.router,
     auth.router,
     auth.users,
+    library.router,
 )
 PUBLIC_READS = {
     "/system/info",
+    "/system/site",
+    "/posts/slug/{slug}/dex",
+    "/dex/slug/{slug}/posts",
+    "/dex/slug/{slug}/logs",
     "/search",
     "/posts",
     "/post-categories",

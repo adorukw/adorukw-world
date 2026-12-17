@@ -15,7 +15,9 @@ from .security import digest
 
 DATABASE = AUTH_DIR / "accounts.db"
 SETUP_FILE = AUTH_DIR / "setup-code"
-PUBLIC_COLUMNS = "id, username, role, active"
+PUBLIC_COLUMNS = (
+    "id, username, role, active, nickname, avatar, bio, created_at, updated_at, last_login_at"
+)
 
 
 @contextmanager
@@ -44,6 +46,11 @@ def initialize():
         db.execute("""CREATE TABLE IF NOT EXISTS users (
             id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
             role TEXT NOT NULL CHECK(role IN ('admin','user')), active INTEGER NOT NULL DEFAULT 1)""")
+        # 身份库独立于内容库，升级旧账户时不推测过去的注册时间。
+        columns = {row[1] for row in db.execute("PRAGMA table_info(users)")}
+        for field in ("nickname", "avatar", "bio", "created_at", "updated_at", "last_login_at"):
+            if field not in columns:
+                db.execute(f"ALTER TABLE users ADD COLUMN {field} TEXT")
         db.execute("""CREATE TABLE IF NOT EXISTS sessions (
             digest TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             expires INTEGER NOT NULL)""")
@@ -71,7 +78,7 @@ def account(db, user_id):
 def insert_user(db, username, password_hash, role):
     user_id = str(uuid4())
     db.execute(
-        "INSERT INTO users(id, username, password_hash, role) VALUES(?,?,?,?)",
+        "INSERT INTO users(id, username, password_hash, role,created_at,updated_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)",
         (user_id, username, password_hash, role),
     )
     return account(db, user_id)
@@ -91,6 +98,7 @@ def current(token: str | None):
 
 
 def issue(db, user_id, previous):
+    db.execute("UPDATE users SET last_login_at=CURRENT_TIMESTAMP WHERE id=?", (user_id,))
     token = secrets.token_urlsafe(32)
     now = int(time())
     db.execute("DELETE FROM sessions WHERE expires<=? OR digest=?", (now, digest(previous or "")))

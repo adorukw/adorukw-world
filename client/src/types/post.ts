@@ -10,6 +10,11 @@ export interface PostResponse {
   coverImage?: string;
   createdAt: string;
   updatedAt: string;
+  coverAlt?: string | null;
+  publishedAt: string | null;
+  visibility: "private" | "public";
+  pinned: boolean;
+  sourceUrl?: string;
   published: boolean;
   featured: boolean;
   category: PostCategoryResponse;
@@ -33,6 +38,9 @@ export interface PostCreate {
   description?: string;
   content: string;
   coverImage?: string;
+  visibility?: "private" | "public";
+  pinned?: boolean;
+  sourceUrl?: string;
   published?: boolean;
   featured?: boolean;
   categoryId: string;

@@ -24,6 +24,7 @@ from app.modules import (
 from app.modules.dex.enums import Category, Status
 from app.modules.media.storage import store
 from app.modules.post.service import calculate_reading_time
+from scripts.backup import TABLES
 
 fake = Faker("zh_CN")
 
@@ -210,6 +211,9 @@ def seed_posts(db: AsyncSession, categories: list[PostCategory], tags: list[Post
             cover_image=f"https://picsum.photos/seed/{slug}/800/400",
             created_at=datetime.strptime(created, "%Y-%m-%d").replace(tzinfo=timezone.utc),
             published=published,
+            published_at=datetime.strptime(created, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            if published
+            else None,
             featured=featured,
             reading_time=reading_time,
             word_count=word_count,
@@ -236,7 +240,7 @@ def seed_dex_entries(db: AsyncSession, genres: list[DexGenre], count=700):
         category = random.choice(DEX_CATEGORIES)
         slug = generate_slug()
         status = random.choice(DEX_STATUSES)
-        rating = 0 if status in ("dropped", "planned") else random.randint(1, 10)
+        rating = None if status in ("dropped", "planned") else random.randint(1, 10)
         year = random.randint(1990, 2026)
 
         start = random_date(max(2000, year), 2026)
@@ -290,6 +294,8 @@ def seed_media(db: AsyncSession, tags: list[MediaTag], count=30):
             slug=generate_slug(),
             title=title,
             file_path=info.file_path,
+            file_hash=info.file_hash,
+            original_name=title,
             file_size=info.file_size,
             mime_type=info.mime_type,
             media_type=info.media_type,
@@ -303,7 +309,7 @@ def seed_media(db: AsyncSession, tags: list[MediaTag], count=30):
 async def seed():
     await init_db()
     async with async_session() as db:
-        for model in [Post, PostTag, PostCategory, Dex, DexGenre, Media, MediaTag]:
+        for model in TABLES.values():
             if await db.scalar(select(model.id).limit(1)):
                 raise SystemExit("种子脚本仅适用于空库，请指定独立的 DATABASE_URL。")
         categories = seed_terms(db, PostCategory, CATEGORIES)

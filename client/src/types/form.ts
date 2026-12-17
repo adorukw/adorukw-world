@@ -13,6 +13,7 @@ export interface FormField {
     | "date"
     | "file"
     | "mediaPicker";
+  defaultValue?: string | number | boolean;
   required?: boolean;
   rows?: number;
   optionsGetter?: () => Promise<{ label: string; value: string; color?: string }[]>;

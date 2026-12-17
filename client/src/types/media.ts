@@ -13,10 +13,13 @@ export interface MediaTypeInfo {
 export interface MediaCreate {
   slug: string;
   title: string;
+  originalName?: string;
   filePath: string;
   fileSize: number;
   mimeType: string;
   mediaType: MediaType;
+  description?: string;
+  altText?: string;
   metaData?: Record<string, any>;
   tagIds?: string[];
 }
@@ -24,6 +27,8 @@ export interface MediaCreate {
 export interface MediaUpdate {
   slug?: string;
   title?: string;
+  description?: string;
+  altText?: string;
   metaData?: Record<string, any>;
   tagIds?: string[];
 }
@@ -32,18 +37,25 @@ export interface MediaResponse {
   id: string;
   slug: string;
   title: string;
+  originalName?: string;
   filePath: string;
   fileSize: number;
   mediaType: MediaType;
   mimeType: string;
   extension: string;
+  description?: string;
+  altText?: string;
   metaData: Record<string, any>;
+  fileHash?: string;
   uploadedAt: string;
   tags: MediaTagResponse[];
 }
 
 export interface MediaUploadResponse {
+  reused: boolean;
+  fileHash: string;
   metadata: Record<string, unknown>;
+  originalName?: string;
   filePath: string;
   fileSize: number;
   mimeType: string;

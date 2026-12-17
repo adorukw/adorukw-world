@@ -8,7 +8,7 @@ import { postApi } from "@/api";
     <AdminTable :api="postApi" module="posts" label="文章"
         :headings="['标题', '分类', '标签', '创建时间', '状态']" v-slot="{ item }">
         <td class="p-4 font-medium truncate max-w-xs">
-            {{ item.title }}
+            {{ item.pinned ? "★ " : "" }}{{ item.title }}
         </td>
         <td class="p-4">
             <PixelBadge kind="category" :name="item.category?.name ?? '未分类'" :color="item.category?.color" />
@@ -22,7 +22,7 @@ import { postApi } from "@/api";
         <td class="p-4">{{ item.createdAt }}</td>
         <td class="p-4">
             <PixelBadge kind="status" :status="item.published ? 'published' : 'draft'"
-                :name="item.published ? '已发布' : '未发布'" />
+                :name="item.visibility === 'private' ? '私密' : item.published ? '已发布' : '未发布'" />
         </td>
     </AdminTable>
 </template>

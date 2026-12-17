@@ -56,7 +56,7 @@ const backgrounds = [
             </section>
             <div class="speech" role="status">
                 <span>{{ settings.background === 'town' ? '不同栏目显示不同的城镇。' : '各页沿用原有配色和纹理。' }}</span>
-                <span>{{ settings.persistent ? '背景选择会保存在当前浏览器。' : '浏览器无法保存设置，本次选择仅在刷新前有效。' }}</span>
+                <span>{{ settings.persistent ? '背景和音乐偏好会保存在当前浏览器。' : '浏览器无法保存设置，本次选择仅在刷新前有效。' }}</span>
             </div>
         </div>
     </Layout>

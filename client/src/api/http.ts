@@ -1,5 +1,5 @@
 export type Query = Record<string, string | number | boolean | undefined>;
-export type PageRequest = { skip?: number; limit?: number; order?: "asc" | "desc" };
+export type PageRequest = { trash?: boolean; skip?: number; limit?: number; order?: "asc" | "desc" };
 export type Page<T> = { items: T[]; total: number; skip: number; limit: number };
 
 export function queryString(query: Query = {}) {

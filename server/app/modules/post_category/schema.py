@@ -2,17 +2,22 @@ from app.common.taxonomy import CountedTerm, TermCreate, TermUpdate
 
 
 class CategoryFields:
+    cover_image: str | None = None
     description: str | None = None
     icon: str | None = None
 
 
 class PostCategoryCreate(CategoryFields, TermCreate):
-    pass
+    visible: bool = True
+    sort_order: int = 0
 
 
 class PostCategoryUpdate(CategoryFields, TermUpdate):
-    pass
+    required_values = TermUpdate.required_values | {"visible", "sort_order"}
+    visible: bool | None = None
+    sort_order: int | None = None
 
 
 class PostCategoryResponse(CategoryFields, CountedTerm):
-    pass
+    visible: bool
+    sort_order: int

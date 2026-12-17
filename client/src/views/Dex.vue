@@ -16,29 +16,28 @@ const category = field("category");
 const sort = field("sort");
 const viewMode = ref<"grid" | "list">("grid");
 const archiveLink = computed(() => {
-    const { category, tag, q, status } = route.query;
-    return { name: "Archive", query: { type: "dex", category, tag, q, status } };
+    const { category, tag, q, status, favorite } = route.query;
+    return { name: "Archive", query: { type: "dex", category, tag, q, status, favorite } };
 });
 
 const stats = computed(() => {
     const byCategory: Record<string, number> = {};
     let completed = 0;
-    let rating = 0;
+    let rating = 0, rated = 0;
     for (const item of records.value) {
         if (!("dex" in item)) continue;
         const entry = item.dex;
         byCategory[entry.category] = (byCategory[entry.category] ?? 0) + 1;
         if (entry.status === "completed") completed++;
-        rating += entry.rating;
+        if (entry.rating != null) { rated++; rating += entry.rating; }
     }
-    const total = records.value.length;
-    return { byCategory, completed, average: total ? (rating / total).toFixed(1) : "0.0" };
+    return { byCategory, completed, average: rated ? (rating / rated).toFixed(1) : "—" };
 });
 
 const titleOrder = new Intl.Collator("zh-CN");
 const entries = computed(() => filtered.value.flatMap(item => "dex" in item ? [item.dex] : [])
     .sort((a, b) => {
-        if (sort.value === "rating" && a.rating !== b.rating) return b.rating - a.rating;
+        if (sort.value === "rating" && a.rating !== b.rating) return (b.rating ?? -1) - (a.rating ?? -1);
         if (sort.value === "year" && a.year !== b.year) return (b.year ?? 0) - (a.year ?? 0);
         return titleOrder.compare(a.title, b.title);
     }));

@@ -45,8 +45,7 @@ async function handleUpload(event: Event) {
 
     uploading.value = true;
     try {
-        const res = await mediaApi.upload(input.files[0]);
-        // 封面可以独立于媒体库记录存在。
+        const res = await mediaApi.upload(input.files[0], true);
         selectedPath.value = res.filePath;
         confirm();
     } catch (e) {
@@ -86,6 +85,9 @@ async function handleUpload(event: Event) {
             <i class="sprite folder" aria-hidden="true"></i>{{ modelValue ? "更换封面" : "选择封面" }}
         </button>
     </div>
+
+    <input class="pixel-input w-full mt-2" placeholder="也可粘贴图片地址" aria-label="封面地址"
+        :value="modelValue" @change="emit('update:modelValue', ($event.target as HTMLInputElement).value.trim())" />
 
     <!-- 媒体选择器弹窗 -->
     <Teleport to="body">
@@ -147,7 +149,7 @@ async function handleUpload(event: Event) {
                             <img
                                 :src="media.filePath"
                                 class="w-full h-full object-cover"
-                                :alt="media.title"
+                                :alt="media.altText || media.title"
                             />
                             <!-- 预览文件名 -->
                             <div

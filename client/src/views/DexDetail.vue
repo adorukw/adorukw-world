@@ -6,7 +6,9 @@ import Layout from "@/components/layout/Layout.vue";
 import DexCard from "@/components/ui/DexCard.vue";
 import DexCover from "@/components/ui/DexCover.vue";
 import DexRating from "@/components/ui/DexRating.vue";
-import { dexCategories, dexStatuses } from "@/constants";
+import LinkedContent from "@/components/ui/LinkedContent.vue";
+import DexProgress from "@/components/ui/DexProgress.vue";
+import { dexCategories, dexStatusName } from "@/constants";
 import { dexApi } from "@/api";
 import { useDetail } from "@/composables/useDetail";
 
@@ -18,7 +20,6 @@ watch(() => route.params.slug, () => {
 }, { immediate: true });
 
 const categoryInfo = computed(() => dexCategories.find(c => c.id === dex.value?.category));
-const statusInfo = computed(() => dexStatuses.find(s => s.id === dex.value?.status));
 </script>
 
 <template>
@@ -31,15 +32,18 @@ const statusInfo = computed(() => dexStatuses.find(s => s.id === dex.value?.stat
 
             <article v-if="dex" class="dex-record dex-frame" :key="dex.slug">
                 <div class="record-data">
-                    <DexCover :src="dex.coverImage" poster />
+                    <DexCover :src="dex.coverImage" :alt="dex.coverAlt" poster />
                     <div class="record-profile">
                         <div class="slot-header">
                             <span class="dex-label">{{ categoryInfo?.name }}</span>
-                            <span class="dex-status" :data-status="dex.status">{{ statusInfo?.name }}</span>
+                            <span class="dex-status" :data-status="dex.status">{{ dexStatusName(dex.status, dex.category) }}</span>
                         </div>
-                        <h1>{{ dex.title }}</h1>
+                        <h1><i v-if="dex.favorite" class="sprite star" title="最爱"></i>{{ dex.title }}</h1>
                         <p v-if="dex.originalTitle">{{ dex.originalTitle }}</p>
+                        <DexProgress :entry="dex" />
                         <dl>
+                            <template v-if="dex.platform"><dt>平台</dt><dd>{{ dex.platform }}</dd></template>
+                            <template v-if="dex.country"><dt>地区</dt><dd>{{ dex.country }}</dd></template>
                             <dt>评分</dt><dd><DexRating :rating="dex.rating" /></dd>
                             <template v-if="dex.creator"><dt>创作者</dt><dd>{{ dex.creator }}</dd></template>
                             <template v-if="dex.year"><dt>年份</dt><dd>{{ dex.year }}</dd></template>
@@ -59,6 +63,7 @@ const statusInfo = computed(() => dexStatuses.find(s => s.id === dex.value?.stat
                     <h2><i class="sprite leaf"></i>个人短评</h2>
                     <p>{{ dex.comment }}</p>
                 </section>
+                <LinkedContent kind="dex" :slug="dex.slug" :source="dex.sourceUrl" />
             </article>
             <div v-else class="speech">{{ loading ? "正在读取资料…" : "无法读取这条记录。" }}</div>
 

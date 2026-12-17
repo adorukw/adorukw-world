@@ -9,9 +9,9 @@ type Filters = {
 
 export const mediaApi = {
   ...collection<MediaResponse, MediaCreate, MediaUpdate, Filters>("/media"),
-  upload(file: File) {
+  upload(file: File, cover = false) {
     const body = new FormData();
     body.append("file", file);
-    return request<MediaUploadResponse>("/media/upload", { method: "POST", body });
+    return request<MediaUploadResponse>("/media/upload" + (cover ? "?cover=true" : ""), { method: "POST", body });
   },
 };

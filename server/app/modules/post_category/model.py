@@ -21,4 +21,8 @@ class PostCategory(Base):
     icon: Mapped[str | None] = mapped_column(String, nullable=True)
     color: Mapped[str | None] = mapped_column(String, nullable=True)
 
+    sort_order: Mapped[int] = mapped_column(default=0, server_default="0")
+    visible: Mapped[bool] = mapped_column(default=True, server_default="1")
+    cover_image: Mapped[str | None]
+
     posts: Mapped[list[Post]] = relationship(back_populates="category", lazy="raise")

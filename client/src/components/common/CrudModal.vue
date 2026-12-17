@@ -44,7 +44,7 @@ async function handleSubmit() {
     loading.value = true;
     const data: any = { ...form };
     for (const field of config.value.fields) {
-        if (!field.required && data[field.key] === "" && field.type !== "mediaPicker") data[field.key] = null;
+        if (!field.required && data[field.key] === "") data[field.key] = null;
     }
     try {
         await config.value.saveApi(data, props.initialData?.id);
@@ -72,9 +72,10 @@ async function handleFileUpload(field: FormField, event: Event) {
     errorMsg.value = "";
 
     try {
-        const { filePath, fileSize, mimeType, mediaType, metadata } = await field.uploadApi(file);
+        const { filePath, fileSize, mimeType, mediaType, metadata, originalName, reused } = await field.uploadApi(file);
+        if (reused) throw new Error("此文件已在媒体库中，可直接选择或编辑已有记录");
         Object.assign(form, {
-            [field.key]: filePath, filePath, fileSize, mimeType, mediaType, metaData: metadata,
+            [field.key]: filePath, filePath, fileSize, mimeType, mediaType, originalName, metaData: metadata,
         });
     } catch (err) {
         form[field.key] = "";
@@ -115,6 +116,8 @@ async function handleFileUpload(field: FormField, event: Event) {
                         v-model="form[field.key]"
                         class="w-full p-3 border-4 border-black focus:outline-none focus:ring-2 focus:ring-sky"
                         :type="field.type"
+                        :min="field.key === 'progressTotal' ? 1 : ['progress','rating'].includes(field.key) ? 0 : undefined"
+                        :max="field.key === 'rating' ? 10 : undefined"
                         :step="field.key === 'rating' ? 0.1 : undefined"
                         :placeholder="field.placeholder"
                     />
@@ -135,7 +138,7 @@ async function handleFileUpload(field: FormField, event: Event) {
                         class="w-full p-3 border-4 border-black bg-white"
                     >
                         <option disabled value="">
-                            请选择 {{ field.label }}
+                            {{ field.key === "categoryId" && !optionsMap.categoryId?.length ? "请先在文章分类中创建分类" : "请选择" + field.label }}
                         </option>
                         <option
                             v-for="opt in optionsMap[field.key]"

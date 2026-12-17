@@ -12,14 +12,16 @@ from tempfile import TemporaryDirectory
 from app.core.config import UPLOAD_DIR
 from app.core.database import async_session, init_db
 from app.modules.media.storage import local_path
-from scripts.backup import restore, validate
+from scripts.backup import restore, upgrade_legacy, validate
 
 
 def read_manifest(archive):
     manifest = json.loads(archive.read("manifest.json"))
-    if not manifest.get("version", "").startswith("1."):
+    if manifest.get("version") not in {"1.0", "1.1"}:
         raise ValueError("不支持的备份版本")
     data = manifest["data"]
+    if manifest["version"] == "1.0":
+        upgrade_legacy(data)
     validate(data)
     files = {}
     for entry in archive.infolist():

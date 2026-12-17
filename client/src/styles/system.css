@@ -252,6 +252,7 @@ button:disabled { opacity: .55; cursor: not-allowed }
 .tag-status { --marker: #528cde; --ball-index: 1; --ball-size: 16px; white-space: nowrap }
 .tag-status:is([data-status="completed"], [data-status="published"]) { --marker: #42ad73; --ball-index: 4 }
 .tag-status:is([data-status="draft"], [data-status="archived"]) { --marker: #8c94a5; --ball-index: 11 }
+.tag-status[data-status="paused"] { --marker: #9484b5; --ball-index: 11 }
 .tag-status[data-status="planned"] { --marker: #efad31; --ball-index: 2 }
 .tag-status[data-status="dropped"] { --marker: #e76352; --ball-index: 0 }
 .tag-count {

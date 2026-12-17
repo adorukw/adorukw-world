@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSystemStore } from "@/store/system";
 import { PAGE_SIZE } from "@/config/runtime";
 import SpriteStrip from "@/components/ui/SpriteStrip.vue";
 import { moveFocus } from "@/utils/menuKeys";
@@ -9,6 +10,7 @@ import { postApi } from "@/api";
 import { computed, onMounted, ref, watch } from "vue";
 import type { PostResponse } from "@/types";
 
+const system = useSystemStore();
 const town = ref<InstanceType<typeof TownMenu>>();
 const featured = ref(false);
 const lists = ref<PostResponse[][]>();
@@ -25,8 +27,8 @@ async function load() {
     error.value = false;
     try {
         lists.value = await Promise.all([
-            postApi.list({ published: true, limit: PAGE_SIZE.home }),
-            postApi.list({ published: true, featured: true, limit: PAGE_SIZE.home }),
+            postApi.list({ published: true, sort: "publishedAt", limit: PAGE_SIZE.home }),
+            postApi.list({ published: true, sort: "publishedAt", featured: true, limit: PAGE_SIZE.home }),
         ]);
     } catch {
         error.value = true;
@@ -39,6 +41,10 @@ onMounted(load);
     <Layout>
         <template #opening><TownMenu ref="town" /></template>
         <div class="wrap" @keydown.esc.exact="town?.returnToMenu()">
+            <div v-if="system.site?.announcement || system.site?.siteDescription" class="speech mb-4 whitespace-pre-wrap break-words">
+                <p v-if="system.site.siteDescription">{{ system.site.siteDescription }}</p>
+                <p v-if="system.site.announcement"><b>公告　</b>{{ system.site.announcement }}</p>
+            </div>
             <section id="journal" class="bag-screen" tabindex="-1" aria-label="冒险日志"
                 @keydown.down.self.exact.prevent="focusArticle('a')"
                 @keydown.up.self.exact.prevent="focusArticle('a:last-child')">
@@ -56,7 +62,7 @@ onMounted(load);
                     <p v-else-if="!posts.length" class="message">暂无{{ featured ? '精选' : '' }}文章</p>
                     <router-link v-for="(post, i) in posts" :key="post.id" :to="'/post/' + post.slug"
                         :class="{ cursor: i === activeIndex }" @mouseenter="activeIndex = i" @focus="activeIndex = i">
-                        <span>{{ post.title }}</span><time>{{ post.createdAt?.slice(0,10) }}</time>
+                        <span>{{ post.pinned ? "★ " : "" }}{{ post.title }}</span><time>{{ (post.publishedAt ?? post.createdAt)?.slice(0,10) }}</time>
                     </router-link>
                     <router-link to="/posts" @focus="activeIndex = -1" @mouseenter="activeIndex = -1" :class="{ cursor: activeIndex === -1 }">全部文章</router-link>
                 </div>

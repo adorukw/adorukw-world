@@ -3,7 +3,7 @@ import type { Page, PageRequest } from "@/api/http";
 import { usePagedList } from "./usePagedList";
 import { PAGE_SIZE } from "@/config/runtime";
 
-export type Row = { id: string; title?: string; name?: string };
+export type Row = { id: string; slug?: string; originalName?: string; fileHash?: string; title?: string; name?: string };
 export type TableApi<T> = {
   page: (params: PageRequest) => Promise<Page<T>>;
   delete: (id: string) => Promise<void>;

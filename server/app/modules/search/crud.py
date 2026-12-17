@@ -49,16 +49,27 @@ SOURCES = {
         Post,
         (Post.title, Post.description, Post.content),
         ((Post.category, PostCategory.name), (Post.tags, PostTag.name)),
-        Post.created_at,
+        Post.published_at,
     ),
     "dex": Source(
         Dex,
-        (Dex.title, Dex.original_title, Dex.summary, Dex.comment, Dex.creator),
+        (
+            Dex.title,
+            Dex.original_title,
+            Dex.summary,
+            Dex.comment,
+            Dex.creator,
+            Dex.platform,
+            Dex.country,
+        ),
         ((Dex.genres, DexGenre.name),),
         Dex.created_at,
     ),
     "media": Source(
-        Media, (Media.title, Media.file_path), ((Media.tags, MediaTag.name),), Media.uploaded_at
+        Media,
+        (Media.title, Media.file_path, Media.original_name, Media.description, Media.alt_text),
+        ((Media.tags, MediaTag.name),),
+        Media.uploaded_at,
     ),
 }
 
@@ -68,8 +79,7 @@ def candidates(kind, source, words):
     stmt = select(
         literal(kind).label("kind"), model.id, model.title, source.timestamp.label("stamp")
     )
-    if model is Post:
-        stmt = stmt.where(Post.published)
+    stmt = stmt.where(Post.public() if model is Post else model.deleted_at.is_(None))
     # 各关键词独立使用 EXISTS，允许两个词命中不同标签，主记录无需去重。
     return stmt.where(*(source.matches(word) for word in words))
 
@@ -98,6 +108,11 @@ async def search_page(db, query: SearchQuery, *, include_media: bool):
         ids = [key.id for key in keys if key.kind == kind]
         if ids:
             model = source.model
-            rows = await db.scalars(select(model).where(model.id.in_(ids)))
+            rows = await db.scalars(
+                select(model).where(
+                    model.id.in_(ids),
+                    Post.public() if model is Post else model.deleted_at.is_(None),
+                )
+            )
             entities.update({(kind, row.id): row for row in rows})
     return [(key.kind, entities[key]) for key in keys if key in entities], total

@@ -32,7 +32,7 @@ async def references(db: AsyncSession, model: type[Entity], ids: list[str]) -> l
 
 async def page(db: AsyncSession, stmt, params: SortedPage, column, identifier) -> dict:
     # 只对主键计数，排序字段相同的记录按主键稳定分页。
-    ids = stmt.with_only_columns(identifier, maintain_column_froms=True).subquery()
+    ids = stmt.order_by(None).with_only_columns(identifier, maintain_column_froms=True).subquery()
     total = await db.scalar(select(func.count()).select_from(ids))
     order = column.desc() if params.order == "desc" else column.asc()
     query = stmt.order_by(order, identifier).offset(params.skip).limit(params.limit)

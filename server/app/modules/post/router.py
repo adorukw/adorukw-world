@@ -4,9 +4,10 @@ from fastapi import APIRouter, Query
 
 from app.common.contracts import Page
 from app.common.deps import Database
-from app.common.repository import remove, require
+from app.common.repository import require
 from app.modules import Post
 from app.modules.auth.deps import Viewer, require_admin
+from app.modules.library.service import recycle
 
 from . import crud, service
 from .schema import ArchiveItem, PostCreate, PostQuery, PostResponse, PostStats, PostUpdate
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/posts", tags=["文章"])
 @router.get("", response_model=Page[PostResponse])
 async def list_posts(db: Database, viewer: Viewer, query: Annotated[PostQuery, Query()]):
     if not viewer or viewer.role != "admin":
-        if query.published is False:
+        if query.published is False or query.trash:
             require_admin(viewer)
         query.published = True
     return await crud.get_posts(db, query)
@@ -45,7 +46,7 @@ async def get_related_posts(slug: str, db: Database):
 
 @router.get("/{item_id}", response_model=PostResponse)
 async def get_post(item_id: str, db: Database):
-    return await require(db, Post, id=item_id)
+    return await require(db, Post, id=item_id, deleted_at=None)
 
 
 @router.post("", response_model=PostResponse, status_code=201)
@@ -55,9 +56,9 @@ async def create_post(data: PostCreate, db: Database):
 
 @router.put("/{item_id}", response_model=PostResponse)
 async def update_post(item_id: str, data: PostUpdate, db: Database):
-    return await service.write(db, data, await require(db, Post, id=item_id))
+    return await service.write(db, data, await require(db, Post, id=item_id, deleted_at=None))
 
 
 @router.delete("/{item_id}", status_code=204)
 async def delete_post(item_id: str, db: Database):
-    await remove(db, await require(db, Post, id=item_id))
+    await recycle(db, await require(db, Post, id=item_id, deleted_at=None))

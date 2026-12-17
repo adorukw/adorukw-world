@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { useSystemStore } from "@/store/system";
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { navItems } from "@/constants";
 
+const system = useSystemStore();
 const route = useRoute();
 const router = useRouter();
 const open = ref(false);
@@ -24,7 +26,10 @@ function search() {
 <template>
     <header class="mast" @keydown.esc="open = false">
         <div class="wrap bar">
-            <router-link class="brand" to="/" @click="open = false">AdoruWorld</router-link>
+            <router-link class="brand" to="/" @click="open = false">
+                <img v-if="system.site?.siteLogo" :src="system.site.siteLogo" width="24" height="24" alt="">
+                <span class="truncate max-w-[28vw]">{{ system.name }}</span>
+            </router-link>
             <nav id="routes" :class="{ open }" aria-label="栏目">
                 <router-link v-for="item in navItems" :key="item.path" :to="item.path" @click="open = false">
                     {{ item.name }}

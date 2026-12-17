@@ -7,6 +7,7 @@ import Layout from "@/components/layout/Layout.vue";
 import PostCard from "@/components/ui/PostCard.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 import TocTree from "@/components/ui/TocTree.vue";
+import LinkedContent from "@/components/ui/LinkedContent.vue";
 import { postApi } from "@/api";
 import { useDetail } from "@/composables/useDetail";
 
@@ -54,7 +55,7 @@ watch(
                 <header class="wrap reading-head">
                     <h1>{{ post.title }}</h1>
                     <div class="meta">
-                        <time>{{ post.createdAt }}</time>
+                        <time>{{ post.publishedAt ?? post.createdAt }}</time>
                         <span>{{ post.wordCount }} 字</span>
                         <span>{{ post.readingTime }} 分钟阅读</span>
                         <span>{{ post.views }} 次阅读</span>
@@ -74,7 +75,7 @@ watch(
                                     <div v-if="post.coverImage" class="mb-8">
                                         <img
                                             :src="post.coverImage"
-                                            :alt="post.title"
+                                            :alt="post.coverAlt || post.title"
                                             class="w-full h-64 md:h-96 object-cover border-4 border-black rounded-lg"
                                         />
                                     </div>
@@ -113,6 +114,7 @@ watch(
                             </aside>
                         </div>
 
+                        <LinkedContent kind="posts" :slug="post.slug" :source="post.sourceUrl" />
                         <div
                             class="mt-12 pt-8 border-t-4 border-black border-dashed"
                         >
@@ -152,10 +154,10 @@ watch(
                                 :slug="relatedPost.slug"
                                 class="transform transition-transform hover:-translate-y-2"
                                 :title="relatedPost.title"
-                                :cover-image="relatedPost.coverImage"
+                                :cover-image="relatedPost.coverImage" :cover-alt="relatedPost.coverAlt"
                                 :tags="relatedPost.tags"
                                 :category="relatedPost.category"
-                                :date="relatedPost.createdAt"
+                                :date="relatedPost.publishedAt ?? relatedPost.createdAt"
                                 :reading-time="relatedPost.readingTime"
                             />
                         </div>

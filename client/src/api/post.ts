@@ -6,7 +6,7 @@ type Filters = {
   featured?: boolean;
   category?: string;
   tag?: string;
-  sort?: "title" | "createdAt" | "views" | "readingTime";
+  sort?: "title" | "publishedAt" | "createdAt" | "views" | "readingTime";
 };
 
 export const postApi = {

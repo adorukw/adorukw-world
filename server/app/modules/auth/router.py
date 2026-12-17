@@ -7,7 +7,16 @@ from app.core.config import settings
 
 from . import service, store
 from .deps import COOKIE, Account, Admin, Token, Viewer
-from .schema import Credentials, PasswordChange, SessionInfo, Setup, User, UserCreate, UserUpdate
+from .schema import (
+    Credentials,
+    PasswordChange,
+    Profile,
+    SessionInfo,
+    Setup,
+    User,
+    UserCreate,
+    UserUpdate,
+)
 from .security import digest
 
 router = APIRouter(prefix="/auth", tags=["登录与会话"])
@@ -82,3 +91,9 @@ def edit_user(user_id: str, data: UserUpdate, actor: Admin):
 @users.delete("/{user_id}", status_code=204)
 def delete_user(user_id: str, actor: Admin):
     service.delete_user(actor, user_id)
+
+
+@router.put("/profile", response_model=User)
+def profile(data: Profile, user: Admin):
+    with store.connect(write=True) as db:
+        return service.update_profile(db, user.id, data)

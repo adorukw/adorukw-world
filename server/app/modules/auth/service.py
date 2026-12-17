@@ -17,6 +17,7 @@ def setup(data, previous):
         password_hash = security.hash_password(data.password.get_secret_value())
         user = store.insert_user(db, data.username, password_hash, "admin")
         token = store.issue(db, user.id, previous)
+        user = store.account(db, user.id)
     store.SETUP_FILE.unlink(missing_ok=True)
     return user, token
 
@@ -36,8 +37,8 @@ def login(data, previous):
             (row["id"], row["password_hash"]),
         ).fetchone():
             raise DomainError("账户已变更，请重新登录", 401)
+        token = store.issue(db, row["id"], previous)
         user = store.account(db, row["id"])
-        token = store.issue(db, user.id, previous)
     security.clear_attempts(data.username)
     return user, token
 
@@ -51,7 +52,7 @@ def change_password(user, data):
     encoded = security.hash_password(data.password.get_secret_value())
     with store.connect(write=True) as db:
         if not db.execute(
-            "UPDATE users SET password_hash=? WHERE id=? AND password_hash=?",
+            "UPDATE users SET password_hash=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND password_hash=?",
             (encoded, user.id, row[0]),
         ).rowcount:
             raise DomainError("账户已变更，请重新登录", 401)
@@ -77,17 +78,21 @@ def create_user(actor, data):
 def update_user(actor, user_id, data):
     if not data.model_fields_set:
         raise DomainError("没有需要更新的字段")
+    if not data.model_fields_set.intersection({"role", "active", "password"}):
+        with store.connect(write=True) as db:
+            check_actor(db, actor.id)
+            return update_profile(db, user_id, data)
     encoded = security.hash_password(data.password.get_secret_value()) if data.password else None
     with store.connect(write=True) as db:
         check_actor(db, actor.id, user_id)
         store.account(db, user_id)
         db.execute(
-            """UPDATE users SET role=coalesce(?,role), active=coalesce(?,active),
+            """UPDATE users SET updated_at=CURRENT_TIMESTAMP, role=coalesce(?,role), active=coalesce(?,active),
                       password_hash=coalesce(?,password_hash) WHERE id=?""",
             (data.role, data.active, encoded, user_id),
         )
         store.revoke(db, user_id)
-        user = store.account(db, user_id)
+        user = update_profile(db, user_id, data)
     security.clear_attempts(user.username)
     return user
 
@@ -97,3 +102,13 @@ def delete_user(actor, user_id):
         check_actor(db, actor.id, user_id)
         store.account(db, user_id)
         db.execute("DELETE FROM users WHERE id=?", (user_id,))
+
+
+def update_profile(db, user_id, data):
+    for field in ("nickname", "avatar", "bio"):
+        if field in data.model_fields_set:
+            db.execute(
+                f"UPDATE users SET {field}=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
+                (getattr(data, field), user_id),
+            )
+    return store.account(db, user_id)

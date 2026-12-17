@@ -18,13 +18,13 @@ const archiveLink = computed(() => {
 });
 const posts = computed(() => filtered.value.flatMap(item => "post" in item ? [item.post] : [])
     .sort((a, b) => {
-        const newest = b.createdAt.localeCompare(a.createdAt);
+        const newest = (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt);
         switch (sort.value) {
             case "oldest": return -newest;
             case "views": return b.views - a.views || newest;
             case "short": return a.readingTime - b.readingTime || newest;
             case "title": return a.title.localeCompare(b.title, "zh-CN") || newest;
-            default: return newest;
+            default: return Number(b.pinned) - Number(a.pinned) || newest;
         }
     }));
 
@@ -67,8 +67,8 @@ async function turnPage(value: number) {
             </p>
             <section v-else ref="grid" class="posts-grid" aria-label="文章列表" @keydown="moveFocus($event, 'a', true)">
                 <PostCard v-for="post in visible" :key="post.id" :slug="post.slug"
-                    :title="post.title" :cover-image="post.coverImage" :description="post.description"
-                    :category="post.category" :tags="post.tags" :date="post.createdAt" :featured="post.featured"
+                    :title="post.title" :cover-image="post.coverImage" :cover-alt="post.coverAlt" :description="post.description"
+                    :category="post.category" :tags="post.tags" :date="post.publishedAt ?? post.createdAt" :pinned="post.pinned" :featured="post.featured"
                     :views="post.views" :reading-time="post.readingTime" />
             </section>
             <nav class="catalog-pager" v-if="pages > 1" aria-label="文章翻页">

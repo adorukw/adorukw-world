@@ -1,12 +1,24 @@
 from datetime import datetime
 from typing import get_args
 
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Index, Integer, String, Table, Text
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Table,
+    Text,
+)
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, new_id, utcnow
 from app.modules.dex_genre.model import DexGenre
+from app.modules.media.model import cover_alt_text
 
 from .enums import Category, Status
 
@@ -31,7 +43,29 @@ class Dex(Base):
     cover_image: Mapped[str] = mapped_column(String, nullable=False)
     category: Mapped[str] = mapped_column(DexCategoryEnum, nullable=False)
     status: Mapped[str] = mapped_column(DexStatusEnum, nullable=False)
-    rating: Mapped[float] = mapped_column(Float, default=0.0)
+    rating: Mapped[float | None] = mapped_column(Float)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
+    favorite: Mapped[bool] = mapped_column(default=False, server_default="0")
+    progress: Mapped[int | None]
+    progress_total: Mapped[int | None]
+    progress_unit: Mapped[str | None]
+    platform: Mapped[str | None]
+    country: Mapped[str | None]
+    source_url: Mapped[str | None]
+    private_note: Mapped[str | None] = mapped_column(Text)
+    cover_media_id: Mapped[str | None] = mapped_column(
+        ForeignKey("media.id", ondelete="RESTRICT"), index=True
+    )
+    cover_alt = cover_alt_text(cover_media_id)
+    __table_args__ = (
+        CheckConstraint("rating BETWEEN 0 AND 10", name="ck_dex_rating"),
+        CheckConstraint(
+            "progress >= 0 AND progress_total > 0 AND progress <= progress_total",
+            name="ck_dex_progress",
+        ),
+        CheckConstraint("finish_date >= start_date", name="ck_dex_dates"),
+    )
     created_at: Mapped[datetime | None] = mapped_column(DateTime, default=utcnow)
     start_date: Mapped[str | None] = mapped_column(String, nullable=True)
     finish_date: Mapped[str | None] = mapped_column(String, nullable=True)

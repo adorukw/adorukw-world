@@ -20,7 +20,10 @@ def reset(username, password):
         ).fetchone()
         if not row:
             raise DomainError("没有找到已启用的管理员")
-        db.execute("UPDATE users SET password_hash=? WHERE id=?", (encoded, row["id"]))
+        db.execute(
+            "UPDATE users SET password_hash=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
+            (encoded, row["id"]),
+        )
         store.revoke(db, row["id"])
 
 

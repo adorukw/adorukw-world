@@ -15,6 +15,10 @@ from pydantic.alias_generators import to_camel
 
 T = TypeVar("T")
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+WebLink = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=2048, pattern=r"^https?://[^/\s]+[^\s]*$"),
+]
 Slug = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=255, pattern=r"^[^/?#\s]+$"),
@@ -57,6 +61,7 @@ class Pagination(BaseModel):
 
 
 class SortedPage(Pagination):
+    trash: bool = False
     order: Literal["asc", "desc"] = "desc"
 
 

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import PixelBadge from "@/components/ui/PixelBadge.vue";
 import { computed, onMounted, ref } from "vue";
-import { postApi, postTagApi, postCategoryApi } from "@/api";
+import { request } from "@/api/resource";
+import { postApi } from "@/api";
 import type { PostTagResponse, PostCategoryResponse } from "@/types";
 
 const stats = ref({ posts: 0, words: 0, views: 0 });
@@ -9,7 +10,7 @@ const tags = ref<PostTagResponse[]>([]);
 const categories = ref<PostCategoryResponse[]>([]);
 onMounted(async () => {
     const [counts, labels, groups] = await Promise.allSettled([
-        postApi.stats(), postTagApi.list(), postCategoryApi.list(),
+        postApi.stats(), request<PostTagResponse[]>("/post-tags?public=true"), request<PostCategoryResponse[]>("/post-categories?public=true"),
     ]);
     if (counts.status === "fulfilled") stats.value = counts.value;
     if (labels.status === "fulfilled") tags.value = labels.value;
@@ -17,7 +18,7 @@ onMounted(async () => {
 });
 const popular = <T extends { count: number }>(items: T[]) =>
     [...items].sort((a, b) => b.count - a.count).slice(0, 10);
-const sortedCategories = computed(() => popular(categories.value));
+const sortedCategories = computed(() => categories.value.slice(0, 10));
 const sortedTags = computed(() => popular(tags.value));
 </script>
 
@@ -40,6 +41,7 @@ const sortedTags = computed(() => popular(tags.value));
             <div class="tags">
                 <router-link v-for="cat in sortedCategories" :key="cat.id" class="badge-link"
                     :to="{ path: '/posts', query: { category: cat.slug } }">
+                    <img v-if="cat.coverImage" :src="cat.coverImage" width="24" height="24" alt="">
                     <PixelBadge kind="category" :name="cat.name" :color="cat.color" :count="cat.count" />
                 </router-link>
                 <span v-if="!sortedCategories.length">暂无分类</span>

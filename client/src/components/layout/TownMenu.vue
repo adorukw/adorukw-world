@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useSystemStore } from "@/store/system";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import SpriteStrip from "@/components/ui/SpriteStrip.vue";
 import { navItems } from "@/constants";
 import { townForRoute } from "@/config/towns";
 
+const system = useSystemStore();
 const home = townForRoute("Home");
 
 const descriptions: Record<string, string> = {
@@ -91,7 +93,7 @@ onUnmounted(() => window.removeEventListener("keydown", move));
             </button>
             <router-link to="/dex" class="actor neighbor" aria-label="查看收藏图鉴" />
         </div>
-        <h1 class="town-name"><i class="sprite ball"></i>AdoruWorld</h1>
+        <h1 class="town-name"><i class="sprite ball"></i>{{ system.name }}</h1>
         <nav class="start-menu frame" ref="nav" aria-label="主菜单">
             <template v-for="(item, index) in menu" :key="item.path">
                 <a v-if="item.path.startsWith('#')" :href="item.path" :class="{ cursor: current === index }"

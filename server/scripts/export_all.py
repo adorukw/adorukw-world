@@ -15,7 +15,9 @@ from scripts.backup import collect_data
 
 def media_paths(data):
     urls = {row["file_path"] for row in data["medias"]}
-    urls.update(row.get("cover_image") for key in ("posts", "dexs") for row in data[key])
+    urls.update(
+        row.get("cover_image") for key in ("posts", "dexs", "postCategories") for row in data[key]
+    )
     for url in sorted(filter(None, urls)):
         path = local_path(url)
         if path:
@@ -26,7 +28,7 @@ async def export(output_path):
     await init_db()
     data = await collect_data()
     manifest = dict(
-        version="1.0", project="AdoruWorld", exportedAt=datetime.now(timezone.utc), data=data
+        version="1.1", project="AdoruWorld", exportedAt=datetime.now(timezone.utc), data=data
     )
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -3,6 +3,9 @@
 from fastapi import APIRouter
 from sqlalchemy import func, select
 
+from app.modules import Post, PostCategory, PostTag, post_to_post_tags
+from app.modules.auth.deps import Viewer
+
 from .contracts import Color, Input, Label, Output, Slug
 from .deps import Database
 from .errors import DomainError
@@ -45,14 +48,26 @@ def term_router(
 ):
     """按关联键预聚合计数，空分类由外连接保留，避免逐项查询。"""
     router = APIRouter(prefix=prefix, tags=[prefix.strip("/")])
-    stmt = select(model)
-    if count_column is not None:
-        counts = (
-            select(count_column.label("key"), func.count().label("n"))
-            .group_by(count_column)
-            .subquery()
-        )
-        stmt = select(model, counts.c.n).outerjoin(counts, counts.c.key == model.id)
+
+    def query(public=False):
+        stmt = select(model)
+        if count_column is not None:
+            counts = select(count_column.label("key"), func.count().label("n"))
+            if model is PostTag:
+                counts = counts.join(Post, Post.id == post_to_post_tags.c.post_id)
+            counts = (
+                counts.where(Post.public() if public else Post.deleted_at.is_(None))
+                .group_by(count_column)
+                .subquery()
+            )
+            stmt = select(model, counts.c.n).outerjoin(counts, counts.c.key == model.id)
+            if public:
+                stmt = stmt.where(counts.c.n > 0)
+                if model is PostCategory:
+                    stmt = stmt.where(PostCategory.visible)
+        if model is PostCategory:
+            stmt = stmt.order_by(PostCategory.sort_order)
+        return stmt.order_by(model.name, model.id)
 
     def serialize(row):
         dto = output.model_validate(row[0])
@@ -61,14 +76,15 @@ def term_router(
         return dto
 
     async def one(db, condition):
-        row = (await db.execute(stmt.where(condition))).one_or_none()
+        row = (await db.execute(query().where(condition))).one_or_none()
         if row is None:
             raise DomainError("记录不存在", 404)
         return serialize(row)
 
     @router.get("", response_model=list[output])
-    async def list_terms(db: Database):
-        return [serialize(row) for row in await db.execute(stmt.order_by(model.name, model.id))]
+    async def list_terms(db: Database, viewer: Viewer, public: bool = False):
+        public = public or not viewer or viewer.role != "admin"
+        return [serialize(row) for row in await db.execute(query(public))]
 
     @router.get("/slug/{slug}", response_model=output)
     async def by_slug(slug: str, db: Database):
@@ -94,7 +110,7 @@ def term_router(
         if protect_links and await db.scalar(
             select(count_column).where(count_column == item_id).limit(1)
         ):
-            raise DomainError("请先将该分类下的文章移至其他分类", 409)
+            raise DomainError("请先移动该分类下的文章，包括回收站中的文章", 409)
         await remove(db, item)
 
     return router

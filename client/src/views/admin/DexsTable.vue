@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AdminTable from "./AdminTable.vue";
-import { dexCategories, dexStatuses } from "@/constants";
+import { dexCategories, dexStatusName } from "@/constants";
 import PixelBadge from "@/components/ui/PixelBadge.vue";
 import { dexApi } from "@/api";
 </script>
@@ -15,7 +15,7 @@ import { dexApi } from "@/api";
         </td>
         <td class="p-4">
             <PixelBadge kind="status" :status="item.status"
-                :name="dexStatuses.find(s => s.id === item.status)?.name ?? item.status" />
+                :name="dexStatusName(item.status, item.category)" />
         </td>
         <td class="p-4">
             <div class="tags">

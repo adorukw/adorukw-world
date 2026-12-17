@@ -1,10 +1,22 @@
 <script setup lang="ts">
-import { provide, reactive, ref } from "vue";
+import { useRoute } from "vue-router";
+import { onMounted, onUnmounted, provide, reactive, ref, watchEffect } from "vue";
 import soundtrack from "./assets/audio/未白镇.mp3";
 
 import { useSystemStore } from "@/store/system";
 
-void useSystemStore().load();
+const system = useSystemStore();
+void system.load();
+const route = useRoute();
+watchEffect(() => {
+    document.title = route.meta.title ? route.meta.title + " | " + system.name : system.name;
+});
+const preference = "adoru-world:music";
+let choice: string | null = null;
+try {
+    choice = localStorage.getItem(preference);
+} catch { /* 本次访问使用站点默认值 */ }
+
 const player = ref<HTMLAudioElement>();
 const music = reactive({
     playing: false,
@@ -12,6 +24,10 @@ const music = reactive({
     toggle() {
         const audio = player.value;
         if (!audio) return;
+        choice = audio.paused ? "on" : "off";
+        try {
+            localStorage.setItem(preference, choice);
+        } catch { /* 禁用本地存储时仅在当前页面生效 */ }
         music.failed = false;
         if (audio.error) audio.load();
         if (audio.paused) audio.play().catch(error => {
@@ -21,6 +37,24 @@ const music = reactive({
     },
 });
 provide("music", music);
+
+function firstGesture(event: Event) {
+    if (!system.site && !choice) return;
+    stopListening();
+    if ((event.target as Element)?.closest?.('[aria-label="背景音乐"]')) return;
+    if (choice === "on" || (!choice && system.site?.defaultMusic)) {
+        player.value?.play().catch(() => { music.failed = true; });
+    }
+}
+function stopListening() {
+    window.removeEventListener("click", firstGesture, true);
+    window.removeEventListener("keydown", firstGesture, true);
+}
+onMounted(() => {
+    window.addEventListener("click", firstGesture, true);
+    window.addEventListener("keydown", firstGesture, true);
+});
+onUnmounted(stopListening);
 </script>
 
 <template>

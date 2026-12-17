@@ -206,6 +206,7 @@
 .dex-status::before { content: ""; width: 8px; height: 8px; background: #428ce7; box-shadow: 0 0 0 2px var(--outline) }
 .dex-status[data-status=completed]::before { background: #52ce84 }
 .dex-status[data-status=dropped]::before { background: #e75a42 }
+.dex-status[data-status=paused]::before { background: #9484b5 }
 .dex-status[data-status=planned]::before { background: #ffc652 }
 .dex-rating { gap: 5px; --size: 20px; white-space: nowrap }
 .dex-meter { position: relative; width: 84px; height: 14px; background: white; border: 2px solid var(--outline) }

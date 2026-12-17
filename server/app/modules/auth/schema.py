@@ -1,8 +1,9 @@
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, StringConstraints, field_validator
 
-from app.common.contracts import Input, Output
+from app.common.contracts import Input, Output, WebLink
 
 Role = Literal["admin", "user"]
 Username = Annotated[
@@ -31,7 +32,13 @@ class UserCreate(Credentials):
     role: Role = "user"
 
 
-class UserUpdate(Input):
+class Profile(Input):
+    nickname: str | None = Field(None, max_length=64)
+    avatar: WebLink | None = None
+    bio: str | None = Field(None, max_length=500)
+
+
+class UserUpdate(Profile):
     required_values = {"role", "active", "password"}
     role: Role | None = None
     active: bool | None = None
@@ -44,6 +51,12 @@ class PasswordChange(Input):
 
 
 class User(Output):
+    nickname: str | None
+    avatar: str | None
+    bio: str | None
+    created_at: datetime | None
+    updated_at: datetime | None
+    last_login_at: datetime | None
     id: str
     username: str
     role: Role

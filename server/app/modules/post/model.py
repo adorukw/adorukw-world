@@ -14,6 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, new_id, utcnow
+from app.modules.media.model import cover_alt_text
 from app.modules.post_category.model import PostCategory
 from app.modules.post_tag.model import PostTag
 
@@ -41,6 +42,15 @@ class Post(Base):
     cover_image: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
+    pinned: Mapped[bool] = mapped_column(default=False, server_default="0")
+    visibility: Mapped[str] = mapped_column(default="public", server_default="public")
+    source_url: Mapped[str | None]
+    cover_media_id: Mapped[str | None] = mapped_column(
+        ForeignKey("media.id", ondelete="RESTRICT"), index=True
+    )
+    cover_alt = cover_alt_text(cover_media_id)
     published: Mapped[bool] = mapped_column(Boolean, default=False)
     reading_time: Mapped[int] = mapped_column(Integer, default=0)
     word_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -48,8 +58,12 @@ class Post(Base):
     featured: Mapped[bool] = mapped_column(Boolean, default=False)
 
     category_id: Mapped[str] = mapped_column(
-        String, ForeignKey("post_categories.id", ondelete="SET NULL")
+        String, ForeignKey("post_categories.id", ondelete="RESTRICT")
     )
+
+    @classmethod
+    def public(cls):
+        return cls.published & (cls.visibility == "public") & cls.deleted_at.is_(None)
 
     category: Mapped["PostCategory"] = relationship(back_populates="posts", lazy="selectin")
 
@@ -58,7 +72,7 @@ class Post(Base):
     )
 
 
-Index("ix_posts_published", Post.published, Post.created_at)
+Index("ix_posts_published", Post.published, Post.deleted_at, Post.published_at)
 Index(
     "ix_post_to_post_tags_post_tag_id", post_to_post_tags.c.post_tag_id, post_to_post_tags.c.post_id
 )

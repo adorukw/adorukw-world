@@ -54,6 +54,29 @@ def test_migrate_import_and_export(tmp_path):
     source = tmp_path / "source.zip"
     exported = tmp_path / "exported.zip"
     data = {key: [] for key in TABLES}
+    data["postCategories"] = [dict(id="c", name="分类", slug="category")]
+    data["posts"] = [
+        dict(
+            id="p",
+            title="游记",
+            slug="journal",
+            content="正文",
+            category_id="c",
+            created_at="2020-01-02T03:04:05",
+            published=True,
+        )
+    ]
+    data["dexs"] = [
+        dict(
+            id="d",
+            title="图鉴",
+            slug="game",
+            cover_image="game.png",
+            category="game",
+            status="playing",
+            rating=0,
+        )
+    ]
     data["mediaTags"] = [dict(id="t", name="书籍", slug="books")]
     data["medias"] = [
         dict(
@@ -76,14 +99,40 @@ def test_migrate_import_and_export(tmp_path):
     assert not database.exists() and not uploads.exists()
     run("scripts.import_all", source)
     run("alembic", "check")
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT status,rating FROM dex").fetchone() == ("in_progress", None)
+        assert db.execute("SELECT published_at=created_at FROM posts").fetchone() == (1,)
+        db.executescript("""
+            UPDATE dex SET rating=0, private_note='私人备注';
+            INSERT INTO post_to_dex VALUES ('p','d');
+            INSERT INTO post_revisions (id,post_id,title,content,created_at) VALUES ('r','p','旧稿','旧正文',CURRENT_TIMESTAMP);
+            INSERT INTO dex_logs (id,dex_id,log_date,content,created_at) VALUES ('l','d','2026-01-01','日志',CURRENT_TIMESTAMP);
+            INSERT INTO site_settings VALUES ('site','{"site_name":"小站"}');
+            UPDATE posts SET deleted_at=CURRENT_TIMESTAMP;
+        """)
     run("scripts.export_all", "-o", exported)
     with ZipFile(exported) as archive:
-        restored = json.loads(archive.read("manifest.json"))["data"]
+        manifest = json.loads(archive.read("manifest.json"))
+        assert manifest["version"] == "1.1"
+        restored = manifest["data"]
+        assert restored["posts"][0]["_dexIds"] == ["d"]
+        assert restored["posts"][0]["deleted_at"]
         assert restored["medias"][0]["_tagIds"] == ["t"]
         assert archive.read("uploads/test.pdf") == b"pdf"
     (uploads / "test.pdf").write_bytes(b"changed")
     (uploads / "extra.txt").write_bytes(b"extra")
     run("scripts.import_all", exported, "--clear")
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT * FROM post_to_dex").fetchall() == [("p", "d")]
+        assert db.execute("SELECT content FROM post_revisions").fetchone() == ("旧正文",)
+        assert db.execute("SELECT content FROM dex_logs").fetchone() == ("日志",)
+        assert db.execute("SELECT rating, private_note FROM dex").fetchone() == (0, "私人备注")
+        assert db.execute("SELECT deleted_at IS NOT NULL FROM posts").fetchone() == (1,)
+        assert (
+            json.loads(db.execute("SELECT config FROM site_settings").fetchone()[0])["site_name"]
+            == "小站"
+        )
+        assert not db.execute("PRAGMA foreign_key_check").fetchall()
     assert (uploads / "test.pdf").read_bytes() == b"pdf"
     assert (uploads / "extra.txt").read_bytes() == b"extra"
 

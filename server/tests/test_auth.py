@@ -78,7 +78,7 @@ def test_drafts_are_private(client, guest):
     assert guest.get(path + "/related").status_code == 404
     assert client.get(API + "/posts/" + post["id"]).json()["data"]["views"] == 0
     assert client.delete(API + "/posts/" + post["id"]).status_code == 204
-    assert client.delete(API + "/post-categories/" + category["id"]).status_code == 204
+    assert client.delete(API + "/post-categories/" + category["id"]).status_code == 409
 
 
 def test_roles_revocation_and_password(client, guest):
@@ -86,7 +86,8 @@ def test_roles_revocation_and_password(client, guest):
     created = client.post(USERS, json=data)
     assert created.status_code == 201
     info = created.json()["data"]
-    assert set(info) == {"id", "username", "role", "active"}
+    assert {"id", "username", "role", "active", "createdAt", "nickname"} <= set(info)
+    assert "passwordHash" not in info and "password" not in info
     url = USERS + "/" + info["id"]
     assert client.post(USERS, json=data).status_code == 409
     assert guest.post(AUTH + "/login", json=data).status_code == 200
