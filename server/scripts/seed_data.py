@@ -25,94 +25,13 @@ from app.modules.dex.enums import Category, Status
 from app.modules.media.storage import store
 from app.modules.post.service import calculate_reading_time
 from scripts.backup import TABLES
+from scripts.seed_terms import add_defaults
 
 fake = Faker("zh_CN")
-
-# ============================================================
-# 固定种子：分类、标签、题材（数量少且语义明确，手动定义）
-# ============================================================
-
-CATEGORIES = [
-    {"name": "技术笔记", "slug": "tech", "icon": "💻", "color": "#3C5AA6"},
-    {"name": "生活随笔", "slug": "life", "icon": "🌸", "color": "#FF7300"},
-    {"name": "开发日志", "slug": "projects", "icon": "🚀", "color": "#FF0000"},
-    {"name": "读书笔记", "slug": "reading", "icon": "📚", "color": "#7B5BA6"},
-    {"name": "游戏人生", "slug": "gaming", "icon": "🎮", "color": "#FFDE00"},
-    {"name": "创意思考", "slug": "creative", "icon": "✨", "color": "#9CBB0F"},
-]
-
-TAGS = [
-    # 语言/框架
-    {"name": "Vue", "slug": "vue", "color": "#42b883"},
-    {"name": "React", "slug": "react", "color": "#61dafb"},
-    {"name": "TypeScript", "slug": "typescript", "color": "#3178c6"},
-    {"name": "Node.js", "slug": "nodejs", "color": "#68a063"},
-    {"name": "Python", "slug": "python", "color": "#3776AB"},
-    {"name": "Rust", "slug": "rust", "color": "#DEA584"},
-    {"name": "Go", "slug": "go", "color": "#00ADD8"},
-    # 领域
-    {"name": "前端", "slug": "frontend", "color": "#FF7300"},
-    {"name": "后端", "slug": "backend", "color": "#3C5AA6"},
-    {"name": "CSS", "slug": "css", "color": "#264de4"},
-    {"name": "数据库", "slug": "database", "color": "#336791"},
-    {"name": "DevOps", "slug": "devops", "color": "#FF6B6B"},
-    # 杂项
-    {"name": "像素艺术", "slug": "pixel-art", "color": "#FFDE00"},
-    {"name": "游戏开发", "slug": "game-dev", "color": "#FF0000"},
-    {"name": "机器学习", "slug": "ml", "color": "#FF6F00"},
-    {"name": "区块链", "slug": "blockchain", "color": "#121D33"},
-    {"name": "生活", "slug": "life", "color": "#9CBB0F"},
-    {"name": "摄影", "slug": "photography", "color": "#E91E63"},
-]
-
-DEX_GENRES = [
-    {"name": "冒险", "slug": "adventure", "color": "#FF6B6B"},
-    {"name": "奇幻", "slug": "fantasy", "color": "#4ECDC4"},
-    {"name": "犯罪", "slug": "crime", "color": "#45B7D1"},
-    {"name": "剧情", "slug": "drama", "color": "#96CEB4"},
-    {"name": "RPG", "slug": "rpg", "color": "#FFEAA7"},
-    {"name": "动作RPG", "slug": "action-rpg", "color": "#F7DC6F"},
-    {"name": "开放世界", "slug": "open-world", "color": "#BB8FCE"},
-    {"name": "爱情", "slug": "romance", "color": "#85C1E9"},
-    {"name": "科幻", "slug": "sci-fi", "color": "#F1948A"},
-    {"name": "悬疑", "slug": "mystery", "color": "#7FB3D5"},
-    {"name": "动作冒险", "slug": "action-adventure", "color": "#82E0AA"},
-    {"name": "史诗", "slug": "epic", "color": "#F8C471"},
-    {"name": "黑暗奇幻", "slug": "dark-fantasy", "color": "#85929E"},
-    {"name": "回合制", "slug": "turn-based", "color": "#A3E4D7"},
-    {"name": "前卫摇滚", "slug": "progressive-rock", "color": "#D7BDE2"},
-    {"name": "另类摇滚", "slug": "alternative-rock", "color": "#DDA0DD"},
-    {"name": "动画", "slug": "anime", "color": "#FF69B4"},
-    {"name": "搞笑", "slug": "comedy", "color": "#FFD700"},
-    {"name": "恐怖", "slug": "horror", "color": "#4A4A4A"},
-    {"name": "战争", "slug": "war", "color": "#8B4513"},
-    {"name": "历史", "slug": "history", "color": "#CD853F"},
-    {"name": "纪录片", "slug": "documentary", "color": "#2E8B57"},
-]
 
 DEX_CATEGORIES = get_args(Category)
 DEX_STATUSES = get_args(Status)
 MEDIA_FORMATS = {".pdf": "application/pdf", ".wav": "audio/wav", ".png": "image/png"}
-
-MEDIA_TAGS = [
-    {"name": "风景", "slug": "landscape", "color": "#4CAF50"},
-    {"name": "人物", "slug": "portrait", "color": "#FF9800"},
-    {"name": "截图", "slug": "screenshot", "color": "#2196F3"},
-    {"name": "图标", "slug": "icon", "color": "#9C27B0"},
-    {"name": "背景", "slug": "background", "color": "#607D8B"},
-    {"name": "素材", "slug": "asset", "color": "#795548"},
-    {"name": "设计稿", "slug": "design", "color": "#E91E63"},
-    {"name": "音乐", "slug": "music", "color": "#FF5722"},
-    {"name": "音效", "slug": "sfx", "color": "#00BCD4"},
-    {"name": "配音", "slug": "voice", "color": "#8BC34A"},
-    {"name": "视频素材", "slug": "video-asset", "color": "#3F51B5"},
-    {"name": "动画", "slug": "animation", "color": "#FFC107"},
-]
-
-
-# ============================================================
-# 辅助函数
-# ============================================================
 
 
 def random_date(start_year: int = 2023, end_year: int = 2026) -> str:
@@ -174,12 +93,6 @@ def generate_markdown_content(min_sections: int = 3, max_sections: int = 6) -> s
         result += f"\n\n![{fake.word()}](https://picsum.photos/seed/{fake.word()}/800/400)\n"
 
     return result
-
-
-def seed_terms(db, model, rows):
-    terms = [model(**row) for row in rows]
-    db.add_all(terms)
-    return terms
 
 
 def seed_posts(db: AsyncSession, categories: list[PostCategory], tags: list[PostTag], count=100):
@@ -312,10 +225,7 @@ async def seed():
         for model in TABLES.values():
             if await db.scalar(select(model.id).limit(1)):
                 raise SystemExit("种子脚本仅适用于空库，请指定独立的 DATABASE_URL。")
-        categories = seed_terms(db, PostCategory, CATEGORIES)
-        tags = seed_terms(db, PostTag, TAGS)
-        genres = seed_terms(db, DexGenre, DEX_GENRES)
-        media_tags = seed_terms(db, MediaTag, MEDIA_TAGS)
+        categories, tags, genres, media_tags = await add_defaults(db)
         seed_posts(db, categories, tags)
         seed_dex_entries(db, genres)
         seed_media(db, media_tags)
