@@ -4,12 +4,14 @@ from functools import wraps
 from inspect import iscoroutinefunction
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import FileResponse
 from fastapi.routing import APIRoute
 
 from app.common.contracts import Failure, Success
 from app.core.config import API_PREFIX
 from app.modules.auth import router as auth
 from app.modules.auth.deps import require_admin, verify_write
+from app.modules.backup import router as backup
 from app.modules.dex import router as dex
 from app.modules.dex_genre import router as genres
 from app.modules.library import router as library
@@ -34,6 +36,7 @@ RESOURCES = (
     auth.router,
     auth.users,
     library.router,
+    backup.router,
 )
 PUBLIC_READS = {
     "/system/info",
@@ -82,12 +85,15 @@ def register(app):
                 checks.append(Depends(require_admin))
             if not read:
                 checks.append(Depends(verify_write))
-            empty = route.status_code == 204
+            # 归档文件直接传输，仍沿用同一套权限与错误响应。
+            raw = route.status_code == 204 or route.response_class is FileResponse
             current.add_api_route(
                 route.path,
-                route.endpoint if empty else envelope(route.endpoint),
+                route.endpoint if raw else envelope(route.endpoint),
                 methods=route.methods,
-                response_model=None if empty else Success[route.response_model],
+                responses=route.responses,
+                response_model=None if raw else Success[route.response_model],
+                response_class=route.response_class,
                 status_code=route.status_code,
                 tags=route.tags,
                 dependencies=checks,

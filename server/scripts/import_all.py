@@ -2,61 +2,11 @@
 
 import argparse
 import asyncio
-import json
-import shutil
 import zipfile
-from contextlib import contextmanager
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
-from app.core.config import UPLOAD_DIR
 from app.core.database import async_session, init_db
-from app.modules.media.storage import local_path
-from scripts.backup import restore, upgrade_legacy, validate
-
-
-def read_manifest(archive):
-    manifest = json.loads(archive.read("manifest.json"))
-    if manifest.get("version") not in {"1.0", "1.1"}:
-        raise ValueError("不支持的备份版本")
-    data = manifest["data"]
-    if manifest["version"] == "1.0":
-        upgrade_legacy(data)
-    validate(data)
-    files = {}
-    for entry in archive.infolist():
-        if entry.filename == "manifest.json" or entry.is_dir():
-            continue
-        target = local_path(entry.filename) or local_path("/" + entry.filename)
-        if not target or ".." in Path(entry.filename).parts or target in files:
-            raise ValueError(f"非法或重复的媒体路径 {entry.filename}")
-        files[target] = entry
-    return data, files
-
-
-@contextmanager
-def stage_files(archive, files):
-    """仅替换清单内的文件。若数据库提交失败，在退出时恢复被覆盖的文件。"""
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=UPLOAD_DIR) as staging:
-        changes = []
-        try:
-            for i, (target, entry) in enumerate(files.items()):
-                temp = Path(staging) / str(i)
-                with archive.open(entry) as src, temp.open("wb") as dest:
-                    shutil.copyfileobj(src, dest)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                previous = target.replace(temp.with_suffix(".old")) if target.is_file() else None
-                changes.append((target, previous))
-                temp.replace(target)
-            yield
-        except BaseException:
-            for target, previous in reversed(changes):
-                if previous:
-                    previous.replace(target)
-                elif target.is_file():
-                    target.unlink()
-            raise
+from app.modules.backup.archive import read_manifest, stage_files
+from app.modules.backup.data import restore
 
 
 async def import_main(zip_path, clear=False, dry_run=False):

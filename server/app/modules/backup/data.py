@@ -1,11 +1,11 @@
 """备份协议 v1。表定义按外键依赖顺序排列，恢复与导出使用同一映射。"""
 
+import re
 from collections import defaultdict
 from datetime import datetime
 
 from sqlalchemy import DateTime, insert, select
 
-from app.core.database import async_session
 from app.modules import (
     Dex,
     DexGenre,
@@ -43,41 +43,54 @@ LINKS = {
 }
 
 
-async def collect_data():
+CONTENT = {"posts", "dexs", "medias", "postRevisions", "dexLogs"}
+
+
+async def collect_data(db):
     data = {}
-    async with async_session() as db:
-        # 使 SQLite 各次 SELECT 看到同一快照。
-        if db.bind.dialect.name == "sqlite":
-            await (await db.connection()).exec_driver_sql("BEGIN")
-        for key, model in TABLES.items():
-            rows = await db.execute(select(model.__table__).order_by(model.id))
-            data[key] = [dict(row) for row in rows.mappings()]
-            if key in LINKS:
-                field, table, owner, linked, _ = LINKS[key]
-                mapping = defaultdict(list)
-                for source, target in await db.execute(select(table.c[owner], table.c[linked])):
-                    mapping[source].append(target)
-                for row in data[key]:
-                    row[field] = mapping[row["id"]]
-        links = defaultdict(list)
-        for post_id, dex_id in await db.execute(select(post_to_dex)):
-            links[post_id].append(dex_id)
-        for row in data["posts"]:
-            row["_dexIds"] = sorted(links[row["id"]])
+    # 使 SQLite 各次 SELECT 看到同一快照。
+    if db.bind.dialect.name == "sqlite":
+        await (await db.connection()).exec_driver_sql("BEGIN")
+    for key, model in TABLES.items():
+        rows = await db.execute(select(model.__table__).order_by(model.id))
+        data[key] = [dict(row) for row in rows.mappings()]
+        if key in LINKS:
+            field, table, owner, linked, _ = LINKS[key]
+            mapping = defaultdict(list)
+            for source, target in await db.execute(select(table.c[owner], table.c[linked])):
+                mapping[source].append(target)
+            for row in data[key]:
+                row[field] = mapping[row["id"]]
+    links = defaultdict(list)
+    for post_id, dex_id in await db.execute(select(post_to_dex)):
+        links[post_id].append(dex_id)
+    for row in data["posts"]:
+        row["_dexIds"] = sorted(links[row["id"]])
     return data
 
 
 def upgrade_legacy(data):
     for key in ("postRevisions", "dexLogs", "siteSettings"):
         data.setdefault(key, [])
+    # 早期表单允许别名里出现空格，转成当前路由可识别的短横线。
+    for key in ("postCategories", "postTags", "dexGenres", "mediaTags", "posts", "dexs", "medias"):
+        for row in data.get(key, []):
+            if "slug" in row:
+                row["slug"] = re.sub(r"\s+", "-", row["slug"].strip())
     for post in data.get("posts", []):
         if post.get("published"):
             post["published_at"] = post.get("created_at")
     for entry in data.get("dexs", []):
         if entry.get("status") in {"playing", "watching", "reading", "listening", "doing"}:
             entry["status"] = "in_progress"
-        if entry.get("rating") == 0:
+        if entry.get("rating") in (0, -1):
             entry["rating"] = None
+        if entry.get("year") == 0:
+            entry["year"] = None
+        # 旧表单用空字符串表示日期未知，直接写入会触发结束日期早于开始日期的约束。
+        for field in ("start_date", "finish_date"):
+            if entry.get(field) == "":
+                entry[field] = None
         start, finish = entry.get("start_date"), entry.get("finish_date")
         if start and finish and start > finish:
             entry["start_date"], entry["finish_date"] = finish, start
@@ -110,13 +123,19 @@ def validate(data):
             raise ValueError(f"{key} 引用了不存在的 {target}")
 
 
+async def clear_data(db, *, content_only=False):
+    # 先删除关联，再按外键依赖的逆序清理。身份库始终独立。
+    await db.execute(post_to_dex.delete())
+    for _, table, *_ in LINKS.values():
+        await db.execute(table.delete())
+    for key, model in reversed(TABLES.items()):
+        if not content_only or key in CONTENT:
+            await db.execute(model.__table__.delete())
+
+
 async def restore(db, data, clear):
     if clear:
-        await db.execute(post_to_dex.delete())
-        for _, table, *_ in LINKS.values():
-            await db.execute(table.delete())
-        for model in reversed(TABLES.values()):
-            await db.execute(model.__table__.delete())
+        await clear_data(db)
     for key, model in TABLES.items():
         rows = data[key]
         if not rows:

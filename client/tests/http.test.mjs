@@ -2,6 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequest, queryString, ApiError } from "../src/api/http.ts";
 
+test("下载 ZIP 原样保留二进制数据，下载失败仍解析接口错误", async () => {
+  const body = Uint8Array.of(80, 75, 3, 4, 255);
+  const download = createRequest("", async () => new Response(body, {
+    headers: { "Content-Type": "application/zip", "X-Missing-Files": "2" },
+  }));
+  const file = await download("/system/data/export");
+  assert.equal(file.headers.get("X-Missing-Files"), "2");
+  assert.deepEqual(new Uint8Array(await file.arrayBuffer()), body);
+  const fail = createRequest("", async () => Response.json({ error: { message: "媒体缺失" } }, {status: 409}));
+  await assert.rejects(fail("/system/data/export"), {message: "媒体缺失"});
+});
+
 test("保留 0 和 false，路径参数编码只执行一次", () => {
   assert.equal(queryString({ skip: 0, published: false, q: "a&b", tag: "", sort: undefined }),
     "?skip=0&published=false&q=a%26b");

@@ -2,10 +2,13 @@
 import { ref } from "vue";
 import Layout from "@/components/layout/Layout.vue";
 import MusicToggle from "@/components/ui/MusicToggle.vue";
+import DataManagement from "@/components/common/DataManagement.vue";
+import { useAuthStore } from "@/store/auth";
 import { towns } from "@/config/towns";
 import { useSettingsStore } from "@/store";
 
 const settings = useSettingsStore();
+const auth = useAuthStore();
 const showMaps = ref(false);
 const backgrounds = [
     { id: "classic", label: "纯色", detail: "各页原有配色" },
@@ -58,6 +61,10 @@ const backgrounds = [
                 <span>{{ settings.background === 'town' ? '不同栏目显示不同的城镇。' : '各页沿用原有配色和纹理。' }}</span>
                 <span>{{ settings.persistent ? '背景和音乐偏好会保存在当前浏览器。' : '浏览器无法保存设置，本次选择仅在刷新前有效。' }}</span>
             </div>
+            <DataManagement v-if="auth.isAdmin" />
+            <router-link v-else class="panel flex items-center gap-3" :to="{ name: 'Admin', query: { tab: 'site' } }">
+                <i class="sprite" data-route="/admin"></i>站点数据管理 · 管理员登录
+            </router-link>
         </div>
     </Layout>
 </template>

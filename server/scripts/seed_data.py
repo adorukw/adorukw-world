@@ -21,10 +21,10 @@ from app.modules import (
     PostCategory,
     PostTag,
 )
+from app.modules.backup.data import TABLES
 from app.modules.dex.enums import Category, Status
 from app.modules.media.storage import store
 from app.modules.post.service import calculate_reading_time
-from scripts.backup import TABLES
 from scripts.seed_terms import add_defaults
 
 fake = Faker("zh_CN")

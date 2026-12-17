@@ -8,8 +8,8 @@ from zipfile import ZipFile
 
 import pytest
 
-from scripts.backup import TABLES, validate
-from scripts.import_all import read_manifest, stage_files
+from app.modules.backup.archive import read_manifest, stage_files
+from app.modules.backup.data import TABLES, validate
 
 
 def test_invalid_archive(tmp_path):

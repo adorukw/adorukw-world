@@ -31,12 +31,16 @@ export function createRequest(base: string, send: typeof fetch = fetch, onUnauth
     const response = await send(base + path, { ...options, credentials: "include", headers });
     if (response.status === 401 && path !== "/auth/login") onUnauthorized?.();
     if (response.status === 204) return undefined as T;
+    if (response.ok && response.headers.get("Content-Type")?.split(";")[0] === "application/zip") {
+      return response as T;
+    }
     const body = await response.json().catch(() => null);
     if (!response.ok) {
       const error = body?.error;
       const issue = error?.details?.[0];
       const message = issue ? [issue.field, issue.message].join(" ") : error?.message;
-      throw new ApiError(response.status, error?.code || "HTTP_ERROR", message || "请求失败 " + response.status);
+      const fallback = response.status === 413 ? "文件超过上传限制，请检查服务器配置" : "请求失败 " + response.status;
+      throw new ApiError(response.status, error?.code || "HTTP_ERROR", message || fallback);
     }
     if (!body || typeof body !== "object" || !("data" in body)) {
       throw new ApiError(response.status, "INVALID_RESPONSE", "接口响应格式错误，请检查 API 版本");
