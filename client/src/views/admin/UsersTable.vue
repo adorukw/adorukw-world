@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { authApi, userApi, type User, type Role } from "@/api/auth";
 import { useAuthStore } from "@/store/auth";
+import { passwordHint, validateNewPassword } from "@/utils/password";
 import { usePagedList } from "@/composables/usePagedList";
 import { PAGE_SIZE } from "@/config/runtime";
 import PixelBadge from "@/components/ui/PixelBadge.vue";
@@ -47,9 +48,9 @@ function close() {
 
 async function submit() {
     if (saving.value) return;
-    if ((mode.value !== "edit" || password.value) && password.value !== confirmPassword.value) {
-        error.value = "两次输入的密码不一致";
-        return;
+    if (mode.value !== "profile" && (mode.value !== "edit" || password.value)) {
+        error.value = validateNewPassword(password.value, confirmPassword.value);
+        if (error.value) return;
     }
     saving.value = true;
     error.value = "";
@@ -135,14 +136,14 @@ async function remove(account: User) {
                 </label>
             </template>
             <label v-else>原密码
-                <input type="password" v-model="currentPassword" required maxlength="128" autocomplete="current-password" />
+                <input type="password" v-model="currentPassword" required autocomplete="current-password" />
             </label>
             <label>{{ mode === "edit" ? "重置密码（留空保留原密码）" : "新密码" }}
-                <input type="password" v-model="password" :required="mode !== 'edit'" minlength="12" maxlength="128"
-                    autocomplete="new-password" placeholder="至少 12 位" />
+                <input type="password" v-model="password" :required="mode !== 'edit'" autocomplete="new-password" />
             </label>
+            <small>{{ passwordHint }}</small>
             <label v-if="mode !== 'edit' || password">确认密码
-                <input type="password" v-model="confirmPassword" required minlength="12" maxlength="128" autocomplete="new-password" />
+                <input type="password" v-model="confirmPassword" required autocomplete="new-password" />
             </label>
             <small v-if="mode !== 'new'">保存后，该账户需要重新登录。</small>
         </template>

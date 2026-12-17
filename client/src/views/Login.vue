@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Layout from "@/components/layout/Layout.vue";
 import { useAuthStore } from "@/store/auth";
+import { passwordHint, validateNewPassword } from "@/utils/password";
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -16,9 +17,9 @@ const busy = ref(false);
 
 async function submit() {
     if (busy.value) return;
-    if (auth.needsSetup && password.value !== confirmation.value) {
-        error.value = "两次输入的密码不一致";
-        return;
+    if (auth.needsSetup) {
+        error.value = validateNewPassword(password.value, confirmation.value);
+        if (error.value) return;
     }
     busy.value = true;
     error.value = "";
@@ -66,12 +67,12 @@ async function submit() {
                         </label>
                         <label>密码
                             <input type="password" name="password" :autocomplete="auth.needsSetup ? 'new-password' : 'current-password'"
-                                :minlength="auth.needsSetup ? 12 : 1" maxlength="128" required v-model="password" />
+                                required v-model="password" />
                         </label>
                         <label v-if="auth.needsSetup">确认密码
-                            <input type="password" autocomplete="new-password" required minlength="12" maxlength="128" v-model="confirmation" />
+                            <input type="password" autocomplete="new-password" required v-model="confirmation" />
                         </label>
-                        <small v-if="auth.needsSetup">用户名使用 3 至 32 位字母、数字、点、下划线或短横线。密码至少 12 位。</small>
+                        <small v-if="auth.needsSetup">用户名使用 3 至 32 位英文字母、数字、点、下划线或短横线。{{ passwordHint }}</small>
                     </template>
                     <p v-if="error" role="alert">{{ error }}</p>
                     <div class="flex flex-wrap gap-3 justify-end">

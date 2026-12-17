@@ -116,6 +116,28 @@ def test_roles_revocation_and_password(client, guest):
     assert guest.get(USERS).status_code == 401
 
 
+def test_password_unicode_and_boundaries(client, guest):
+    data = {"username": "unicode", "password": " 中#😀'&! "}
+    for invalid in ("😀" * 7, "!" * 129, " " * 8):
+        response = client.post(USERS, json={**data, "password": invalid})
+        assert response.status_code == 422
+        assert invalid not in response.text
+    created = client.post(USERS, json=data)
+    assert created.status_code == 201
+    url = USERS + "/" + created.json()["data"]["id"]
+    trimmed = {**data, "password": data["password"].strip()}
+    assert guest.post(AUTH + "/login", json=trimmed).status_code == 401
+    assert guest.post(AUTH + "/login", json=data).status_code == 200
+    change = {"currentPassword": data["password"], "password": "😀" * 128}
+    assert guest.put(AUTH + "/password", json=change).status_code == 204
+    data["password"] = change["password"]
+    assert guest.post(AUTH + "/login", json=data).status_code == 200
+    data["password"] = "！@#$%^&*"
+    assert client.put(url, json={"password": data["password"]}).status_code == 200
+    assert guest.post(AUTH + "/login", json=data).status_code == 200
+    assert client.delete(url).status_code == 204
+
+
 def test_tokens_expire_and_logout(client, guest):
     data = {"username": "tester", "password": "only-for-unit-tests"}
     assert guest.post(AUTH + "/login", json=data).status_code == 200
@@ -143,10 +165,10 @@ def test_local_recovery_is_restricted_to_admin(client, guest):
         reset(data["username"], "password-after-reset")
     assert client.put(url, json={"role": "admin"}).status_code == 200
     assert guest.post(AUTH + "/login", json=data).status_code == 200
-    reset(data["username"], "password-after-reset")
+    reset(data["username"], "恢复&!🌟+中文")
     assert guest.get(USERS).status_code == 401
     assert guest.post(AUTH + "/login", json=data).status_code == 401
-    data["password"] = "password-after-reset"
+    data["password"] = "恢复&!🌟+中文"
     assert guest.post(AUTH + "/login", json=data).status_code == 200
     assert client.delete(url).status_code == 204
 
@@ -157,7 +179,7 @@ def test_initial_code_required(guest, monkeypatch, tmp_path):
     monkeypatch.setattr(store, "SETUP_FILE", tmp_path / "setup-code")
     store.initialize()
     assert guest.get(AUTH + "/session").json()["data"]["needsSetup"]
-    data = {"username": "first", "password": "only-for-test", "code": "invalid"}
+    data = {"username": "first", "password": "初始🔑@#?!+", "code": "invalid"}
     assert guest.post(AUTH + "/setup", json=data).status_code == 403
     data["code"] = store.SETUP_FILE.read_text().strip()
     assert guest.post(AUTH + "/setup", json={**data, "password": "short"}).status_code == 422

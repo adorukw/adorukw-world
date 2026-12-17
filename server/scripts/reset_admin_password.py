@@ -7,7 +7,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.common.errors import DomainError
 from app.modules.auth import security, store
-from app.modules.auth.schema import Password
+from app.modules.auth.schema import PASSWORD_MAX, PASSWORD_MIN, Password
 
 
 def reset(username, password):
@@ -33,13 +33,14 @@ def main():
     args = parser.parse_args()
     if not store.DATABASE.is_file():
         raise SystemExit("找不到身份库，请检查 AUTH_DIR 并确认服务已初始化。")
-    password = getpass("新密码（12 至 128 位）: ")
+    length = f"{PASSWORD_MIN} 至 {PASSWORD_MAX} 个字符"
+    password = getpass(f"新密码（{length}）: ")
     if password != getpass("再次输入新密码: "):
         raise SystemExit("两次密码不一致")
     try:
         reset(args.username, password)
     except ValidationError:
-        raise SystemExit("密码长度应为 12 至 128 位") from None
+        raise SystemExit(f"密码长度应为 {length}") from None
     except DomainError as exc:
         raise SystemExit(str(exc)) from None
     print("密码已重置，该账户的所有会话已注销。")

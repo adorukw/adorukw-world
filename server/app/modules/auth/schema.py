@@ -9,12 +9,15 @@ Role = Literal["admin", "user"]
 Username = Annotated[
     str, StringConstraints(strip_whitespace=True, pattern=r"^[a-zA-Z0-9_.-]{3,32}$")
 ]
-Password = Annotated[SecretStr, Field(min_length=12, max_length=128)]
+PASSWORD_MIN = 8
+PASSWORD_MAX = 128
+Password = Annotated[SecretStr, Field(min_length=PASSWORD_MIN, max_length=PASSWORD_MAX)]
+ExistingPassword = Annotated[SecretStr, Field(min_length=1, max_length=PASSWORD_MAX)]
 
 
 class Credentials(Input):
     username: Username
-    password: Annotated[SecretStr, Field(min_length=1, max_length=128)]
+    password: ExistingPassword
 
     @field_validator("username")
     @classmethod
@@ -46,7 +49,7 @@ class UserUpdate(Profile):
 
 
 class PasswordChange(Input):
-    current_password: Annotated[SecretStr, Field(min_length=1, max_length=128)]
+    current_password: ExistingPassword
     password: Password
 
 
