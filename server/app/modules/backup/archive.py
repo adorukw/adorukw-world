@@ -1,4 +1,4 @@
-"""命令行和设置页共用 ZIP 协议与媒体文件回滚。"""
+"""命令行和管理页共用 ZIP 协议与媒体文件回滚。"""
 
 import json
 import shutil

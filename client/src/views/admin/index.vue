@@ -8,6 +8,7 @@ import DexsTable from "./DexsTable.vue";
 import MediasTable from "./MediasTable.vue";
 import { useAuthStore } from "@/store/auth";
 import SiteEditor from "./SiteEditor.vue";
+import DataManagement from "./DataManagement.vue";
 import UsersTable from "./UsersTable.vue";
 import TermTable from "./TermTable.vue";
 
@@ -20,6 +21,7 @@ type TabId =
     | "medias"
     | "mediaTags"
     | "site"
+    | "data"
     | "users";
 interface TabItem {
     id: TabId;
@@ -42,6 +44,7 @@ const tabs: TabItem[] = [
     { id: "mediaTags", label: "媒体标签" },
     { id: "users", label: "用户管理" },
     { id: "site", label: "站点设置" },
+    { id: "data", label: "站点数据" },
 ];
 const auth = useAuthStore();
 const error = ref("");
@@ -114,6 +117,7 @@ onUnmounted(() => {
                 <DexsTable v-else-if="activeTab === 'dexs'" />
                 <MediasTable v-else-if="activeTab === 'medias'" />
                 <SiteEditor v-else-if="activeTab === 'site'" />
+                <DataManagement v-else-if="activeTab === 'data'" class="max-w-2xl mx-auto" />
                 <UsersTable v-else-if="activeTab === 'users'" />
                 <TermTable v-else :key="activeTab" :module="activeTab" />
             </div>

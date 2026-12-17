@@ -98,7 +98,7 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
-  if (to.meta.requiresAdmin || to.name === "Login" || to.name === "Search" || to.name === "Settings") {
+  if (to.meta.requiresAdmin || to.name === "Login" || to.name === "Search") {
     const auth = useAuthStore();
     await auth.refresh();
     if (to.meta.requiresAdmin && !auth.isAdmin) {

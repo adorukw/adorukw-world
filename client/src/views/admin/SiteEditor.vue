@@ -2,7 +2,6 @@
 import { onMounted, ref } from "vue";
 import { library, type Site } from "@/api/library";
 import { useSystemStore } from "@/store/system";
-import DataManagement from "@/components/common/DataManagement.vue";
 
 const system = useSystemStore();
 const draft = ref<Site>();
@@ -10,16 +9,13 @@ const error = ref("");
 const saved = ref(false);
 const busy = ref(false);
 
-async function loadSite() {
-    saved.value = false;
-    error.value = "";
+onMounted(async () => {
     try {
         draft.value = await library.site();
     } catch (e) {
         error.value = e instanceof Error ? e.message : "设置读取失败";
     }
-}
-onMounted(loadSite);
+});
 
 async function save() {
     if (!draft.value || busy.value) return;
@@ -66,5 +62,4 @@ async function save() {
         <p v-if="saved" role="status">设置已保存</p>
         <p v-if="error" role="alert">{{ error }}</p>
     </form>
-    <DataManagement class="max-w-2xl mx-auto mt-6" @changed="loadSite" />
 </template>

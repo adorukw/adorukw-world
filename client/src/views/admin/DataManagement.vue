@@ -5,7 +5,6 @@ import { ApiError } from "@/api/http";
 import { useSystemStore } from "@/store/system";
 import { useAuthStore } from "@/store/auth";
 
-const emit = defineEmits<{ changed: [] }>();
 const system = useSystemStore();
 const auth = useAuthStore();
 const counts = ref<Counts>();
@@ -90,10 +89,7 @@ async function apply() {
         reset();
         counts.value = undefined;
         message.value = clearing ? "已清空所选数据。" : "备份导入成功。";
-        if (siteChanged) {
-            await system.load();
-            emit("changed");
-        }
+        if (siteChanged) await system.load();
         counts.value = await backupApi.counts();
     });
 }
