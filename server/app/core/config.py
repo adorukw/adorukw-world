@@ -23,7 +23,6 @@ if "*" in CORS_ORIGINS:
 
 class Settings(BaseModel):
     max_backup_bytes: int = Field(256 * 1024 * 1024, gt=0)
-    isolated: bool = False
     ai_url: str = ""
     ai_model: str = ""
     ai_key: str = ""

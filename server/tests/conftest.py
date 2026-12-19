@@ -4,13 +4,12 @@ from tempfile import TemporaryDirectory
 import pytest
 from fastapi.testclient import TestClient
 
-# 在导入应用及 Alembic 前固定测试目录，永远不连接开发数据库。
+# 在导入应用及 Alembic 前固定临时测试目录，避免写入站点数据库。
 sandbox = TemporaryDirectory()
 os.environ.update(
     DATABASE_URL=f"sqlite+aiosqlite:///{sandbox.name}/test.db",
     UPLOAD_DIR=f"{sandbox.name}/uploads",
     AUTO_MIGRATE="true",
-    ISOLATED="false",
     AI_URL="",
     AI_MODEL="",
     AI_KEY="",

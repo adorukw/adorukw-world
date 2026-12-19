@@ -24,7 +24,6 @@ function search() {
 </script>
 
 <template>
-    <div v-if="system.info?.isolated" class="speech text-center">开发环境 · 独立内容库和账户</div>
     <header class="mast" @keydown.esc="open = false">
         <div class="wrap bar">
             <router-link class="brand" to="/" @click="open = false">

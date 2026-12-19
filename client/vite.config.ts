@@ -40,8 +40,7 @@ function readyMarker(file: string): Plugin {
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "");
     const base = (env.VITE_BASE_PATH || "/adoru-world/").replace(/\/*$/, "/");
-    const target =
-        mode === "isolated" ? "http://127.0.0.1:8001" : env.DEV_PROXY_TARGET || "http://127.0.0.1:8000";
+    const target = env.DEV_PROXY_TARGET || "http://127.0.0.1:8000";
     const stripBase = (path: string) => path.slice(base.length - 1);
     return {
         base,
@@ -52,9 +51,9 @@ export default defineConfig(({ mode }) => {
         ],
         resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
         server: {
-            port: mode === "isolated" ? 5174 : 5173,
+            port: 5173,
             strictPort: true,
-            host: mode === "isolated" ? "127.0.0.1" : env.DEV_HOST || "127.0.0.1",
+            host: env.DEV_HOST || "127.0.0.1",
             allowedHosts: (env.DEV_ALLOWED_HOSTS || "")
                 .split(",")
                 .map((s) => s.trim())
