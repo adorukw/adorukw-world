@@ -1,0 +1,48 @@
+# 系统 Nginx 的 sites-available/webapps，由 nginx.conf 在 http 块中加载。
+map $http_upgrade $webapps_connection {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name _;
+    root /var/www;
+    index index.html;
+    # 跳转时保留 Aurorax 浏览器使用的本地端口。
+    absolute_redirect off;
+
+    # SSH 转发从 Server 的 127.0.0.1 发起。保留音准练习原有的访问范围。
+    allow 127.0.0.1;
+    deny all;
+
+    location = /pratise-intonation { return 308 /pratise-intonation/; }
+    location /pratise-intonation/ {
+        allow all;
+        try_files $uri $uri/ =404;
+    }
+
+    location = /adoru-world { return 308 /adoru-world/; }
+    location /adoru-world/api/ {
+        client_max_body_size 65m;
+        proxy_pass http://127.0.0.1:8000/api/;
+    }
+    location /adoru-world/uploads/ { proxy_pass http://127.0.0.1:8000/uploads/; }
+    location /uploads/ { proxy_pass http://127.0.0.1:8000/uploads/; }
+    location /adoru-world/assets/ { try_files $uri =404; }
+    location /adoru-world/ {
+        try_files $uri $uri/ /adoru-world/index.html;
+    }
+
+    location = /code-server { return 308 /code-server/; }
+    location /code-server/ {
+        proxy_pass http://127.0.0.1:8080/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $webapps_connection;
+        proxy_read_timeout 3600s;
+        client_max_body_size 100m;
+    }
+}
