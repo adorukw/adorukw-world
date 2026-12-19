@@ -56,7 +56,7 @@ const categoryIcons = {
     <Layout>
         <section class="wrap dex-page">
             <header class="dex-banner">
-                <h1><i class="sprite ball"></i>收藏图鉴</h1>
+                <h1><i class="sprite ball"></i>收藏图鉴</h1><router-link class="key" to="/stats/dex">年度统计</router-link>
                 <router-link class="pixel-btn-small" :to="archiveLink">按月归档</router-link>
                 <dl class="dex-totals">
                     <div><dt>总计</dt><dd>{{ records.length }}</dd></div>

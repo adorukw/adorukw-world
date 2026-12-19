@@ -1,11 +1,12 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage, WebLink
 from app.common.taxonomy import Term
 
+from .details import validate_details
 from .enums import Category, Status
 
 
@@ -18,6 +19,7 @@ class DexQuery(SortedPage):
 
 
 class DexFields(Input):
+    details: dict[str, str | int | float] = Field(default_factory=dict)
     progress: int | None = Field(None, ge=0)
     progress_total: int | None = Field(None, ge=1)
     progress_unit: Label | None = None
@@ -41,6 +43,11 @@ class DexFields(Input):
 
 
 class DexCreate(DexFields):
+    @model_validator(mode="after")
+    def check_details(self):
+        self.details = validate_details(self.category, self.details)
+        return self
+
     slug: Slug
     title: Label
     cover_image: str = Field(min_length=1, max_length=2048)
@@ -62,6 +69,7 @@ class DexUpdate(DexFields):
 
 
 class DexCard(Output):
+    details: dict[str, str | int | float]
     id: str
     slug: str
     title: str

@@ -41,11 +41,11 @@ async def totals(db: Database):
     },
 )
 async def export_data(db: Database):
-    directory, path, missing = await service.download(db)
+    directory, path, missing, large = await service.download(db)
     return FileResponse(
         path,
         media_type="application/zip",
-        headers={"X-Missing-Files": str(missing)},
+        headers={"X-Missing-Files": str(missing), "X-Backup-CLI": str(int(large))},
         filename=f"adoruworld-{datetime.now():%Y%m%d-%H%M%S}.zip",
         background=BackgroundTask(directory.cleanup),
     )

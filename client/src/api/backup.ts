@@ -26,7 +26,7 @@ export const backupApi = {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    return Number(response.headers.get("X-Missing-Files"));
+    return {missing: Number(response.headers.get("X-Missing-Files")), large:response.headers.get("X-Backup-CLI")==="1"};
   },
   preview: (file: File) => request<Preview>(path + "/preview", { method: "POST", body: upload(file) }),
   restore(file: File, digest: string, mode: ImportMode, confirmation: string, allowMissing: boolean) {

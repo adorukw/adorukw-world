@@ -14,9 +14,11 @@ export const useSearchStore = defineStore("search", () => {
   const skip = ref(0);
   const limit = ref(PAGE_SIZE.search);
 
+  let controller:AbortController|undefined;
   let requestId = 0;
 
   const search = async (q: string, type?: SearchResultItem["type"], reset = true) => {
+    controller?.abort(); controller=new AbortController();
     const id = ++requestId;
 
     loading.value = !!q;
@@ -32,7 +34,7 @@ export const useSearchStore = defineStore("search", () => {
 
     if (!q) return;
     try {
-      const res = await api.search(q, type, skip.value, limit.value);
+      const res = await api.search(q, type, skip.value, limit.value,controller.signal);
       if (id !== requestId) return;
       if (reset) items.value = res.items;
       else {

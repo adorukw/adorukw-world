@@ -13,6 +13,7 @@ export const useAuthStore = defineStore("auth", () => {
     ++revision;
     user.value = null;
     needsSetup.value = false;
+    error.value = "";
   }
 
   async function refresh() {
@@ -25,8 +26,7 @@ export const useAuthStore = defineStore("auth", () => {
       error.value = "";
     } catch {
       if (ticket !== revision) return;
-      clear();
-      error.value = "无法验证登录状态，请检查后端连接。";
+      error.value = "暂时无法验证会话，已保留编辑内容。请检查连接。";
     }
   }
 
@@ -38,6 +38,7 @@ export const useAuthStore = defineStore("auth", () => {
     ++revision;
     user.value = account;
     needsSetup.value = false;
+    error.value = "";
   }
 
   async function logout() {

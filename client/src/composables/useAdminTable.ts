@@ -1,3 +1,4 @@
+import {confirmAction,announce} from "@/utils/feedback";
 import { computed, onMounted, ref, shallowRef } from "vue";
 import type { Page, PageRequest } from "@/api/http";
 import { usePagedList } from "./usePagedList";
@@ -27,9 +28,10 @@ export function useAdminTable<T extends Row>(api: TableApi<T>) {
   }
 
   async function handleDelete(row: T) {
-    if (!confirm(`确定删除「${row.title ?? row.name}」吗？`)) return;
+    if (!await confirmAction(`确定删除「${row.title ?? row.name}」吗？`)) return;
     try {
       await api.delete(row.id);
+      announce("操作已完成");
       await refresh();
     } catch (e) {
       error.value = e instanceof Error ? e.message : "删除失败";

@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import Layout from "@/components/layout/Layout.vue";
 import MusicToggle from "@/components/ui/MusicToggle.vue";
+import { options, playTone } from "@/utils/feedback";
 import { towns } from "@/config/towns";
 import { useSettingsStore } from "@/store";
 
@@ -53,6 +54,17 @@ const backgrounds = [
                     <span>未白镇</span>
                     <MusicToggle class="key" />
                 </div>
+            </section>
+            <section class="panel aw-stack aw-panel">
+                <h2 class="ribbon"><i class="sprite ball"></i>声音与演出</h2>
+                <label class="aw-row">音乐音量 <input type="range" min="0" max="100" v-model.number="options.musicVolume"> {{ options.musicVolume }}%</label>
+                <label><input type="checkbox" v-model="options.effects" @change="playTone('save')"> 按键与存档音效</label>
+                <label class="aw-row">音效音量 <input type="range" min="0" max="100" v-model.number="options.effectsVolume" @change="playTone('select')"> {{ options.effectsVolume }}%</label>
+                <label><input type="checkbox" v-model="options.motion"> 页面过渡与精灵动画</label>
+                <label><input type="checkbox" v-model="options.typewriter"> 确认对话逐字显示</label>
+                <label>城镇光照 <select class="pixel-input" v-model="options.night">
+                    <option value="auto">跟随本地时间</option><option value="day">白天</option><option value="night">夜晚</option>
+                </select></label>
             </section>
             <div class="speech" role="status">
                 <span>{{ settings.background === 'town' ? '不同栏目显示不同的城镇。' : '各页沿用原有配色和纹理。' }}</span>

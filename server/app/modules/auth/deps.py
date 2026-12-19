@@ -4,11 +4,12 @@ from fastapi import Depends
 from fastapi.security import APIKeyCookie, APIKeyHeader
 
 from app.common.errors import DomainError
+from app.core.config import settings
 
 from . import store
 from .schema import User
 
-COOKIE = "adoru_session"
+COOKIE = "adoru_dev_session" if settings.isolated else "adoru_session"
 Token = Annotated[str | None, Depends(APIKeyCookie(name=COOKIE, auto_error=False))]
 WriteHeader = Annotated[
     str | None,

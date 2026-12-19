@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import get_args
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     Column,
     DateTime,
@@ -74,6 +75,7 @@ class Dex(Base):
     creator: Mapped[str | None] = mapped_column(String, nullable=True)
     year: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
+    details: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
     genres: Mapped[list[DexGenre]] = relationship(
         "DexGenre", secondary=dex_to_dex_genres, back_populates="dexs", lazy="selectin"
     )

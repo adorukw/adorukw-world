@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {formatDate} from "@/utils/feedback";
 import AdminTable from "./AdminTable.vue";
 import PixelBadge from "@/components/ui/PixelBadge.vue";
 import { postApi } from "@/api";
@@ -19,7 +20,7 @@ import { postApi } from "@/api";
                     :name="tag.name" :color="tag.color" />
             </div>
         </td>
-        <td class="p-4">{{ item.createdAt }}</td>
+        <td class="p-4">{{ formatDate(item.createdAt) }}</td>
         <td class="p-4">
             <PixelBadge kind="status" :status="item.published ? 'published' : 'draft'"
                 :name="item.visibility === 'private' ? '私密' : item.published ? '已发布' : '未发布'" />

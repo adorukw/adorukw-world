@@ -53,6 +53,17 @@ function postRecord(post: PostArchiveResponse) {
     };
 }
 
+// 仅短暂复用公开摘要。任何站内写操作都会使缓存失效。
+const cache = new Map<string,{at:number; promise:Promise<unknown>}>();
+window.addEventListener("adoru:changed",()=>cache.clear());
+function summary<T>(key:string, load:()=>Promise<T>):Promise<T>{
+    const existing=cache.get(key);
+    if(existing && Date.now()-existing.at<30000)return existing.promise as Promise<T>;
+    const promise=load().catch(e=>{cache.delete(key);throw e;});
+    cache.set(key,{at:Date.now(),promise});
+    return promise;
+}
+
 export function useCatalog() {
     const { isDex, field, selectedTags } = useCatalogQuery();
     const category = field("category");
@@ -74,9 +85,9 @@ export function useCatalog() {
         failed.value[key] = false;
         try {
             if (key === "dex") {
-                dex.value = (await dexApi.archives()).map(dexRecord);
+                dex.value = (await summary("dex",dexApi.archives)).map(dexRecord);
             } else {
-                posts.value = (await postApi.archives()).flatMap(group => group.posts.map(postRecord));
+                posts.value = (await summary("posts",postApi.archives)).flatMap(group => group.posts.map(postRecord));
             }
         } catch {
             failed.value[key] = true;

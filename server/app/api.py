@@ -4,7 +4,7 @@ from functools import wraps
 from inspect import iscoroutinefunction
 
 from fastapi import APIRouter, Depends
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.routing import APIRoute
 
 from app.common.contracts import Failure, Success
@@ -49,6 +49,7 @@ PUBLIC_READS = {
     "/post-categories",
     "/post-tags",
     "/posts/stats",
+    "/posts/summaries",
     "/posts/archives",
     "/posts/slug/{slug}",
     "/posts/slug/{slug}/related",
@@ -57,7 +58,10 @@ PUBLIC_READS = {
     "/dex/slug/{slug}",
     "/dex/slug/{slug}/related",
 }
-ERRORS = {code: {"model": Failure} for code in (400, 401, 403, 404, 409, 413, 415, 422, 429, 500)}
+ERRORS = {
+    code: {"model": Failure}
+    for code in (400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 502, 503)
+}
 
 
 def envelope(endpoint):
@@ -85,8 +89,8 @@ def register(app):
                 checks.append(Depends(require_admin))
             if not read:
                 checks.append(Depends(verify_write))
-            # 归档文件直接传输，仍沿用同一套权限与错误响应。
-            raw = route.status_code == 204 or route.response_class is FileResponse
+            # 归档和缩略图直接传输，仍沿用同一套权限与错误响应。
+            raw = route.status_code == 204 or route.response_class in (FileResponse, Response)
             current.add_api_route(
                 route.path,
                 route.endpoint if raw else envelope(route.endpoint),

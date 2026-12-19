@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, watch, computed } from "vue";
-import type { FormField } from "@/types";
+import {announce} from "@/utils/feedback";
+import {detailFields} from "@/config/dexDetails";
+import type { DexCategory, FormField } from "@/types";
 import PixelBadge from "@/components/ui/PixelBadge.vue";
 import MediaPicker from "@/components/common/MediaPicker.vue";
 import { forms } from "@/config/forms";
@@ -13,13 +15,15 @@ const props = defineProps<{
     module: keyof typeof forms;
     label: string;
     mode: "create" | "update";
-    initialData?: any;
+    initialData?: {id:string;details?:Record<string,string|number>} | null;
 }>();
 const emit = defineEmits(["success", "close"]);
 const config = computed(() => forms[props.module][props.mode]);
 const loading = ref(false);
 const errorMsg = ref("");
-const form = reactive<Record<string, any>>({});
+const form = reactive<Record<string, string | number | boolean | string[] | Record<string,unknown>>>({});
+const extra=ref({...props.initialData?.details});
+const fields=computed(()=>props.module==="dexs"?detailFields[form.category as DexCategory]??[]:[]);
 const optionsMap = ref<Record<string, {label: string; value: string; color?: string}[]>>({});
 
 watch(() => props.initialData, row => {
@@ -42,12 +46,18 @@ async function handleSubmit() {
     errorMsg.value = validateForm(config.value.fields, form);
     if (errorMsg.value) return;
     loading.value = true;
-    const data: any = { ...form };
+    const data: Record<string,unknown> = { ...form };
+    if(props.module==="dexs") data.details=Object.fromEntries(fields.value
+        .map(field=>[field.key,extra.value[field.key]])
+        .filter(([,value])=>value!=null && value!==""));
     for (const field of config.value.fields) {
         if (!field.required && data[field.key] === "") data[field.key] = null;
     }
     try {
-        await config.value.saveApi(data, props.initialData?.id);
+        const save=config.value.saveApi as (values:Record<string,unknown>,id?:string)=>Promise<unknown>;
+        await save(data, props.initialData?.id);
+        if(props.module==="dexs")announce(props.mode==="create"?"新作品已收录到图鉴！":"图鉴已更新","dex");
+        else announce("已保存"+props.label);
         emit("success");
     } catch (err) {
         errorMsg.value = err instanceof Error ? err.message : "操作失败";
@@ -96,7 +106,7 @@ async function handleFileUpload(field: FormField, event: Event) {
             <!-- Header -->
             <div class="p-6 border-b-4 border-black">
                 <h2 class="pixel-text text-xl">
-                    {{ mode === "create" ? "➕ 新建" : "✏️ 编辑" }} {{ label }}
+                    {{ mode === "create" ? "新建" : "编辑" }} {{ label }}
                 </h2>
             </div>
 
@@ -125,7 +135,7 @@ async function handleFileUpload(field: FormField, event: Event) {
                     <!-- Textarea -->
                     <textarea
                         v-else-if="field.type === 'textarea'"
-                        v-model="form[field.key]"
+                        :value="String(form[field.key]??'')" @input="form[field.key]=($event.target as HTMLTextAreaElement).value"
                         class="w-full p-3 border-4 border-black focus:outline-none focus:ring-2 focus:ring-sky"
                         :rows="field.rows || 4"
                         :placeholder="field.placeholder"
@@ -198,7 +208,7 @@ async function handleFileUpload(field: FormField, event: Event) {
                             v-if="uploadingFiles[field.key]"
                             class="text-sm text-blue-600"
                         >
-                            ⏳ 上传中...
+                            上传中…
                         </div>
 
                         <!-- 显示已上传的文件 -->
@@ -206,7 +216,7 @@ async function handleFileUpload(field: FormField, event: Event) {
                             v-if="form[field.key]"
                             class="text-sm text-green-600"
                         >
-                            ✅ 已上传: {{ form[field.key] }}
+                            已上传 {{ form[field.key] }}
                         </div>
                     </div>
                     <!-- Media Picker -->
@@ -214,13 +224,15 @@ async function handleFileUpload(field: FormField, event: Event) {
                         v-else-if="field.type === 'mediaPicker'"
                         class="space-y-2"
                     >
-                        <MediaPicker v-model="form[field.key]" />
+                        <MediaPicker :model-value="String(form[field.key]??'')" @update:model-value="form[field.key]=$event" />
                     </div>
                 </div>
 
-                <!-- Error -->
+                <label v-for="field in fields" :key="field.key" class="aw-stack">{{field.label}}
+                    <input :type="field.type" :min="field.min" :max="field.max" :step="field.step" v-model="extra[field.key]"/>
+                </label>
                 <div v-if="errorMsg" class="text-red-500 pixel-text text-sm">
-                    ❌ {{ errorMsg }}
+                    {{ errorMsg }}
                 </div>
 
                 <!-- Footer -->
@@ -229,7 +241,7 @@ async function handleFileUpload(field: FormField, event: Event) {
                 >
                     <button
                         type="button"
-                        @click="emit('close')"
+                        data-dismiss :disabled="loading" @click="emit('close')"
                         class="pixel-btn"
                     >
                         取消

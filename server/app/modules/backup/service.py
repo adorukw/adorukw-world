@@ -58,7 +58,15 @@ async def download(db):
         data = await collect_data(db)
         await db.rollback()  # 下载期间不持有 SQLite 读事务。
         missing = await run_in_threadpool(write_archive, path, data)
-        return directory, path, len(missing)
+        with zipfile.ZipFile(path) as archive:
+            entries = archive.infolist()
+            large = (
+                path.stat().st_size > settings.max_backup_bytes
+                or len(entries) > MAX_ENTRIES
+                or sum(item.file_size for item in entries) > MAX_EXPANDED
+                or archive.getinfo("manifest.json").file_size > MAX_MANIFEST
+            )
+        return directory, path, len(missing), large
     except BaseException:
         directory.cleanup()
         raise
@@ -157,7 +165,7 @@ class Package:
 
 @contextmanager
 def inspect_upload(upload):
-    if upload.size is None or upload.size > settings.max_upload_bytes:
+    if upload.size is None or upload.size > settings.max_backup_bytes:
         raise DomainError("备份超过网页上传限制，请使用命令行导入", 413)
     try:
         upload.file.seek(0)

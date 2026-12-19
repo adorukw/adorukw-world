@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {confirmAction, formatDate} from "@/utils/feedback";
 import { computed, onMounted, ref } from "vue";
 import { dexApi } from "@/api";
 import { library, type Kind, type Revision, type Entry, type DexLog, type Usage } from "@/api/library";
@@ -60,7 +61,7 @@ async function saveLinks() {
 }
 
 async function revert(id: string) {
-    if (!confirm("恢复此版本的标题和正文？当前版本也会保存到历史中。")) return;
+    if (!await confirmAction("恢复此版本的标题和正文？当前版本也会保存到历史中。")) return;
     await library.revert(props.item.id, id);
     emit("changed");
     dialog.value?.close();
@@ -76,7 +77,7 @@ async function addLog() {
 }
 
 async function removeLog(id: string) {
-    if (!confirm("永久删除这条日志？")) return;
+    if (!await confirmAction("永久删除这条日志？")) return;
     await library.deleteLog(props.item.id, id);
     logs.value = logs.value.filter(row => row.id !== id);
 }
@@ -104,7 +105,7 @@ async function removeLog(id: string) {
             <h3>历史版本 · 最近 10 次</h3>
             <p v-if="!revisions.length">修改标题或正文后，旧版本会保存在这里。</p>
             <details v-for="row in revisions" :key="row.id">
-                <summary>{{ row.createdAt }}　{{ row.title }}</summary>
+                <summary>{{ formatDate(row.createdAt) }}　{{ row.title }}</summary>
                 <pre>{{ row.content }}</pre>
                 <button class="pixel-btn-small" :disabled="busy" @click="run(() => revert(row.id))">恢复此版本</button>
             </details>
@@ -124,8 +125,8 @@ async function removeLog(id: string) {
             </section>
         </template>
         <template v-else-if="usage">
-            <h3>封面引用（含回收站）</h3>
-            <p>文章 {{ usage.posts }}　图鉴 {{ usage.dex }}　分类 {{ usage.categories }}</p>
+            <h3>媒体引用（含回收站）</h3>
+            <p>文章 {{ usage.posts }}　图鉴 {{ usage.dex }}　分类 {{ usage.categories }}　文章正文 {{usage.inline}}</p>
             <p>原文件名　{{ item.originalName || "未知" }}</p>
             <p>SHA-256　{{ item.fileHash || "暂无" }}</p>
         </template>

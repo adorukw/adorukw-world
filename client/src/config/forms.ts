@@ -1,4 +1,4 @@
-import { postApi, postCategoryApi, postTagApi, dexApi, dexGenreApi, mediaApi, mediaTagApi } from "@/api";
+import { postCategoryApi, postTagApi, dexApi, dexGenreApi, mediaApi, mediaTagApi } from "@/api";
 import { dexCategories, dexStatuses } from "@/constants";
 import type { FormField, MediaCreate } from "@/types";
 
@@ -27,16 +27,6 @@ function form<Create, Update>(api: { create: (value: Create) => Promise<unknown>
 }
 
 export const forms = {
-    posts: form(postApi, [
-        ...title, area("description", "文章描述"), area("content", "文章内容", 15, true), cover,
-        text("sourceUrl", "来源链接", false),
-        { key: "visibility", label: "可见范围", type: "select", required: true, defaultValue: "public",
-            optionsGetter: async () => [{ label: "公开", value: "public" }, { label: "仅管理员", value: "private" }] },
-        { key: "pinned", label: "置顶文章", type: "switch" },
-        { key: "featured", label: "精选文章", type: "switch" },
-        { key: "published", label: "立即发布", type: "switch" },
-        terms("categoryId", "分类", postCategoryApi.list, false), terms("tagIds", "标签", postTagApi.list),
-    ]),
     postCategories: form(postCategoryApi, labels("分类", [area("description", "分类描述"), text("icon", "分类图标", false), cover,
         { key: "sortOrder", label: "排序值（小的在前）", type: "number", required: true },
         { key: "visible", label: "在侧栏展示", type: "switch", defaultValue: true }])),

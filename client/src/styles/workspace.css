@@ -1,0 +1,186 @@
+/* 窗口、表单和战斗菜单沿用站点的像素边框。 */
+.aw-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+}
+.aw-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.aw-row > *,
+.aw-stack > * {
+    min-width: 0;
+    max-width: 100%;
+}
+.aw-panel {
+    padding: 16px;
+    overflow-wrap: anywhere;
+    --window: url("../assets/firered/frame-blue.png");
+}
+.aw-panel :is(input:not([type="checkbox"], [type="range"], [type="radio"]), textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+}
+.aw-panel :is(input[type="checkbox"], input[type="radio"]) {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    accent-color: #30639c;
+}
+.aw-panel [aria-pressed="true"],
+.aw-row [aria-pressed="true"] {
+    background: #ffed9c;
+    color: #703820;
+}
+.aw-alert {
+    color: #942a32;
+}
+.aw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 12px;
+}
+.aw-metric {
+    padding: 10px 14px;
+    background: #e0f0f0;
+    color: #315a9c;
+    box-shadow: inset 0 -4px #a5c6d6;
+    display: grid;
+    gap: 6px;
+}
+.aw-metric strong {
+    font-size: 24px;
+    color: var(--ink);
+}
+.aw-confirm {
+    position: fixed;
+    margin: auto;
+    width: min(92vw, 480px);
+    padding: 16px;
+}
+.aw-confirm .speech {
+    margin-bottom: 14px;
+    min-height: 92px;
+    overflow-wrap: anywhere;
+}
+.aw-confirm::backdrop {
+    background: #10183099;
+}
+.aw-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    translate: -50% 0;
+    max-width: 90vw;
+    z-index: 9999;
+    pointer-events: none;
+    animation: aw-save 0.32s steps(5);
+}
+.aw-toast i {
+    animation: aw-spin 0.6s steps(6);
+}
+@keyframes aw-save {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+}
+@keyframes aw-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.night .city-backdrop .town-map,
+.night [data-background="town"] .town-map:not(.town-gallery *) {
+    filter: brightness(0.62) saturate(0.75) hue-rotate(30deg);
+}
+.night .city-backdrop:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #17236e40;
+    pointer-events: none;
+}
+html.still *,
+html.still *::before,
+html.still *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+.still .scene-wipe {
+    display: none;
+}
+.aw-panel button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.aw-panel progress {
+    width: 100%;
+    height: 14px;
+    accent-color: #209868;
+}
+.aw-panel small {
+    font-size: 14px;
+    color: var(--text);
+}
+.aw-panel:focus-within :focus-visible {
+    outline: 2px dashed #315a9c;
+    outline-offset: 2px;
+}
+@media (max-width: 600px) {
+    .aw-panel {
+        padding: 10px;
+    }
+    .aw-row {
+        gap: 6px;
+    }
+}
+.aw-toast[data-effect="error"] {
+    color: #963430;
+}
+.aw-toast[data-effect="dex"] {
+    background-color: #fff4b4;
+}
+.aw-toast[data-effect="dex"] i {
+    animation: aw-catch 0.85s steps(9);
+}
+@keyframes aw-catch {
+    0% {
+        transform: translateY(-48px) rotate(-180deg);
+    }
+    30%,
+    60%,
+    100% {
+        transform: translateY(0);
+    }
+    45% {
+        transform: translateY(-12px) rotate(18deg);
+    }
+    75% {
+        transform: rotate(-20deg);
+    }
+    88% {
+        transform: rotate(12deg);
+    }
+}
+.aw-panel summary {
+    cursor: pointer;
+}
+.aw-panel.aw-row :is(input[type="search"], select) {
+    padding: 6px 12px;
+    background: var(--paper);
+    border: 2px solid var(--outline);
+    color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+    .aw-toast,
+    .aw-toast i,
+    .aw-toast[data-effect="dex"] i {
+        animation: none;
+    }
+}

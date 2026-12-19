@@ -9,7 +9,7 @@ export function resource<Row, Create, Update>(path: string) {
   const key = (id: string) => path + "/" + encodeURIComponent(id);
   return {
     getById: (id: string) => request<Row>(key(id)),
-    getBySlug: (slug: string) => request<Row>(path + "/slug/" + encodeURIComponent(slug)),
+    getBySlug: (slug: string,signal?:AbortSignal) => request<Row>(path + "/slug/" + encodeURIComponent(slug),{signal}),
     create: (data: Create) => request<Row>(path, { method: "POST", body: JSON.stringify(data) }),
     update: (id: string, data: Update) => request<Row>(key(id), { method: "PUT", body: JSON.stringify(data) }),
     delete: (id: string) => request<void>(key(id), { method: "DELETE" }),

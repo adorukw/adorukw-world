@@ -23,6 +23,7 @@ export interface DexStatusInfo {
 }
 
 export interface DexResponse {
+  details?: Record<string,string|number>;
   id: string;
   slug: string;
   title: string;

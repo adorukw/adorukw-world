@@ -35,12 +35,12 @@ export interface ArchiveItem {
 export interface PostCreate {
   title: string;
   slug: string;
-  description?: string;
+  description?: string | null;
   content: string;
-  coverImage?: string;
+  coverImage?: string | null;
   visibility?: "private" | "public";
   pinned?: boolean;
-  sourceUrl?: string;
+  sourceUrl?: string | null;
   published?: boolean;
   featured?: boolean;
   categoryId: string;

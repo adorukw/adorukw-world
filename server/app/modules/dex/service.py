@@ -8,6 +8,7 @@ from app.modules import Dex, DexGenre
 from app.modules.library.service import bind_cover
 
 from . import crud
+from .details import validate_details
 from .schema import DexCreate, DexStats, DexUpdate
 
 
@@ -19,6 +20,14 @@ async def write(db, data: DexCreate | DexUpdate, entry: Dex | None = None):
     def field(name):
         return values.get(name, getattr(entry, name, None))
 
+    if entry:
+        if "details" not in values and field("category") != entry.category:
+            values["details"] = {}
+        if "details" in values:
+            try:
+                values["details"] = validate_details(field("category"), values["details"])
+            except ValueError as exc:
+                raise DomainError("图鉴补充资料与分类不匹配或超出范围") from exc
     start, finish = field("start_date"), field("finish_date")
     if start and finish and start > finish:
         raise DomainError("完成日期不能早于开始日期")

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "assets:check": "node scripts/assets.mjs",
     "notes:index": "node scripts/notes-index.mjs",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",

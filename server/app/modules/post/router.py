@@ -1,6 +1,8 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from sqlalchemy import select
+from sqlalchemy.orm import defer
 
 from app.common.contracts import Page
 from app.common.deps import Database
@@ -10,7 +12,15 @@ from app.modules.auth.deps import Viewer, require_admin
 from app.modules.library.service import recycle
 
 from . import crud, service
-from .schema import ArchiveItem, PostCreate, PostQuery, PostResponse, PostStats, PostUpdate
+from .schema import (
+    ArchiveItem,
+    PostArchiveResponse,
+    PostCreate,
+    PostQuery,
+    PostResponse,
+    PostStats,
+    PostUpdate,
+)
 
 router = APIRouter(prefix="/posts", tags=["文章"])
 
@@ -22,6 +32,18 @@ async def list_posts(db: Database, viewer: Viewer, query: Annotated[PostQuery, Q
             require_admin(viewer)
         query.published = True
     return await crud.get_posts(db, query)
+
+
+@router.get("/summaries", response_model=list[PostArchiveResponse])
+async def summaries(
+    db: Database, featured: bool = False, limit: Annotated[int, Query(ge=1, le=100)] = 6
+):
+    stmt = select(Post).where(Post.public()).options(defer(Post.content))
+    if featured:
+        stmt = stmt.where(Post.featured.is_(True))
+    return await db.scalars(
+        stmt.order_by(Post.pinned.desc(), Post.published_at.desc(), Post.id.desc()).limit(limit)
+    )
 
 
 @router.get("/stats", response_model=PostStats)

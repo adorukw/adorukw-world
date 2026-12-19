@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from app.core.config import UPLOAD_DIR
-from app.modules.media.storage import local_path
+from app.modules.media.storage import inline_paths, local_path
 
 from .data import upgrade_legacy, validate
 
@@ -19,6 +19,16 @@ def media_paths(data):
     urls.update(
         row.get("cover_image") for key in ("posts", "dexs", "postCategories") for row in data[key]
     )
+    # 补齐正文中直接粘贴的本站上传地址，包括旧版未登记到媒体库的插图。
+    for key, fields in (
+        ("posts", ("content", "description")),
+        ("postRevisions", ("content",)),
+        ("dexLogs", ("content",)),
+        ("dexs", ("summary", "comment", "private_note")),
+    ):
+        for row in data.get(key, []):
+            for field in fields:
+                yield from inline_paths(row.get(field) or "")
     for url in sorted(filter(None, urls)):
         path = local_path(url)
         if path:

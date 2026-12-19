@@ -12,6 +12,7 @@ from app.modules.post.schema import PostArchiveResponse, PostUpdate
 from app.modules.post.service import write
 
 from . import service
+from .assistant import Answer, Question, answer
 from .schema import Links, Log, LogInput, Revision, Site, Usage
 
 router = APIRouter(tags=["个人内容管理"])
@@ -104,6 +105,11 @@ async def delete_log(identifier: str, log_id: str, db: Database):
 @router.get("/media/{identifier}/usage", response_model=Usage)
 async def usage(identifier: str, db: Database):
     return await service.usage(db, await require(db, Media, id=identifier))
+
+
+@router.post("/knowledge/ask", response_model=Answer, summary="根据选中的检索片段回答问题")
+def ask(data: Question):
+    return answer(data)
 
 
 @router.get("/system/site", response_model=Site)

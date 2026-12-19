@@ -38,7 +38,7 @@ def create_app():
             allow_credentials=True,
             allow_methods=["*"],
             allow_headers=["*"],
-            expose_headers=["X-Missing-Files"],
+            expose_headers=["X-Missing-Files", "X-Backup-CLI"],
         )
 
     @app.middleware("http")

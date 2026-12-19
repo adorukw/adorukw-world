@@ -1,3 +1,5 @@
+from pathlib import PurePosixPath
+
 from sqlalchemy import delete, func, or_, select
 
 from app.common.errors import DomainError
@@ -42,14 +44,18 @@ async def usage(db, media):
         return select(func.count(model.id)).where(same).scalar_subquery()
 
     rows = (await db.execute(select(count(Post), count(Dex), count(PostCategory)))).one()
-    return Usage(posts=rows[0], dex=rows[1], categories=rows[2])
+    name = PurePosixPath(media.file_path).name
+    inline = await db.scalar(
+        select(func.count(Post.id)).where(Post.content.contains(name, autoescape=True))
+    )
+    return Usage(posts=rows[0], dex=rows[1], categories=rows[2], inline=inline)
 
 
 async def recycle(db, row):
     if row.deleted_at:
         raise DomainError("记录已在回收站", 409)
     if isinstance(row, Media) and any((await usage(db, row)).model_dump().values()):
-        raise DomainError("该图片仍被用作封面，请先更换封面（包括回收站中的内容）", 409)
+        raise DomainError("该媒体仍被封面或文章正文引用，请先解除关联（包括回收站中的内容）", 409)
     row.deleted_at = utcnow()
     await db.commit()
 

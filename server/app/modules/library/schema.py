@@ -55,6 +55,7 @@ class Site(Input):
 
 
 class Usage(Output):
+    inline: int
     posts: int
     dex: int
     categories: int

@@ -6,6 +6,7 @@
 @import "./styles/dex.css";
 @import "./styles/motion.css";
 @import "./styles/backgrounds.css";
+@import "./styles/workspace.css";
 
 @theme inline {
     --color-black: var(--ink);

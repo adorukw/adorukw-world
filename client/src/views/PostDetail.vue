@@ -8,13 +8,14 @@ import PostCard from "@/components/ui/PostCard.vue";
 import PixelButton from "@/components/ui/PixelButton.vue";
 import TocTree from "@/components/ui/TocTree.vue";
 import LinkedContent from "@/components/ui/LinkedContent.vue";
+import {formatDate} from "@/utils/feedback";
 import { postApi } from "@/api";
 import { useDetail } from "@/composables/useDetail";
 
 const route = useRoute();
 const readingProgress = ref(0);
-const { record: post, related: relatedPosts, loading } = useDetail(postApi);
-const documentView = computed(() => renderMarkdown(post.value?.content.replace(/\\n/g, "\n") ?? ""));
+const { record: post, related: relatedPosts, loading, error, missing, reload } = useDetail(postApi);
+const documentView = computed(() => renderMarkdown(post.value?.content ?? ""));
 const tocItems = computed(() => documentView.value.toc);
 const renderedContent = computed(() => documentView.value.html);
 
@@ -55,7 +56,7 @@ watch(
                 <header class="wrap reading-head">
                     <h1>{{ post.title }}</h1>
                     <div class="meta">
-                        <time>{{ post.publishedAt ?? post.createdAt }}</time>
+                        <time>{{ formatDate(post.publishedAt ?? post.createdAt) }}</time>
                         <span>{{ post.wordCount }} 字</span>
                         <span>{{ post.readingTime }} 分钟阅读</span>
                         <span>{{ post.views }} 次阅读</span>
@@ -191,11 +192,12 @@ watch(
                 >
                     <i class="sprite search mb-4" style="--size: 48px"></i>
                     <h2 class="pixel-text text-2xl mb-4 font-bold">
-                        文章未找到
+                        {{ missing ? "文章未找到" : "暂时无法加载文章" }}
                     </h2>
                     <p class="mb-8 text-gray-600 font-medium">
-                        看起来这篇文章不存在或已被丢进了异次元。
+                        {{ missing ? "文章不存在或已移除。" : error }}
                     </p>
+                    <button v-if="!missing" class="pixel-btn" @click="reload">重试</button>
                     <router-link
                         to="/"
                         class="pixel-btn pixel-btn-blue"

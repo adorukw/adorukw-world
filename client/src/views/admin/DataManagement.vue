@@ -57,10 +57,11 @@ onMounted(refresh);
 
 function download() {
     return run("正在打包备份…", async () => {
-        const missing = await backupApi.download();
+        const {missing,large} = await backupApi.download();
         message.value = missing
             ? `已请求下载 ZIP 备份。缺少 ${missing} 个本地文件，已保留引用，请检查上传目录。`
             : "已请求下载 ZIP 备份，请妥善保存其中的私密内容。";
+        if (large) message.value += " 此备份超出网页恢复限制，请使用命令行导入。";
     });
 }
 
@@ -72,6 +73,7 @@ function chooseFile(event: Event) {
     reset("import");
     file.value = selected;
     return run("正在检查备份…", async () => {
+        if (system.info && selected.size > system.info.maxBackupBytes) throw new Error("超出网页恢复限制，请使用命令行导入");
         preview.value = await backupApi.preview(selected);
     });
 }
@@ -119,6 +121,7 @@ async function apply() {
             <fieldset :disabled="!!busy">
                 <legend>{{ action === "import" ? "从 ZIP 备份导入" : "选择清空范围" }}</legend>
                 <template v-if="action === 'import'">
+                    <p v-if="system.info">网页上传上限 {{ (system.info.maxBackupBytes / 1048576).toFixed(1) }} MiB，代理可能另有限制。更大备份请使用命令行。</p>
                     <label class="file-picker">
                         <input type="file" accept=".zip,application/zip" aria-label="选择 ZIP 备份" @change="chooseFile">
                         <span class="key">{{ file ? "重新选择" : "选择备份" }}</span>

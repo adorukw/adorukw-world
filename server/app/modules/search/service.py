@@ -6,13 +6,27 @@ from .crud import SOURCES, search_page
 from .schema import SearchQuery, SearchResultItem
 
 
+def excerpt(text, words):
+    if not text:
+        return ""
+    lower = text.lower()
+    positions = [lower.find(word.lower()) for word in words]
+    center = min((index for index in positions if index >= 0), default=0)
+    start = max(0, center - 90)
+    return (
+        ("…" if start else "")
+        + text[start : start + 420]
+        + ("…" if len(text) > start + 420 else "")
+    )
+
+
 def present(kind, item, words):
     cover = getattr(item, "cover_image", None)
     if kind == "post":
-        description = item.description or item.content[:200]
+        description = excerpt("\n".join(filter(None, [item.description, item.content])), words)
         dto = PostArchiveResponse
     elif kind == "dex":
-        description = item.summary or item.comment
+        description = excerpt("\n".join(filter(None, [item.summary, item.comment])), words)
         dto = DexCard
     else:
         description = item.description or item.alt_text

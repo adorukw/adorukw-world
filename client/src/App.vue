@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useRoute } from "vue-router";
 import { onMounted, onUnmounted, provide, reactive, ref, watchEffect } from "vue";
+import Feedback from "@/components/ui/Feedback.vue";
+import {options} from "@/utils/feedback";
 import soundtrack from "./assets/audio/未白镇.mp3";
 
 import { useSystemStore } from "@/store/system";
@@ -18,6 +20,7 @@ try {
 } catch { /* 本次访问使用站点默认值 */ }
 
 const player = ref<HTMLAudioElement>();
+watchEffect(()=>{ if(player.value)player.value.volume=options.musicVolume/100; });
 const music = reactive({
     playing: false,
     failed: false,
@@ -61,5 +64,6 @@ onUnmounted(stopListening);
     <audio ref="player" loop preload="none" :src="soundtrack"
         @playing="music.playing = true; music.failed = false" @pause="music.playing = false"
         @error="music.playing = false; music.failed = true" />
+    <Feedback />
     <router-view />
 </template>

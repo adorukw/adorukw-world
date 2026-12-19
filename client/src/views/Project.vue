@@ -58,9 +58,14 @@ function langColor(lang: string | null): string {
     if (!lang) return "#888";
     return langColors[lang] ?? "#6b7280";
 }
-onMounted(async () => {
+const notice=ref("");
+onMounted(()=>reloadPage(false));
+async function reloadPage(force=true) {
+    loading.value=true;
+    error.value=null;
     try {
-        const profile = await getProfile();
+        const profile = await getProfile(force);
+        notice.value=profile.notice+" · "+new Date(profile.at).toLocaleString("zh-CN");
         user.value = profile.user;
         repos.value = profile.repos;
     } catch (e) {
@@ -68,10 +73,7 @@ onMounted(async () => {
     } finally {
         loading.value = false;
     }
-});
 
-function reloadPage() {
-    window.location.reload();
 }
 </script>
 
@@ -80,7 +82,7 @@ function reloadPage() {
         <!-- ── 页头 ── -->
         <header class="wrap route-title">
             <h1><i class="sprite" data-route="/project"></i>项目</h1>
-            <p>GitHub 上的足迹与个人作品</p>
+            <p>{{notice||"GitHub 上的足迹与个人作品"}}</p><button class="key" :disabled="loading" @click="reloadPage()">同步项目</button>
         </header>
 
         <!-- ════════════════════════════════════════════ -->

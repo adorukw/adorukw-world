@@ -10,7 +10,7 @@ export type Site = {
 export type Entry = { id: string; title: string; slug: string };
 export type Revision = { id: string; title: string; content: string; createdAt: string };
 export type DexLog = { id: string; logDate: string; progress: number | null; content: string };
-export type Usage = { posts: number; dex: number; categories: number };
+export type Usage = { inline:number; posts: number; dex: number; categories: number };
 export type Kind = "posts" | "dex" | "media";
 
 function write<T>(path: string, data?: unknown) {

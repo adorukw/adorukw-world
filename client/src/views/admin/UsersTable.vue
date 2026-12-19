@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {confirmAction} from "@/utils/feedback";
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { authApi, userApi, type User, type Role } from "@/api/auth";
@@ -89,7 +90,7 @@ async function submit() {
 }
 
 async function remove(account: User) {
-    if (!confirm("确定删除账户「" + account.username + "」并注销其全部会话吗？")) return;
+    if (!await confirmAction("确定删除账户「" + account.username + "」并注销其全部会话吗？")) return;
     saving.value = true;
     message.value = "";
     try {

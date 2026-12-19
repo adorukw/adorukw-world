@@ -1,14 +1,16 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import Response
 
-from app.common.contracts import Page
+from app.common.contracts import Input, Page
 from app.common.deps import Database
 from app.common.repository import require
 from app.modules import Media
 from app.modules.library.service import recycle
 
-from . import crud, service
+from . import audit, crud, service, storage
 from .schema import MediaCreate, MediaQuery, MediaResponse, MediaUpdate, MediaUploadResponse
 
 router = APIRouter(prefix="/media", tags=["媒体"])
@@ -22,6 +24,37 @@ async def list_media(db: Database, query: Annotated[MediaQuery, Query()]):
 @router.get("/slug/{slug}", response_model=MediaResponse)
 async def get_media_by_slug(slug: str, db: Database):
     return await require(db, Media, slug=slug, deleted_at=None)
+
+
+class MoveFile(Input):
+    path: str
+    checksum: str = ""
+    restore: bool = False
+
+
+@router.get("/audit", response_model=dict, summary="检查磁盘文件与媒体引用")
+async def audit_files(db: Database):
+    return await audit.report(db)
+
+
+@router.post("/audit/move", status_code=204, summary="隔离未引用文件或移回原处")
+async def move_file(data: MoveFile, db: Database):
+    refs = None if data.restore else await audit.references(db)
+    await run_in_threadpool(audit.move, data.path, data.checksum, data.restore, refs)
+
+
+@router.get(
+    "/{item_id}/thumbnail",
+    response_class=Response,
+    summary="管理页缩略图",
+    responses={
+        200: {"content": {"image/webp": {"schema": {"type": "string", "format": "binary"}}}}
+    },
+)
+async def preview_image(item_id: str, db: Database):
+    item = await require(db, Media, id=item_id)
+    image = await run_in_threadpool(storage.thumbnail, item.file_path, item.media_type)
+    return Response(content=image, media_type="image/webp")
 
 
 @router.get("/{item_id}", response_model=MediaResponse)

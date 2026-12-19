@@ -19,6 +19,12 @@ async def get_posts(db, query: PostQuery):
     stmt = select(Post).where(
         Post.deleted_at.is_not(None) if query.trash else Post.deleted_at.is_(None)
     )
+    if query.q:
+        stmt = stmt.where(
+            Post.title.icontains(query.q, autoescape=True)
+            | Post.slug.icontains(query.q, autoescape=True)
+            | Post.content.icontains(query.q, autoescape=True)
+        )
     if query.published is True:
         stmt = stmt.where(Post.public()).order_by(Post.pinned.desc())
     if query.published is not None:

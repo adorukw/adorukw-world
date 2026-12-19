@@ -11,6 +11,6 @@ type Filters = {
 export const dexApi = {
   ...collection<DexResponse, DexCreate, DexUpdate, Filters>("/dex"),
   archives: () => request<DexArchiveResponse[]>("/dex/archives"),
-  getRelated: (slug: string) => request<DexResponse[]>("/dex/slug/" + encodeURIComponent(slug) + "/related"),
+  getRelated: (slug: string,signal?:AbortSignal) => request<DexResponse[]>("/dex/slug/" + encodeURIComponent(slug) + "/related",{signal}),
   stats: () => request<DexStats>("/dex/stats"),
 };

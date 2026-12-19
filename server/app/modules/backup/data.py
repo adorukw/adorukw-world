@@ -22,6 +22,7 @@ from app.modules import (
     post_to_dex,
     post_to_post_tags,
 )
+from app.modules.dex.details import validate_details
 from app.modules.library.schema import Site
 
 TABLES = {
@@ -100,6 +101,9 @@ def validate(data):
     for key in TABLES:
         if not isinstance(data.get(key), list):
             raise ValueError(f"缺少数据段 {key}")
+    for entry in data["dexs"]:
+        if "details" in entry:
+            entry["details"] = validate_details(entry["category"], entry["details"])
     ids = {key: {row["id"] for row in data[key]} for key in TABLES}
     for post in data["posts"]:
         if post["category_id"] not in ids["postCategories"]:

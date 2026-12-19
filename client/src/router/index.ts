@@ -3,6 +3,9 @@ import { useAuthStore } from "@/store/auth";
 import type { RouteRecordRaw } from "vue-router";
 
 const routes: RouteRecordRaw[] = [
+  { path:"/stats/dex",name:"DexStats",component:()=>import("@/views/DexStats.vue"),meta:{title:"图鉴统计"} },
+  { path: "/:pathMatch(.*)*", name: "NotFound", component: () => import("@/views/NotFound.vue"), meta:{title:"页面不存在"} },
+  { path: "/admin/write/:id?", name:"Write", component:()=>import("@/views/admin/Writer.vue"), meta:{requiresAdmin:true,title:"文章编辑器"} },
   {
     path: "/",
     name: "Home",
@@ -102,7 +105,7 @@ router.beforeEach(async (to) => {
     const auth = useAuthStore();
     await auth.refresh();
     if (to.meta.requiresAdmin && !auth.isAdmin) {
-      return { name: "Login", query: { tab: to.query.tab }, replace: true };
+      return { name: "Login", query: { tab: to.name==="Write"?"posts":to.query.tab }, replace: true };
     }
     if (to.name === "Login" && auth.isAdmin) {
       return { name: "Admin", query: { tab: to.query.tab }, replace: true };

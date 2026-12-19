@@ -1,4 +1,4 @@
-import type { PostResponse, PostCreate, PostUpdate, ArchiveItem } from "@/types";
+import type { PostResponse, PostArchiveResponse, PostCreate, PostUpdate, ArchiveItem } from "@/types";
 import { request, collection } from "./resource";
 
 type Filters = {
@@ -11,7 +11,8 @@ type Filters = {
 
 export const postApi = {
   ...collection<PostResponse, PostCreate, PostUpdate, Filters>("/posts"),
+  summaries: (limit: number, featured = false) => request<PostArchiveResponse[]>(`/posts/summaries?limit=${limit}&featured=${featured}`),
   archives: () => request<ArchiveItem[]>("/posts/archives"),
-  getRelated: (slug: string) => request<PostResponse[]>("/posts/slug/" + encodeURIComponent(slug) + "/related"),
+  getRelated: (slug: string,signal?:AbortSignal) => request<PostResponse[]>("/posts/slug/" + encodeURIComponent(slug) + "/related",{signal}),
   stats: () => request<{ posts: number; words: number; views: number }>("/posts/stats"),
 };

@@ -4,7 +4,7 @@ import { mediaApi } from "@/api";
 import type { MediaResponse } from "@/types/media";
 
 import { usePagedList } from "@/composables/usePagedList";
-import { PAGE_SIZE } from "@/config/runtime";
+import { API_URL,PAGE_SIZE } from "@/config/runtime";
 import { useSystemStore } from "@/store/system";
 
 const system = useSystemStore();
@@ -147,7 +147,7 @@ async function handleUpload(event: Event) {
                             "
                         >
                             <img
-                                :src="media.filePath"
+                                :src="API_URL+'/media/'+media.id+'/thumbnail'" loading="lazy"
                                 class="w-full h-full object-cover"
                                 :alt="media.altText || media.title"
                             />
@@ -169,7 +169,7 @@ async function handleUpload(event: Event) {
                 <div class="p-4 border-t-4 border-black flex justify-end gap-3">
                     <button
                         type="button"
-                        :disabled="uploading" @click="showPicker = false"
+                        data-dismiss :disabled="uploading" @click="showPicker = false"
                         class="pixel-btn"
                     >
                         取消

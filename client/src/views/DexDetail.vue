@@ -9,11 +9,12 @@ import DexRating from "@/components/ui/DexRating.vue";
 import LinkedContent from "@/components/ui/LinkedContent.vue";
 import DexProgress from "@/components/ui/DexProgress.vue";
 import { dexCategories, dexStatusName } from "@/constants";
+import {detailFields} from "@/config/dexDetails";
 import { dexApi } from "@/api";
 import { useDetail } from "@/composables/useDetail";
 
 const route = useRoute();
-const { record: dex, related: relatedDexs, loading } = useDetail(dexApi);
+const { record: dex, related: relatedDexs, loading, error, missing, reload } = useDetail(dexApi);
 const dexNumber = ref<string>();
 watch(() => route.params.slug, () => {
     dexNumber.value = window.history.state?.dexNumber;
@@ -44,6 +45,9 @@ const categoryInfo = computed(() => dexCategories.find(c => c.id === dex.value?.
                         <dl>
                             <template v-if="dex.platform"><dt>平台</dt><dd>{{ dex.platform }}</dd></template>
                             <template v-if="dex.country"><dt>地区</dt><dd>{{ dex.country }}</dd></template>
+                            <template v-for="field in detailFields[dex.category]" :key="field.key">
+                                <template v-if="dex.details?.[field.key]!=null"><dt>{{field.label}}</dt><dd>{{dex.details[field.key]}}</dd></template>
+                            </template>
                             <dt>评分</dt><dd><DexRating :rating="dex.rating" /></dd>
                             <template v-if="dex.creator"><dt>创作者</dt><dd>{{ dex.creator }}</dd></template>
                             <template v-if="dex.year"><dt>年份</dt><dd>{{ dex.year }}</dd></template>
@@ -65,7 +69,7 @@ const categoryInfo = computed(() => dexCategories.find(c => c.id === dex.value?.
                 </section>
                 <LinkedContent kind="dex" :slug="dex.slug" :source="dex.sourceUrl" />
             </article>
-            <div v-else class="speech">{{ loading ? "正在读取资料…" : "无法读取这条记录。" }}</div>
+            <div v-else class="speech">{{ loading ? "正在读取资料…" : missing ? "这条图鉴不存在。" : error }} <button v-if="!loading && !missing" class="pixel-btn-small" @click="reload">重试</button></div>
 
             <template v-if="relatedDexs.length">
                 <h2 class="dex-related"><i class="sprite ball"></i>相关推荐</h2>

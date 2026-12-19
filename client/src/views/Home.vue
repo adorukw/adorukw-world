@@ -8,12 +8,12 @@ import Sidebar from "@/components/layout/Sidebar.vue";
 import TownMenu from "@/components/layout/TownMenu.vue";
 import { postApi } from "@/api";
 import { computed, onMounted, ref, watch } from "vue";
-import type { PostResponse } from "@/types";
+import type { PostArchiveResponse } from "@/types";
 
 const system = useSystemStore();
 const town = ref<InstanceType<typeof TownMenu>>();
 const featured = ref(false);
-const lists = ref<PostResponse[][]>();
+const lists = ref<PostArchiveResponse[][]>();
 const error = ref(false);
 const posts = computed(() => lists.value?.[Number(featured.value)]);
 const articles = ref<HTMLElement>();
@@ -27,8 +27,8 @@ async function load() {
     error.value = false;
     try {
         lists.value = await Promise.all([
-            postApi.list({ published: true, sort: "publishedAt", limit: PAGE_SIZE.home }),
-            postApi.list({ published: true, sort: "publishedAt", featured: true, limit: PAGE_SIZE.home }),
+            postApi.summaries(PAGE_SIZE.home),
+            postApi.summaries(PAGE_SIZE.home, true),
         ]);
     } catch {
         error.value = true;

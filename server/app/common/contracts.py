@@ -61,6 +61,7 @@ class Pagination(BaseModel):
 
 
 class SortedPage(Pagination):
+    q: str | None = Field(None, max_length=160)
     trash: bool = False
     order: Literal["asc", "desc"] = "desc"
 

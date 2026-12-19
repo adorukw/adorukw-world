@@ -13,6 +13,12 @@ async def get_dex(db, query: DexQuery):
     stmt = select(Dex).where(
         Dex.deleted_at.is_not(None) if query.trash else Dex.deleted_at.is_(None)
     )
+    if query.q:
+        stmt = stmt.where(
+            Dex.title.icontains(query.q, autoescape=True)
+            | Dex.slug.icontains(query.q, autoescape=True)
+            | Dex.original_title.icontains(query.q, autoescape=True)
+        )
     if query.favorite is not None:
         stmt = stmt.where(Dex.favorite == query.favorite)
     if query.category:
