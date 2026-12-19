@@ -3,9 +3,9 @@ SHELL := /bin/bash
 NODE := cd client && source "$$HOME/.nvm/nvm.sh" && nvm use
 UV := uv run --directory server --locked
 
-.PHONY: help install api web test check-version test-api test-web build check deploy-web docker-check docker-up docker-down
+.PHONY: help install api web nginx test check-version test-api test-web build check deploy-web docker-check docker-up docker-down
 help:
-	@echo "install  api  web  test  build  check  deploy-web  docker-check  docker-up  docker-down"
+	@echo "install  api  web  nginx  test  build  check  deploy-web  docker-check  docker-up  docker-down"
 
 install:
 	uv sync --directory server --locked
@@ -16,6 +16,11 @@ api:
 
 web:
 	$(NODE) && npm run dev -- --strictPort
+
+nginx: build
+	@set -eu; work=$$(mktemp -d); trap 'rm -rf -- "$$work"' EXIT; \
+	ln -s "$$PWD/client/dist" "$$work/adoru-world"; \
+	/usr/sbin/nginx -p "$$work/" -c "$$PWD/deploy/nginx-ssh.conf"
 
 check-version:
 	@$(UV) python -c 'import json; from app.core.config import VERSION; client = json.load(open("../client/package.json"))["version"]; print("AdoruWorld", VERSION); raise SystemExit(0 if client == VERSION else f"前端版本 {client} 与后端版本 {VERSION} 不一致")'
