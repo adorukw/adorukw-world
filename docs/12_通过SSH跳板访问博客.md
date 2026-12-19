@@ -18,6 +18,8 @@ Aurorax 经 Wujie 登录 Server。浏览器只用本机的 18080，Server 由系
 | 音准练习 | [Intone](http://127.0.0.1:18080/pratise-intonation/) | `/var/www/pratise-intonation/` |
 | 在线编辑器 | [code-server](http://127.0.0.1:18080/code-server/) | code-server 8080 |
 
+若想用同一地址查看 `npm run dev` 的实时效果，可按[通过 18080 开发和浏览博客](3_前端启动.md#通过-18080-开发和浏览博客)调整一次 Nginx。
+
 ## Server 端配置
 
 博客、音准练习和编辑器共用系统 Nginx。首次设置见[完整 webapps 示例](8_系统架构与部署.md#首次配置网站目录和-webapps)。以后更新网页只需[重新构建前端](8_系统架构与部署.md#日常更新)，不用改 SSH 配置。
