@@ -11,7 +11,7 @@ make install
 make api
 ```
 
-另开终端执行 `make web`。默认首页为 [AdoruWorld](http://127.0.0.1:5173/adoru-world/)，接口文档为 [Swagger UI](http://127.0.0.1:8000/docs)。启用 Tailscale 监听后请使用 Vite 实际打印的地址。
+另开终端执行 `make web`。默认首页为 [AdoruWorld](http://127.0.0.1:5173/adoru-world/)，接口文档为 [Swagger UI](http://127.0.0.1:8000/docs)。从另一台电脑访问虚拟机时，见[通过 SSH 跳板访问博客](docs/12_通过SSH跳板访问博客.md)。
 
 首次启动自动创建空的 SQLite 内容库，后续启动自动迁移。希望在独立目录试运行时，请先按[后端指南](docs/2_后端uv启动.md)指定临时数据库和上传目录。管理页和内容写入需要管理员登录。首次启动后在服务器运行 `cat server/instance/setup-code`，打开「管理」创建首位管理员。
 
@@ -22,7 +22,7 @@ make api
 - [在这台服务器上用 Nginx 运行博客](docs/8_系统架构与部署.md#6-用-nginx-运行个人博客)
 - [管理员登录、权限分配与密码恢复](docs/9_管理员登录与用户权限.md)
 - [系统架构、API v2、备份恢复与部署](docs/8_系统架构与部署.md)
-- [使用 uv 启动后端](docs/2_后端uv启动.md)和[使用 nvm 启动前端及配置 Tailscale](docs/3_前端启动.md)
+- [使用 uv 启动后端](docs/2_后端uv启动.md)和[使用 nvm 启动前端及配置 SSH 转发](docs/3_前端启动.md)
 - [火红视觉风格参考](docs/4_视觉风格参考.html)可在克隆后用浏览器打开
 - [笔记目录与限流处理](docs/5_笔记目录与限流处理.md)、[文章列表与图鉴归档](docs/6_文章列表与图鉴归档.md)、[设置与城镇背景](docs/7_设置页面与城镇背景.md)
 

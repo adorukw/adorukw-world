@@ -14,4 +14,4 @@ npm run dev -- --strictPort
 - `npm run build` 执行 Vue 类型检查并生成 `dist/`。
 - `npm run notes:index` 更新笔记目录快照，详见[笔记目录说明](../docs/5_笔记目录与限流处理.md)。
 
-运行地址和 Tailscale 设置见[启动指南](../docs/3_前端启动.md)。各模块职责、接口约定和部署流程见[系统架构与部署](../docs/8_系统架构与部署.md)。
+运行地址和 SSH 端口转发见[启动指南](../docs/3_前端启动.md)。各模块职责、接口约定和部署流程见[系统架构与部署](../docs/8_系统架构与部署.md)。
