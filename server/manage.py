@@ -6,7 +6,6 @@ AdoruWorld 管理工具
     python manage.py
 
 选择功能:
-    1. 启动服务器
     2. 导入种子数据
     3. 导出全部数据
     4. 导入全部数据
@@ -17,7 +16,6 @@ import sys
 from pathlib import Path
 
 SCRIPTS = {
-    "1": ("🚀  启动服务器", [sys.executable, "-m", "scripts.run"]),
     "2": ("🌱  导入种子数据", [sys.executable, "-m", "scripts.seed_data"]),
     "3": ("📦  导出全部数据", [sys.executable, "-m", "scripts.export_all"]),
     "4": ("📥  导入全部数据", [sys.executable, "-m", "scripts.import_all"]),
@@ -37,7 +35,7 @@ def show_menu():
 def main():
     while True:
         show_menu()
-        choice = input("\n请选择 [0-4]: ").strip()
+        choice = input("\n请选择 [0,2-4]: ").strip()
 
         if choice == "0":
             print("👋  再见~")

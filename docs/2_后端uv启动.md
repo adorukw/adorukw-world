@@ -4,14 +4,11 @@
 
 ## 本地开发
 
-```bash
-uv sync --directory server --locked
-uv run --directory server --locked python -m scripts.run
-```
+在根目录用 `make install` 安装依赖，`make dev-api` 单独运行 8001 的热重载 API，`make dev` 联调前后端。正式服务已启动时，先用 `make stop` 释放端口再调试后端，结束后 `make start` 恢复。
 
-日常启动只需第二条命令。uv 使用 `server/.venv`，开发入口监视 `server/app/` 的代码变化。按 Ctrl+C 停止。启动时默认执行 Alembic 迁移，使用 `server/adoruworld.db` 和 `server/uploads/`。已有重要数据时先保存数据库和上传目录的副本。
+启动时默认执行 Alembic 迁移，使用 `server/adoruworld.db` 和 `server/uploads/`。已有重要数据时先保存数据库和上传目录的副本。
 
-打开 [系统信息](http://127.0.0.1:8000/api/v2/system/info) 或 [Swagger UI](http://127.0.0.1:8000/docs) 验证。前端热更新和发布后的静态页面都使用同一个后端。完整示例见 [server/.env.example](../server/.env.example)。进程环境变量优先，修改配置后重启服务。
+打开 [系统信息](http://127.0.0.1:8001/api/v2/system/info) 或 [Swagger UI](http://127.0.0.1:8001/docs) 验证。前端热更新和发布后的静态页面都使用同一个后端。完整示例见 [server/.env.example](../server/.env.example)。进程环境变量优先，修改配置后重启服务。
 
 首次启动会在 `server/instance/` 生成独立身份库和一次性初始化码。详见[管理员登录与用户权限](9_管理员登录与用户权限.md)。
 
