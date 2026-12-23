@@ -1,9 +1,8 @@
-# server/manage.py
 """
 AdoruWorld 管理工具
 
 用法:
-    python manage.py
+    uv run --locked python -m scripts.manage
 
 选择功能:
     2. 导入种子数据
@@ -52,7 +51,7 @@ def main():
             cmd = [sys.executable, "-m", "scripts.import_all", path]
 
         print(f"\n{desc} ...\n")
-        result = subprocess.run(cmd, cwd=Path(__file__).parent, check=False)
+        result = subprocess.run(cmd, cwd=Path(__file__).resolve().parents[1], check=False)
         if result.returncode != 0:
             print(f"\n⚠️  命令退出码: {result.returncode}")
         input("\n按 Enter 继续...")
