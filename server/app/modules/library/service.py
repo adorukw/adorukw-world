@@ -2,8 +2,8 @@ from pathlib import PurePosixPath
 
 from sqlalchemy import delete, func, or_, select
 
-from app.common.errors import DomainError
-from app.common.repository import require
+from app.shared.errors import DomainError
+from app.shared.repository import require
 from app.core.database import utcnow
 from app.modules import Dex, Media, Post, PostCategory, PostRevision, post_to_dex
 

@@ -1,7 +1,7 @@
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import defer
 
-from app.common.repository import page, related
+from app.shared.repository import page, related
 from app.modules import Post, PostCategory, PostTag, post_to_post_tags
 
 from .schema import PostQuery, PostStats

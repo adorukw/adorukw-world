@@ -3,9 +3,9 @@ from typing import Literal
 from fastapi import APIRouter
 from sqlalchemy import select
 
-from app.common.deps import Database
-from app.common.errors import DomainError
-from app.common.repository import remove, require, save
+from app.shared.deps import Database
+from app.shared.errors import DomainError
+from app.shared.repository import remove, require, save
 from app.modules import Dex, DexLog, Media, Post, PostRevision, SiteSettings, post_to_dex
 from app.modules.dex.schema import DexCard
 from app.modules.post.schema import PostArchiveResponse, PostUpdate

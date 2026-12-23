@@ -4,9 +4,9 @@ from fastapi import APIRouter, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
-from app.common.contracts import Input, Page
-from app.common.deps import Database
-from app.common.repository import require
+from app.shared.contracts import Input, Page
+from app.shared.deps import Database
+from app.shared.repository import require
 from app.modules import Media
 from app.modules.library.service import recycle
 

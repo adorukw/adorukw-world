@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRequest, queryString, ApiError } from "../src/api/http.ts";
+import { createRequest, queryString, ApiError } from "../src/shared/api/http.ts";
 
 test("下载 ZIP 原样保留二进制数据，下载失败仍解析接口错误", async () => {
   const body = Uint8Array.of(80, 75, 3, 4, 255);

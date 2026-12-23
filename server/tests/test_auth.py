@@ -155,7 +155,7 @@ def test_tokens_expire_and_logout(client, guest):
 def test_local_recovery_is_restricted_to_admin(client, guest):
     import pytest
 
-    from app.common.errors import DomainError
+    from app.shared.errors import DomainError
     from scripts.reset_admin_password import reset
 
     data = {"username": "recovery", "password": "example-password"}

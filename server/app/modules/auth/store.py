@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from time import time
 from uuid import uuid4
 
-from app.common.errors import DomainError
+from app.shared.errors import DomainError
 from app.core.config import AUTH_DIR, UPLOAD_DIR, settings
 
 from .schema import User

@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.common.contracts import Page
-from app.common.deps import Database
+from app.shared.contracts import Page
+from app.shared.deps import Database
 from app.modules.auth.deps import Viewer, require_admin
 
 from .schema import SearchQuery, SearchResultItem

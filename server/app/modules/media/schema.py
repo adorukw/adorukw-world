@@ -3,8 +3,8 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from app.common.contracts import MAX_LIMIT, Identifiers, Input, Label, Output, Slug, SortedPage
-from app.common.taxonomy import Term
+from app.shared.contracts import MAX_LIMIT, Identifiers, Input, Label, Output, Slug, SortedPage
+from app.modules.taxonomy import Term
 
 from .enums import MediaType
 

@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 from fastapi.security import APIKeyCookie, APIKeyHeader
 
-from app.common.errors import DomainError
+from app.shared.errors import DomainError
 
 from . import store
 from .schema import User

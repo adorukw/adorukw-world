@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialValues, validateForm } from "../src/utils/form.ts";
+import { initialValues, validateForm } from "../src/modules/admin/utils/form.ts";
 
 test("只取可编辑字段，并恢复原有分类、标签与流派", () => {
   const fields = ["categoryId", "tagIds", "genreIds"].map(key => ({ key }));

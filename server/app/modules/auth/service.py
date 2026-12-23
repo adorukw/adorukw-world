@@ -1,6 +1,6 @@
 import secrets
 
-from app.common.errors import DomainError
+from app.shared.errors import DomainError
 
 from . import security, store
 

@@ -3,8 +3,8 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage, WebLink
-from app.common.taxonomy import Term
+from app.shared.contracts import Identifiers, Input, Label, Output, Slug, SortedPage, WebLink
+from app.modules.taxonomy import Term
 
 from .details import validate_details
 from .enums import Category, Status

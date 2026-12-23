@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateNewPassword } from "../src/utils/password.ts";
+import { validateNewPassword } from "../src/modules/auth/utils/password.ts";
 
 test("新密码按 Unicode 码点计数，允许中文、表情、空格与特殊符号", () => {
   for (const value of [" 中#😀'&! ", "！@#$%^&*", "😀".repeat(128)]) {

@@ -2,8 +2,8 @@ from collections import Counter
 
 from sqlalchemy import select
 
-from app.common.errors import DomainError
-from app.common.repository import references, save
+from app.shared.errors import DomainError
+from app.shared.repository import references, save
 from app.modules import Dex, DexGenre
 from app.modules.library.service import bind_cover
 

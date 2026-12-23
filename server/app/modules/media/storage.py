@@ -9,7 +9,7 @@ from typing import BinaryIO
 import mutagen
 from PIL import Image, ImageOps
 
-from app.common.errors import DomainError
+from app.shared.errors import DomainError
 from app.core.config import UPLOAD_DIR, UPLOAD_URL_PREFIX, settings
 
 from .enums import EXTENSIONS

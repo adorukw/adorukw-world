@@ -1,4 +1,4 @@
-from app.common.taxonomy import CountedTerm, TermCreate, TermUpdate
+from app.modules.taxonomy import CountedTerm, TermCreate, TermUpdate
 
 
 class CategoryFields:

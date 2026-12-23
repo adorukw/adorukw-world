@@ -6,7 +6,7 @@ from collections import OrderedDict
 from threading import BoundedSemaphore, Lock
 from time import monotonic
 
-from app.common.errors import DomainError
+from app.shared.errors import DomainError
 
 _hash_slots = BoundedSemaphore(2)
 _attempts = OrderedDict()

@@ -1,4 +1,4 @@
-from app.common.taxonomy import term_router
+from app.modules.taxonomy import term_router
 from app.modules import Post, PostCategory
 
 from .schema import PostCategoryCreate, PostCategoryResponse, PostCategoryUpdate

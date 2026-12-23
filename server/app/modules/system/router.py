@@ -2,7 +2,7 @@ from datetime import datetime
 
 from fastapi import APIRouter
 
-from app.common.contracts import Output
+from app.shared.contracts import Output
 from app.core.config import VERSION, settings
 from app.core.database import utcnow
 

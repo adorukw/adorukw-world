@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import Field, StrictInt, TypeAdapter
 
-from app.common.contracts import Label
+from app.shared.contracts import Label
 
 Positive = Annotated[StrictInt, Field(gt=0, le=1_000_000)]
 Show = {"seasons": Positive, "episodes": Positive, "studio": Label}

@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse, Response
 from fastapi.routing import APIRoute
 
-from app.common.contracts import Failure, Success
+from app.shared.contracts import Failure, Success
 from app.core.config import API_PREFIX
 from app.modules.auth import router as auth
 from app.modules.auth.deps import require_admin, verify_write

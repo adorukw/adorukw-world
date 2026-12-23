@@ -2,9 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.common.contracts import Page
-from app.common.deps import Database
-from app.common.repository import require
+from app.shared.contracts import Page
+from app.shared.deps import Database
+from app.shared.repository import require
 from app.modules import Dex
 from app.modules.library.service import recycle
 

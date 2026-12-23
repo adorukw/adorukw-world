@@ -10,6 +10,6 @@ if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("无法确定公开分支版本
 const paths = git("-C", process.argv[2] || "../../adorukw-notes", "ls-tree", "-rz", "--name-only", sha)
     .split("\0").filter(path => /\.md$/i.test(path) && !/(^|\/)\./.test(path));
 if (!paths.length) throw new Error("未找到公开 Markdown 文件");
-writeFileSync(new URL("../src/api/notes-index.json", import.meta.url),
+writeFileSync(new URL("../src/modules/notes/notes-index.json", import.meta.url),
     JSON.stringify({ repo, branch, sha, paths }, null, 2) + "\n");
 console.log("已生成笔记目录，共 " + paths.length + " 篇");

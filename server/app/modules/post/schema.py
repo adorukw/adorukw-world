@@ -3,8 +3,8 @@ from typing import Literal
 
 from pydantic import Field
 
-from app.common.contracts import Identifiers, Input, Label, Output, Slug, SortedPage, WebLink
-from app.common.taxonomy import CountedTerm
+from app.shared.contracts import Identifiers, Input, Label, Output, Slug, SortedPage, WebLink
+from app.modules.taxonomy import CountedTerm
 from app.modules.post_category.schema import PostCategoryResponse
 
 

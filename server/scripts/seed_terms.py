@@ -5,7 +5,7 @@ import asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.common.taxonomy import TermCreate
+from app.modules.taxonomy import TermCreate
 from app.core.database import async_session, init_db
 from app.modules import DexGenre, MediaTag, PostCategory, PostTag
 from app.modules.post_category.schema import PostCategoryCreate

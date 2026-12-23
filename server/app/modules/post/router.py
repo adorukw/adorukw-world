@@ -4,9 +4,9 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 from sqlalchemy.orm import defer
 
-from app.common.contracts import Page
-from app.common.deps import Database
-from app.common.repository import require
+from app.shared.contracts import Page
+from app.shared.deps import Database
+from app.shared.repository import require
 from app.modules import Post
 from app.modules.auth.deps import Viewer, require_admin
 from app.modules.library.service import recycle

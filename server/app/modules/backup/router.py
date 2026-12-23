@@ -5,9 +5,9 @@ from fastapi import APIRouter, Form, UploadFile
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from app.common.contracts import Input, Output
-from app.common.deps import Database
-from app.common.errors import DomainError
+from app.shared.contracts import Input, Output
+from app.shared.deps import Database
+from app.shared.errors import DomainError
 
 from . import service
 from .data import clear_data

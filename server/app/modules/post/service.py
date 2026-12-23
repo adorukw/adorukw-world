@@ -4,8 +4,8 @@ from itertools import groupby
 
 from sqlalchemy import select
 
-from app.common.errors import DomainError
-from app.common.repository import references, require, save
+from app.shared.errors import DomainError
+from app.shared.repository import references, require, save
 from app.core.database import utcnow
 from app.modules import Post, PostCategory, PostTag
 from app.modules.library.service import bind_cover, snapshot

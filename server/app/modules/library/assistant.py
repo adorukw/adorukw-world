@@ -6,8 +6,8 @@ from urllib.request import Request, urlopen
 
 from pydantic import Field
 
-from app.common.contracts import Input, Output
-from app.common.errors import DomainError
+from app.shared.contracts import Input, Output
+from app.shared.errors import DomainError
 from app.core.config import settings
 
 

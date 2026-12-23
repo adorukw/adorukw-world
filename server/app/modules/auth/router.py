@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Response
 
-from app.common.contracts import Page, Pagination
+from app.shared.contracts import Page, Pagination
 from app.core.config import settings
 
 from . import service, store

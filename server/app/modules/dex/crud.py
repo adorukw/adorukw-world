@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import defer
 
-from app.common.repository import page, related
+from app.shared.repository import page, related
 from app.modules import Dex, dex_to_dex_genres
 
 from .schema import DexQuery

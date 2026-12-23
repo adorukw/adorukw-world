@@ -11,7 +11,7 @@ from uuid import uuid4
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 
-from app.common.errors import DomainError
+from app.shared.errors import DomainError
 from app.core.config import UPLOAD_DIR
 from app.modules import Dex, DexLog, Media, Post, PostCategory, PostRevision, SiteSettings
 

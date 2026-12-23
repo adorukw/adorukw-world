@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from app.common.repository import page
+from app.shared.repository import page
 from app.modules import Media, MediaTag
 
 from .schema import MediaQuery

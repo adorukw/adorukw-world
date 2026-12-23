@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, StringConstraints, field_validator
 
-from app.common.contracts import Input, Output, WebLink
+from app.shared.contracts import Input, Output, WebLink
 
 Role = Literal["admin", "user"]
 Username = Annotated[

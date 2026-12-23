@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { slugify, lineChanges, readDraft } from "../src/utils/writing.ts";
-import { retrieve } from "../src/utils/retrieval.ts";
+import { slugify, lineChanges, readDraft } from "../src/modules/posts/utils/writing.ts";
+import { retrieve } from "../src/modules/search/utils/retrieval.ts";
 
 test("标题转为可用的别名，保留中文", () => {
     assert.equal(slugify("  ＧＢＡ / 图鉴？ 2026 # "), "gba-图鉴-2026");

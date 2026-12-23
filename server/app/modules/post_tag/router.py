@@ -1,4 +1,4 @@
-from app.common.taxonomy import CountedTerm, term_router
+from app.modules.taxonomy import CountedTerm, term_router
 from app.modules import PostTag, post_to_post_tags
 
 router = term_router(

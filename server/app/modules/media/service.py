@@ -5,8 +5,8 @@ from uuid import uuid4
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
-from app.common.errors import DomainError
-from app.common.repository import references, save
+from app.shared.errors import DomainError
+from app.shared.repository import references, save
 from app.modules import Media, MediaTag
 
 from . import storage

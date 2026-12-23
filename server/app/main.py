@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api import register
-from app.common.errors import install_handlers
+from app.shared.errors import install_handlers
 from app.core.config import CORS_ORIGINS, PROJECT_NAME, UPLOAD_DIR, VERSION, settings
 from app.core.database import engine, init_db
 from app.modules.auth.store import initialize

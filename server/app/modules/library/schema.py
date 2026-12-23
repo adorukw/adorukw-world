@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
-from app.common.contracts import Identifiers, Input, Label, Output, WebLink
+from app.shared.contracts import Identifiers, Input, Label, Output, WebLink
 
 
 class Links(Input):

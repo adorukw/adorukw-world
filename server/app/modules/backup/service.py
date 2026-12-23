@@ -14,8 +14,8 @@ from pydantic import ValidationError
 from sqlalchemy import DateTime, func, select
 from sqlalchemy.exc import IntegrityError, StatementError
 
-from app.common.errors import DomainError
-from app.common.taxonomy import TermCreate
+from app.shared.errors import DomainError
+from app.modules.taxonomy import TermCreate
 from app.core.config import settings
 from app.modules.dex.schema import DexCreate
 from app.modules.library.schema import LogInput

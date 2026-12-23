@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
-from app.common.contracts import Output, Pagination
+from app.shared.contracts import Output, Pagination
 
 Kind = Literal["post", "dex", "media"]
 

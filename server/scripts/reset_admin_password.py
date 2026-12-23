@@ -5,7 +5,7 @@ from getpass import getpass
 
 from pydantic import TypeAdapter, ValidationError
 
-from app.common.errors import DomainError
+from app.shared.errors import DomainError
 from app.modules.auth import security, store
 from app.modules.auth.schema import PASSWORD_MAX, PASSWORD_MIN, Password
 
