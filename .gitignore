@@ -43,3 +43,6 @@ uploads/
 .*-quarantine/
 exports/
 instance/
+
+# 仅本机使用的外部参考资料
+/references/local/

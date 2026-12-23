@@ -1,6 +1,6 @@
 # AdoruWorld
 
-[项目协作约定](AGENTS.md) · [工作区架构规范](../docs/1_Web项目架构规范.md)
+[外部参考](references/README.md) · [项目协作约定](AGENTS.md) · [工作区架构规范](../docs/1_Web项目架构规范.md)
 
 AdoruWorld 是一个个人站点，用来写文章、整理图鉴、浏览笔记和项目。文章、图鉴和媒体由 FastAPI 与 SQLite 管理，笔记和项目来自 GitHub。长期目标是把这些内容整理成可供检索的个人知识库。
 
