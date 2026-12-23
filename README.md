@@ -1,12 +1,12 @@
 # AdoruWorld
 
-[外部参考](references/README.md) · [项目协作约定](AGENTS.md) · [工作区架构规范](../docs/1_Web项目架构规范.md)
+[外部参考](references/README.md) · [项目协作约定](AGENTS.md) · [部署指南](deploy/README.md)
 
 AdoruWorld 是一个个人站点，用来写文章、整理图鉴、浏览笔记和项目。文章、图鉴和媒体由 FastAPI 与 SQLite 管理，笔记和项目来自 GitHub。长期目标是把这些内容整理成可供检索的个人知识库。
 
 ## 快速启动
 
-在项目根目录使用工作区的 [Make 命令](../README.md)。`client/` 存放前端，`server/` 存放后端，`docs/` 收录设计和操作说明。
+在本仓库执行 [Make 命令](Makefile)。`deploy/` 存放本站路由和用户服务模板。`client/` 存放前端，`server/` 存放后端，`docs/` 收录设计和操作说明。
 
 ```bash
 make install   # 首次安装或更新依赖
