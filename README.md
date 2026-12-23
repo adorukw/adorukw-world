@@ -1,12 +1,19 @@
 # AdoruWorld
 
+[项目协作约定](AGENTS.md) · [工作区架构规范](../docs/1_Web项目架构规范.md)
+
 AdoruWorld 是一个个人站点，用来写文章、整理图鉴、浏览笔记和项目。文章、图鉴和媒体由 FastAPI 与 SQLite 管理，笔记和项目来自 GitHub。长期目标是把这些内容整理成可供检索的个人知识库。
 
-## 启动与发布
+## 快速启动
 
-在项目根目录执行。首次安装用 `make install`，日常用 `make dev`。已运行的正式 API 会被复用，按 Ctrl+C 只停止本次启动的进程。`make test` 跑检查，`make build` 只构建，`make deploy` 构建并发布，随后由用户级 systemd 托管。用 `make status`、`make logs`、`make restart` 排查问题。
+在项目根目录使用工作区的 [Make 命令](../README.md)。`client/` 存放前端，`server/` 存放后端，`docs/` 收录设计和操作说明。
 
-命令依赖上一级的公共 Makefile 和 `webapps/`。本机首次换端口、后台启停和 SSH 转发见[工作区指南](../README.md)。
+```bash
+make install   # 首次安装或更新依赖
+make dev       # 本地开发，Ctrl+C 退出
+```
+
+`make dev` 会复用正在运行的正式 API。用 `make test` 检查，`make build` 构建，`make deploy` 发布并重启后台服务。
 
 直接打开[开发首页](http://127.0.0.1:5174/adoru-world/)或[接口文档](http://127.0.0.1:8001/docs)。远程用[单端口 SSH 转发](docs/12_通过SSH跳板访问博客.md)。
 

@@ -17,8 +17,8 @@
 使用 `uv add --directory server 包名` 添加运行依赖，开发工具加 `--dev`。提交 `pyproject.toml` 和 `uv.lock`。生产安装用 `uv sync --directory server --locked --no-dev`。在 `server/` 下运行以下命令，测试自动使用独立的临时库。
 
 ```bash
-uv run --locked ruff check app scripts tests manage.py
-uv run --locked ruff format --check app scripts tests manage.py
+uv run --locked ruff check app scripts tests
+uv run --locked ruff format --check app scripts tests
 uv run --locked python -m pytest -q
 ```
 
