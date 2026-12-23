@@ -30,3 +30,30 @@ make dev       # 本地开发，Ctrl+C 退出
 - [笔记目录与限流处理](docs/5_笔记目录与限流处理.md)、[文章列表与图鉴归档](docs/6_文章列表与图鉴归档.md)、[设置与城镇背景](docs/7_设置页面与城镇背景.md)
 
 本地检查命令见[开发入口](docs/8_系统架构与部署.md#1-开发入口)。
+
+## 目录结构
+
+```text
+adorukw-world/
+├── client/
+│   ├── src/
+│   │   ├── app/        # Vue 入口、根组件与路由
+│   │   ├── modules/    # 业务模块：shell、site、posts、catalog、dex、media、notes、search、auth、library、backup、admin
+│   │   ├── shared/     # 请求、配置、类型、工具、组合函数与通用 UI
+│   │   ├── styles/     # 全局样式与页面主题
+│   │   └── assets/     # 音频、字体与界面素材
+│   ├── tests/          # 前端单元测试
+│   └── scripts/        # 笔记目录生成脚本
+├── server/
+│   ├── app/
+│   │   ├── main.py     # FastAPI 装配与生命周期
+│   │   ├── api.py      # 路由聚合与成功响应包装
+│   │   ├── core/       # 配置、数据库与迁移入口
+│   │   ├── shared/     # 契约、异常、会话依赖与通用查询
+│   │   └── modules/    # 业务模块
+│   ├── tests/          # 后端测试
+│   └── scripts/        # 管理与数据脚本
+├── deploy/             # 部署与网关模板
+├── docs/               # 项目文档
+└── references/         # 外部参考资料
+```

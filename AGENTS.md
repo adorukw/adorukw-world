@@ -17,5 +17,7 @@
 
 ## 本项目约定
 
+- 前端源码根为 `client/src/`：Vue 入口与路由放 `client/src/app/`，业务按垂直切片放 `client/src/modules/<模块>/`，跨模块基础设施与通用 UI 放 `client/src/shared/`，全局样式放 `client/src/styles/`，素材放 `client/src/assets/`。依赖方向为 `app → modules → shared`，`shared` 不反向引用 `modules`。
+- 后端使用 FastAPI，入口在 `server/app/`，业务模块放 `server/app/modules/`，无业务依赖的契约与工具放 `server/app/shared/`，运行时基础设施放 `server/app/core/`。
 - 前端通过 nvm 选择 `client/.nvmrc` 指定的 Node，使用 npm。后端在 `server/` 使用 uv，管理命令统一放 `server/scripts/`。
 - 调试写入和数据恢复要使用隔离的数据库、身份目录和上传目录。已有内容库、账号、上传文件和导出备份的保存位置见[架构说明](docs/8_系统架构与部署.md)。
